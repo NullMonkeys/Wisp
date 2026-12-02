@@ -13,14 +13,6 @@ using Wisp.API.Discord;
 
 namespace Wisp.API.Endpoints.Users;
 
-internal sealed record CurrentUser
-{
-    public required ulong Id { get; init; }
-    public required string Username { get; init; }
-    public string? GlobalName { get; init; }
-    public string? AvatarHash { get; init; }
-}
-
 internal sealed class Me(HybridCache cache, IDiscordUserApi discord) : EndpointWithoutRequest<JsonUser>
 {
     private static readonly HybridCacheEntryOptions CacheOptions = new()

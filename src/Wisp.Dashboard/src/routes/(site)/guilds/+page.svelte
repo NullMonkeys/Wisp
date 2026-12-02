@@ -75,8 +75,8 @@
 		<p class="text-muted-foreground">No servers match "{query.trim()}".</p>
 	{:else}
 		{#if added.length > 0}
-			<section class="flex flex-col gap-3">
-				<h2 class="font-medium">With Wisp</h2>
+			<section class="flex flex-col gap-3" aria-labelledby="with-wisp">
+				<h2 id="with-wisp" class="font-medium">With Wisp</h2>
 				<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each added as guild (guild.id)}
 						<li>
@@ -97,9 +97,9 @@
 		{/if}
 
 		{#if notAdded.length > 0}
-			<section class="flex flex-col gap-3">
+			<section class="flex flex-col gap-3" aria-labelledby="without-wisp">
 				<div class="flex flex-col gap-1">
-					<h2 class="font-medium">Without Wisp</h2>
+					<h2 id="without-wisp" class="font-medium">Without Wisp</h2>
 					<p class="text-sm text-muted-foreground">
 						Add your bot to one of these, and it moves up once you're back.
 					</p>
