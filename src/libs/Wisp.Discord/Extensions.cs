@@ -49,7 +49,10 @@ public static class Extensions
             builder.Services.AddDiscordShardedGateway(options =>
             {
                 options.Token = builder.Configuration.GetValue<string?>("Discord:Token");
-                options.Intents = GatewayIntents.All;
+                options.Intents =
+                    GatewayIntents.Guilds
+                    | GatewayIntents.GuildUsers
+                    | GatewayIntents.GuildVoiceStates;
 
                 var shardRangeStart = builder.Configuration.GetValue("Discord:ShardRange:Start", 0);
                 var shardRangeEnd = builder.Configuration.GetValue("Discord:ShardRange:End", 1);
