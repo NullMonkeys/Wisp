@@ -7,8 +7,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 
-using NetCord;
 using NetCord.Rest;
+
+using Wisp.API.Discord;
 
 using Wisp.Persistence;
 
@@ -32,6 +33,7 @@ internal sealed record GuildsResponse
 
 internal sealed class Guilds(
     HybridCache cache,
+    IDiscordUserApi discord,
     WispDbContext dbContext) : EndpointWithoutRequest<GuildsResponse>
 {
     private static readonly HybridCacheEntryOptions CacheOptions = new()
@@ -66,8 +68,8 @@ internal sealed class Guilds(
             // bot presence is looked up per request
             guilds = await cache.GetOrCreateAsync(
                 CacheKey(userId),
-                token,
-                GetGuildsAsync,
+                (discord, token),
+                static (state, ct) => GetGuildsAsync(state.discord, state.token, ct),
                 CacheOptions,
                 cancellationToken: ct);
         }
@@ -102,10 +104,9 @@ internal sealed class Guilds(
             }, ct);
     }
 
-    private static async ValueTask<UserGuild[]> GetGuildsAsync(string token, CancellationToken ct = default)
+    private static async ValueTask<UserGuild[]> GetGuildsAsync(IDiscordUserApi discord, string token, CancellationToken ct)
     {
-        using var restClient = new RestClient(new BearerToken(token));
-        var guilds = await restClient.GetCurrentUserGuildsAsync().ToListAsync(ct);
+        var guilds = await discord.GetGuildsAsync(token, ct);
         return
         [
             .. guilds.Select(g => new UserGuild

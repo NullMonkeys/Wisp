@@ -6,9 +6,10 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Caching.Hybrid;
 
-using NetCord;
 using NetCord.JsonModels;
 using NetCord.Rest;
+
+using Wisp.API.Discord;
 
 namespace Wisp.API.Endpoints.Users;
 
@@ -20,7 +21,7 @@ internal sealed record CurrentUser
     public string? AvatarHash { get; init; }
 }
 
-internal sealed class Me(HybridCache cache) : EndpointWithoutRequest<JsonUser>
+internal sealed class Me(HybridCache cache, IDiscordUserApi discord) : EndpointWithoutRequest<JsonUser>
 {
     private static readonly HybridCacheEntryOptions CacheOptions = new()
     {
@@ -51,8 +52,8 @@ internal sealed class Me(HybridCache cache) : EndpointWithoutRequest<JsonUser>
         {
             var currentUser = await cache.GetOrCreateAsync(
                 CacheKey(userId),
-                token,
-                GetCurrentUserAsync,
+                (discord, token),
+                static async (state, ct) => await state.discord.GetCurrentUserAsync(state.token, ct),
                 CacheOptions,
                 cancellationToken: ct);
             await Send.OkAsync(currentUser, ct);
@@ -62,12 +63,5 @@ internal sealed class Me(HybridCache cache) : EndpointWithoutRequest<JsonUser>
             // invalid/expired token
             await Send.UnauthorizedAsync(ct);
         }
-    }
-
-    private static async ValueTask<JsonUser> GetCurrentUserAsync(string token, CancellationToken ct = default)
-    {
-        using var restClient = new RestClient(new BearerToken(token));
-        var user = await restClient.GetCurrentUserAsync(cancellationToken: ct);
-        return ((IJsonModel<JsonUser>)user).JsonModel;
     }
 }

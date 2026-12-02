@@ -13,6 +13,7 @@
     <Project Path="src/libs/Wisp.Redis/Wisp.Redis.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Wisp.API.Tests/Wisp.API.Tests.csproj" />
     <Project Path="tests/Wisp.Gateway.Tests/Wisp.Gateway.Tests.csproj" />
   </Folder>
 </Solution>

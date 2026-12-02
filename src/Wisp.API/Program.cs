@@ -6,6 +6,7 @@ using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 using Wisp.API.Authentication;
+using Wisp.API.Discord;
 using Wisp.API.Serialization;
 using Wisp.Discord;
 using Wisp.Persistence;
@@ -19,6 +20,8 @@ builder.AddPersistence();
 builder.AddRedis();
 builder.AddDiscordRest();
 builder.AddDiscordAuthentication();
+
+builder.Services.AddSingleton<IDiscordUserApi, DiscordUserApi>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
