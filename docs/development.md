@@ -80,4 +80,4 @@ pnpm dev
 
 ## Releases
 
-Pushing a `v*.*.*` tag runs the tests, then builds and publishes the container images (`wisp` for the bot, `wisp-dashboard` for the dashboard) and creates a GitHub release. Stable versions also publish these docs, once the image is out, since they show its tag. Versions with a suffix, like `v1.0.0-beta.1`, are prereleases: they get an image and a release, but don't update `latest` or the docs.
+Pushing a `v*.*.*` tag runs the tests, then builds the container images (`wisp` for the bot, `wisp-dashboard` for the dashboard) and creates a GitHub release. The version tags and `latest` are only added once both images are built, so a version always has both or neither. Stable versions also publish these docs, once the image is out, since they show its tag. Versions with a suffix, like `v1.0.0-beta.1`, are prereleases: they get an image and a release, but don't update `latest` or the docs.
