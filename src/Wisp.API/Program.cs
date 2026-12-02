@@ -118,6 +118,7 @@ app.MapScalarApiReference("/api/reference", options =>
         .WithDefaultHttpClient(ScalarTarget.Node, ScalarClient.Fetch);
 });
 
+app.MapFallback("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
 app.MapFallbackToFile("200.html");
 
 await app.MigrateDatabaseAsync();

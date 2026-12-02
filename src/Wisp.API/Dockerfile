@@ -2,7 +2,7 @@
 WORKDIR /src
 
 COPY src/Wisp.Dashboard/package.json src/Wisp.Dashboard/pnpm-lock.yaml src/Wisp.Dashboard/pnpm-workspace.yaml ./
-RUN npm install --global "$(node -p "require('./package.json').packageManager")" \
+RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")" \
     && pnpm install --frozen-lockfile
 
 COPY src/Wisp.Dashboard/ ./
