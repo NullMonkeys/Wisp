@@ -19,6 +19,8 @@
 **/node_modules
 **/npm-debug.log
 **/obj
+**/.svelte-kit
+src/Wisp.Dashboard/build
 **/secrets.dev.yaml
 **/values.dev.yaml
 LICENSE

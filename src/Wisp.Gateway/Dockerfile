@@ -6,6 +6,7 @@ COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY src/Wisp.Gateway/Wisp.Gateway.csproj src/Wisp.Gateway/
 COPY src/libs/Wisp.Discord/Wisp.Discord.csproj src/libs/Wisp.Discord/
 COPY src/libs/Wisp.Persistence/Wisp.Persistence.csproj src/libs/Wisp.Persistence/
+COPY src/libs/Wisp.Redis/Wisp.Redis.csproj src/libs/Wisp.Redis/
 COPY aspire/Wisp.ServiceDefaults/Wisp.ServiceDefaults.csproj aspire/Wisp.ServiceDefaults/
 RUN dotnet restore src/Wisp.Gateway/Wisp.Gateway.csproj --arch $TARGETARCH
 

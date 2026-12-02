@@ -3,8 +3,7 @@ layout: home
 
 hero:
   name: Wisp
-  text: A small, self-hosted Discord bot
-  tagline: Temporary voice channels and join roles, without relying on a third-party bot.
+  tagline: A small, self-hosted Discord bot
   image:
     light: /wisp-logo-l-nobg.webp
     dark: /wisp-logo-d-nobg.webp

@@ -7,12 +7,14 @@ using Wisp.Gateway.Features.Guilds;
 using Wisp.Gateway.Features.JoinRoles;
 using Wisp.Gateway.Features.TempVoice;
 using Wisp.Persistence;
+using Wisp.Redis;
 using Wisp.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
+builder.AddRedis();
 builder.AddDiscordGateway();
 
 builder.Services.AddGuilds();

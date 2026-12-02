@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<script>
+			{
+				const mode = localStorage.getItem('mode-watcher-mode') ?? 'system';
+				const dark =
+					mode === 'dark' ||
+					(mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+				document.documentElement.classList.toggle('dark', dark);
+				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+			}
+		</script>
+		<style>
+			#app-loading {
+				position: fixed;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				z-index: 50;
+				background: oklch(1 0 0);
+			}
+			.dark #app-loading {
+				background: oklch(0.145 0 0);
+			}
+			#app-loading::after {
+				content: '';
+				width: 2rem;
+				height: 2rem;
+				border: 3px solid oklch(0.5 0 0 / 0.25);
+				border-top-color: oklch(0.5 0 0);
+				border-radius: 50%;
+				animation:
+					app-loading-fade-in 0.2s 0.15s both,
+					app-loading-spin 0.7s linear infinite;
+			}
+			body:has(#app > :not(script)) #app-loading {
+				pointer-events: none;
+				animation: app-loading-fade-out 0.4s ease-out forwards;
+			}
+			@keyframes app-loading-fade-in {
+				from {
+					opacity: 0;
+				}
+			}
+			@keyframes app-loading-fade-out {
+				to {
+					opacity: 0;
+					visibility: hidden;
+				}
+			}
+			@keyframes app-loading-spin {
+				to {
+					transform: rotate(1turn);
+				}
+			}
+		</style>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div id="app-loading" aria-label="Loading"></div>
+		<div id="app" style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

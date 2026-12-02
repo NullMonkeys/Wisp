@@ -1,0 +1,7 @@
+allowBuilds:
+  sharp: true
+  esbuild: true
+engineStrict: true
+permissions:
+  '@sveltejs/vite-devtools-svelte':
+    skills: false

@@ -20,8 +20,7 @@ const version = (() => {
 
 export default defineConfig<ThemeConfig>({
   title: "Wisp",
-  description:
-    "A small, self-hosted Discord bot for temporary voice channels and join roles.",
+  description: "A small, self-hosted Discord bot",
   lang: "en-US",
   cleanUrls: true,
   lastUpdated: true,
@@ -114,6 +113,12 @@ export default defineConfig<ThemeConfig>({
     socialLinks: [{ icon: "github", link: repo }],
     footer: {
       message: "Released under the MIT License.",
+    },
+  },
+
+  vite: {
+    server: {
+      port: Number(process.env.PORT || "5173"),
     },
   },
 });

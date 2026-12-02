@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 using NetCord;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
+using NetCord.Hosting.Rest;
 using NetCord.Hosting.Services.ApplicationCommands;
 using NetCord.Hosting.Services.ComponentInteractions;
 using NetCord.Rest;
@@ -23,6 +24,24 @@ public static class Extensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
+        public TBuilder AddDiscordRest()
+        {
+            var restProxy = builder.Configuration.GetValue<Uri?>("Discord:RestProxy");
+
+            builder.Services.AddDiscordRest(options =>
+            {
+                options.Token = builder.Configuration.GetValue<string?>("Discord:Token");
+
+                if (restProxy is not null)
+                {
+                    options.RequestHandler = new RestProxyRequestHandler(restProxy);
+                    options.RateLimitManager = new RestProxyRateLimitManager();
+                }
+            });
+            
+            return builder;
+        }
+        
         public TBuilder AddDiscordGateway()
         {
             var restProxy = builder.Configuration.GetValue<Uri?>("Discord:RestProxy");
