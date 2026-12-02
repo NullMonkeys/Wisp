@@ -16,7 +16,7 @@ For example, 4 shards over 2 instances:
 | wisp-0   | `4`               | `0`                 | `2`               | 0, 1        |
 | wisp-1   | `4`               | `2`                 | `4`               | 2, 3        |
 
-All instances share one database. Make sure the ranges cover every shard exactly once.
+All instances share one database and one Redis. Make sure the ranges cover every shard exactly once.
 
 ## Share rate limits <Badge type="tip" text="v0.0.3+" /> {#share-rate-limits}
 
@@ -32,12 +32,15 @@ services:
     environment:
       Discord__Token: ${DISCORD_TOKEN}
       ConnectionStrings__database: Host=postgres;Database=wisp;Username=wisp;Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__redis: redis:6379
       Discord__TotalShardCount: 4
       Discord__ShardRange__Start: 0
       Discord__ShardRange__End: 2
       Discord__RestProxy: http://rest-proxy
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       rest-proxy:
         condition: service_started
@@ -53,7 +56,7 @@ services:
     environment:
       DISCORD_TOKEN: ${DISCORD_TOKEN}
 
-  # postgres as in Getting started
+  # postgres and redis as in Getting started
 ```
 
 ::: warning

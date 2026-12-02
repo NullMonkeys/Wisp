@@ -19,10 +19,11 @@ It started because we needed temporary voice channels and didn't want to rely on
 
 ## Running
 
-Wisp runs as one container next to Postgres. Setup, configuration and how each feature works are in the **[docs](https://wisp.docs.nullmonkeys.com)**:
+Wisp runs as one container next to Postgres and Redis, with web dashboard in a second one. Setup, configuration and how each feature works are in the **[docs](https://wisp.docs.nullmonkeys.com)**:
 
 - [Getting started](https://wisp.docs.nullmonkeys.com/guide/getting-started): create the bot, run it with Docker Compose, invite it
 - [Configuration](https://wisp.docs.nullmonkeys.com/guide/configuration): every setting in one table
+- [Dashboard](https://wisp.docs.nullmonkeys.com/guide/dashboard): the optional website, with login through Discord
 - [Running several instances](https://wisp.docs.nullmonkeys.com/guide/scaling): sharding and shared rate limits
 
 ## Development
@@ -30,7 +31,7 @@ Wisp runs as one container next to Postgres. Setup, configuration and how each f
 Requires the [.NET 11 SDK](https://dotnet.microsoft.com/download), the [Aspire CLI](https://aspire.dev) and Docker.
 
 ```sh
-aspire run    # starts Postgres, the REST proxy and the bot
+aspire run    # starts Postgres, Redis, the REST proxy, the bot, and the dashboard at localhost:8080
 dotnet test
 ```
 

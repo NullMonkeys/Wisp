@@ -87,6 +87,7 @@ export default defineConfig<ThemeConfig>({
         items: [
           { text: "Getting started", link: "/guide/getting-started" },
           { text: "Configuration", link: "/guide/configuration" },
+          { text: "Dashboard", link: "/guide/dashboard" },
           { text: "Running several instances", link: "/guide/scaling" },
         ],
       },
