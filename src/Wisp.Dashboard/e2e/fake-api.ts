@@ -11,6 +11,7 @@ export class FakeApi {
 	user: JsonUser | undefined;
 	guilds: UserGuild[] = [];
 	guildsStatus = 200;
+	guildsDelay = 0;
 	readonly visits: URL[] = [];
 
 	constructor(private readonly page: Page) {}
@@ -50,7 +51,7 @@ export class FakeApi {
 		await this.page.route('**/api/**', (route) => this.handle(route));
 	}
 
-	private handle(route: Route) {
+	private async handle(route: Route) {
 		const url = new URL(route.request().url());
 		this.visits.push(url);
 
@@ -60,6 +61,7 @@ export class FakeApi {
 
 			case '/api/v1/users/@me/guilds': {
 				if (!this.user) return route.fulfill({ status: 401 });
+				await new Promise((resolve) => setTimeout(resolve, this.guildsDelay));
 				if (this.guildsStatus !== 200) return route.fulfill({ status: this.guildsStatus });
 				const body: GuildsResponse = { total: this.guilds.length, guilds: this.guilds };
 				return route.fulfill({ json: body });

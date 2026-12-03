@@ -9,6 +9,7 @@
 	import { page } from '$app/state';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '#lib/components/ui/sonner/index.ts';
+	import NavigationProgress from '#lib/components/layout/navigation-progress.svelte';
 	import { toast } from 'svelte-sonner';
 
 	let { children, data }: LayoutProps = $props();
@@ -35,5 +36,6 @@
 
 <ModeWatcher />
 <Toaster />
+<NavigationProgress />
 
 {@render children()}

@@ -86,3 +86,29 @@ test('shortcuts are ignored while typing', async ({ page, api }) => {
 	await expect(page).toHaveURL('/guilds');
 	expect(api.visitsTo('/api/v1/auth/logout')).toHaveLength(0);
 });
+
+test('a bar shows at the top while a slow page loads', async ({ page, api }) => {
+	api.logIn();
+	api.guildsDelay = 1000;
+	await page.goto('/');
+	await appIsReady(page);
+	const bar = page.getByRole('progressbar', { name: 'Loading page' });
+
+	await page.keyboard.press('g');
+
+	await expect(bar).toBeVisible();
+	await expect(page).toHaveURL('/guilds');
+	await expect(bar).toHaveCount(0);
+});
+
+test('no bar for a page that loads at once', async ({ page, api }) => {
+	api.logIn();
+	await page.goto('/');
+	await appIsReady(page);
+	const bar = page.getByRole('progressbar', { name: 'Loading page' });
+
+	await page.keyboard.press('g');
+
+	await expect(page).toHaveURL('/guilds');
+	await expect(bar).toHaveCount(0);
+});
