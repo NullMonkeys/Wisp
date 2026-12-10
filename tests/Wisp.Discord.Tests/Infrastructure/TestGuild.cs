@@ -23,7 +23,8 @@ public sealed class TestGuild
             Id = id,
             Name = "Test guild",
             OwnerId = RandomId.Next(),
-            Roles = [],
+            Roles = [new JsonRole { Id = id, Name = "@everyone" }],
+            Features = [],
             Channels = [],
             Users = [],
             VoiceStates = [],
@@ -45,13 +46,62 @@ public sealed class TestGuild
         return member;
     }
 
-    public void CacheChannel(ulong channelId, string name, ChannelType type = ChannelType.VoiceGuildChannel)
+    public ulong AddRole(string name)
     {
-        // adds the channel, or renames it if it's already there
+        var role = new JsonRole { Id = RandomId.Next(), Name = name };
+        _json.Roles = [.. _json.Roles, role];
+        Recache();
+        return role.Id;
+    }
+
+    public void RemoveRole(ulong roleId)
+    {
+        _json.Roles = [.. _json.Roles.Where(r => r.Id != roleId)];
+        Recache();
+    }
+
+    public void SetPremiumTier(int tier)
+    {
+        _json.PremiumTier = tier;
+        Recache();
+    }
+
+    // forget a member, as if they were never sent over the gateway
+    public void Uncache(TestMember member)
+    {
+        _json.Users = [.. _json.Users.Where(u => u.User.Id != member.Id)];
+        Recache();
+    }
+
+    public void CacheChannel(ulong channelId, string name, ChannelType type = ChannelType.VoiceGuildChannel) =>
+        CacheChannel(new FakeChannel(channelId, Id, name, type, null));
+
+    // adds the channel, or replaces it if it's already there
+    public void CacheChannel(FakeChannel channel)
+    {
         _json.Channels =
         [
-            .. _json.Channels.Where(c => c.Id != channelId),
-            new JsonChannel { Id = channelId, Name = name, Type = type, GuildId = Id },
+            .. _json.Channels.Where(c => c.Id != channel.Id),
+            new JsonChannel
+            {
+                Id = channel.Id,
+                Name = channel.Name,
+                Type = channel.Type,
+                GuildId = Id,
+                ParentId = channel.ParentId,
+                Bitrate = channel.Bitrate,
+                UserLimit = channel.UserLimit,
+                PermissionOverwrites =
+                [
+                    .. channel.Overwrites.Select(o => new JsonPermissionOverwrite
+                    {
+                        Id = o.Id,
+                        Type = (PermissionOverwriteType)o.Type,
+                        Allowed = (Permissions)o.Allow,
+                        Denied = (Permissions)o.Deny,
+                    }),
+                ],
+            },
         ];
         Recache();
     }

@@ -105,12 +105,13 @@ public sealed class DiscordFixture : IAsyncLifetime
     }
 
     // a guild with Temp Voice switched on
-    public async Task<TestGuild> CreateTempVoiceGuildAsync()
+    public async Task<TestGuild> CreateTempVoiceGuildAsync(Func<TestGuild, IReadOnlyList<FakeOverwrite>>? categoryOverwrites = null)
     {
         var guild = await CreateGuildAsync();
-        var category = Discord.AddChannel(guild.Id, "Temp Voice", ChannelType.CategoryChannel);
+        var category = Discord.AddChannel(guild.Id, "Temp Voice", ChannelType.CategoryChannel,
+            overwrites: categoryOverwrites?.Invoke(guild));
         var hub = Discord.AddChannel(guild.Id, "[+] Create channel", ChannelType.VoiceGuildChannel, category.Id);
-        guild.CacheChannel(category.Id, category.Name, ChannelType.CategoryChannel);
+        guild.CacheChannel(category);
         guild.CacheChannel(hub.Id, hub.Name);
         guild.CategoryId = category.Id;
         guild.HubId = hub.Id;
