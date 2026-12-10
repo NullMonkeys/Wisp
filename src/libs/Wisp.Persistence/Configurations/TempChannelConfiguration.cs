@@ -14,6 +14,12 @@ internal sealed class TempChannelConfiguration : IEntityTypeConfiguration<TempCh
         builder.Property(x => x.ChannelId).ValueGeneratedNever();
         builder.HasIndex(x => x.GuildId);
 
+        builder.ComplexProperty(x => x.State, b =>
+        {
+            b.ToJson();
+            b.ComplexCollection(s => s.Overwrites);
+        });
+
         builder
             .HasOne(x => x.Guild)
             .WithMany()

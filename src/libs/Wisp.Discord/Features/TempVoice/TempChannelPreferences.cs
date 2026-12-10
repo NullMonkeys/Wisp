@@ -32,21 +32,40 @@ internal static class TempChannelPreferences
         return overwrites;
     }
 
-    public static List<TempVoiceOverwrite> Changes(
-        IEnumerable<PermissionOverwrite> current,
+    public static TempChannelState StateOf(IVoiceGuildChannel channel) => new()
+    {
+        Name = channel.Name,
+        Bitrate = channel.Bitrate,
+        UserLimit = channel.UserLimit,
+        Overwrites = [.. channel.PermissionOverwrites.Values.Select(ToEntity)],
+    };
+
+    public static bool SameOverwrites(IReadOnlyList<TempVoiceOverwrite> a, IReadOnlyList<TempVoiceOverwrite> b) =>
+        a.Count == b.Count && a.All(x => b.Any(y => y.Id == x.Id && Same(x, y)));
+
+    public static List<TempVoiceOverwrite> Merge(
+        IEnumerable<TempVoiceOverwrite> saved,
+        IReadOnlyList<TempVoiceOverwrite> before,
+        IReadOnlyList<TempVoiceOverwrite> after,
         IReadOnlyDictionary<ulong, TempVoiceOverwrite> defaults)
     {
-        var currentById = current.ToDictionary(o => o.Id, ToEntity);
+        var merged = saved.ToDictionary(o => o.Id);
+        var beforeById = before.ToDictionary(o => o.Id);
+        var afterById = after.ToDictionary(o => o.Id);
 
-        var changed = currentById.Values
-            .Where(o => !defaults.TryGetValue(o.Id, out var d) || !Same(o, d))
-            .ToList();
+        foreach (var id in beforeById.Keys.Union(afterById.Keys))
+        {
+            var was = beforeById.GetValueOrDefault(id);
+            var now = afterById.GetValueOrDefault(id);
+            if (was is not null && now is not null && Same(was, now)) continue;
 
-        changed.AddRange(defaults.Values
-            .Where(d => !currentById.ContainsKey(d.Id))
-            .Select(d => new TempVoiceOverwrite { Id = d.Id, Kind = d.Kind }));
+            now ??= Empty(id, was!.Kind);
 
-        return changed;
+            if (Same(now, defaults.GetValueOrDefault(id) ?? Empty(id, now.Kind))) merged.Remove(id);
+            else merged[id] = now;
+        }
+
+        return [.. merged.Values];
     }
 
     public static IEnumerable<PermissionOverwriteProperties> Apply(
@@ -100,6 +119,8 @@ internal static class TempChannelPreferences
     {
         Id = o.Id, Kind = (PermissionOverwriteKind)o.Type, Allowed = (ulong)o.Allowed, Denied = (ulong)o.Denied,
     };
+
+    private static TempVoiceOverwrite Empty(ulong id, PermissionOverwriteKind kind) => new() { Id = id, Kind = kind };
 
     private static bool Same(TempVoiceOverwrite a, TempVoiceOverwrite b) =>
         a.Kind == b.Kind && a.Allowed == b.Allowed && a.Denied == b.Denied;

@@ -55,16 +55,16 @@ public sealed class TempChannelPreferencesTests(DiscordFixture fixture)
         var guild = await fixture.CreateTempVoiceGuildAsync();
         var alex = guild.AddMember("alex");
         var friends = guild.AddRole("Friends");
-        var room = await guild.AddTempChannelAsync(alex, "alex's room");
+        var room = await OpenRoomAsync(guild, alex);
 
-        await UpdateAsync(guild, Room(guild, room, alex) with
+        await UpdateAsync(guild, room with
         {
             Name = "Late night",
             Bitrate = 96_000,
             UserLimit = 4,
             Overwrites =
             [
-                OwnerOverwrite(alex),
+                .. room.Overwrites,
                 new FakeOverwrite(guild.Id, Role, 0, Connect),
                 new FakeOverwrite(friends, Role, Connect, 0),
             ],
@@ -83,22 +83,57 @@ public sealed class TempChannelPreferencesTests(DiscordFixture fixture)
     }
 
     [Fact]
-    public async Task Settings_left_at_their_defaults_are_not_preferences()
+    public async Task An_update_that_touches_no_setting_saves_nothing()
     {
         var guild = await fixture.CreateTempVoiceGuildAsync(g => [new FakeOverwrite(g.Id, Role, 0, Speak)]);
         var alex = guild.AddMember("alex");
-        var room = await guild.AddTempChannelAsync(alex, "alex's room");
+        var room = await OpenRoomAsync(guild, alex);
 
         // e.g. only the channel's status or position changed
-        await UpdateAsync(guild,
-            Room(guild, room, alex) with
-            {
-                Overwrites = [OwnerOverwrite(alex), new FakeOverwrite(guild.Id, Role, 0, Speak)],
-            });
+        await UpdateAsync(guild, room);
+
+        (await fixture.QueryAsync(db => db.TempVoicePreferences.AnyAsync(p => p.GuildId == guild.Id))).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Each_change_adds_to_what_was_saved_before()
+    {
+        var guild = await fixture.CreateTempVoiceGuildAsync();
+        var alex = guild.AddMember("alex");
+        var room = await OpenRoomAsync(guild, alex);
+
+        var renamed = room with
+        {
+            Name = "Late night",
+            Overwrites = [.. room.Overwrites, new FakeOverwrite(guild.Id, Role, 0, Connect)],
+        };
+        await UpdateAsync(guild, renamed);
+        await UpdateAsync(guild, renamed with { Name = "Early bird", Bitrate = 32_000 });
+
+        var saved = await PreferenceOf(guild, alex);
+        saved.Name.ShouldBe("Early bird");
+        saved.Bitrate.ShouldBe(32_000);
+        saved.Overwrites.Select(o => (o.Id, o.Allowed, o.Denied)).ShouldBe([(guild.Id, 0UL, Connect)]);
+        (await fixture.QueryAsync(db => db.TempVoicePreferences.CountAsync(p => p.GuildId == guild.Id))).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_setting_changed_back_to_its_default_is_forgotten()
+    {
+        var guild = await fixture.CreateTempVoiceGuildAsync(g => [new FakeOverwrite(g.Id, Role, 0, Speak)]);
+        var alex = guild.AddMember("alex");
+        var room = await OpenRoomAsync(guild, alex);
+
+        await UpdateAsync(guild, room with
+        {
+            Name = "Late night",
+            UserLimit = 3,
+            Overwrites = [OwnerOverwrite(alex), new FakeOverwrite(guild.Id, Role, 0, Connect)],
+        });
+        await UpdateAsync(guild, room);
 
         var saved = await PreferenceOf(guild, alex);
         saved.Name.ShouldBeNull();
-        saved.Bitrate.ShouldBeNull();
         saved.UserLimit.ShouldBeNull();
         saved.Overwrites.ShouldBeEmpty();
     }
@@ -108,37 +143,65 @@ public sealed class TempChannelPreferencesTests(DiscordFixture fixture)
     {
         var guild = await fixture.CreateTempVoiceGuildAsync();
         var alex = guild.AddMember("alex");
-        var room = await guild.AddTempChannelAsync(alex, "alex's room");
+        var room = await OpenRoomAsync(guild, alex);
         guild.Uncache(alex);
         fixture.Discord.AddMember(alex.Id, "alex");
 
-        await UpdateAsync(guild, Room(guild, room, alex) with { UserLimit = 2 });
+        await UpdateAsync(guild, room with { Name = "Late night" });
+        await UpdateAsync(guild, room);
 
-        var saved = await PreferenceOf(guild, alex);
-        saved.Name.ShouldBeNull();
-        saved.UserLimit.ShouldBe(2);
+        (await PreferenceOf(guild, alex)).Name.ShouldBeNull();
     }
 
     [Fact]
-    public async Task The_latest_change_replaces_the_one_before()
+    public async Task A_nickname_change_is_not_a_rename()
+    {
+        var guild = await fixture.CreateTempVoiceGuildAsync();
+        var alex = guild.AddMember("alex", nickname: "Alex");
+        var room = await OpenRoomAsync(guild, alex);
+        room.Name.ShouldBe("Alex's room");
+        var sam = guild.SetNickname(alex, "Sam");
+
+        await UpdateAsync(guild, room with { Bitrate = 96_000 });
+        await LeaveAndRejoinAsync(guild, sam, room.Id);
+
+        (await PreferenceOf(guild, sam)).Name.ShouldBeNull();
+        var next = ChannelOf(guild, sam);
+        next.Name.ShouldBe("Sam's room");
+        next.Bitrate.ShouldBe(96_000);
+    }
+
+    [Fact]
+    public async Task Category_permissions_changed_after_the_room_was_made_reach_the_next_room()
+    {
+        var guild = await fixture.CreateTempVoiceGuildAsync(g => [new FakeOverwrite(g.Id, Role, Connect, 0)]);
+        var alex = guild.AddMember("alex");
+        var room = await OpenRoomAsync(guild, alex);
+
+        // the room isn't synced with the category, so it keeps letting everyone in
+        guild.CacheChannel(Category(guild) with { Overwrites = [new FakeOverwrite(guild.Id, Role, 0, Connect)] });
+        await UpdateAsync(guild, room with { UserLimit = 5 });
+        await LeaveAndRejoinAsync(guild, alex, room.Id);
+
+        var saved = await PreferenceOf(guild, alex);
+        saved.UserLimit.ShouldBe(5);
+        saved.Overwrites.ShouldBeEmpty();
+        ChannelOf(guild, alex).OverwriteFor(guild.Id).ShouldBe(new FakeOverwrite(guild.Id, Role, 0, Connect));
+    }
+
+    [Fact]
+    public async Task Rooms_from_before_wisp_tracked_them_are_remembered_from_their_next_change()
     {
         var guild = await fixture.CreateTempVoiceGuildAsync();
         var alex = guild.AddMember("alex");
-        var room = await guild.AddTempChannelAsync(alex, "alex's room");
+        var id = await guild.AddTempChannelAsync(alex, "alex's room");
+        var room = fixture.Discord.Channel(id).ShouldNotBeNull();
 
-        await UpdateAsync(guild,
-            Room(guild, room, alex) with
-            {
-                Name = "Late night",
-                Overwrites = [OwnerOverwrite(alex), new FakeOverwrite(guild.Id, Role, 0, Connect)],
-            });
-        await UpdateAsync(guild, Room(guild, room, alex) with { Name = "Early bird", Bitrate = 32_000 });
+        await UpdateAsync(guild, room with { Name = "Late night" });
+        (await fixture.QueryAsync(db => db.TempVoicePreferences.AnyAsync(p => p.GuildId == guild.Id))).ShouldBeFalse();
 
-        var saved = await PreferenceOf(guild, alex);
-        saved.Name.ShouldBe("Early bird");
-        saved.Bitrate.ShouldBe(32_000);
-        saved.Overwrites.ShouldBeEmpty();
-        (await fixture.QueryAsync(db => db.TempVoicePreferences.CountAsync(p => p.GuildId == guild.Id))).ShouldBe(1);
+        await UpdateAsync(guild, room with { Name = "Later" });
+        (await PreferenceOf(guild, alex)).Name.ShouldBe("Later");
     }
 
     [Fact]
@@ -191,10 +254,10 @@ public sealed class TempChannelPreferencesTests(DiscordFixture fixture)
     {
         var guild = await fixture.CreateTempVoiceGuildAsync(g => [new FakeOverwrite(g.Id, Role, 0, Speak)]);
         var alex = guild.AddMember("alex");
-        var room = await guild.AddTempChannelAsync(alex, "alex's room");
+        var room = await OpenRoomAsync(guild, alex);
 
-        await UpdateAsync(guild, Room(guild, room, alex) with { Overwrites = [OwnerOverwrite(alex)] });
-        await LeaveAndRejoinAsync(guild, alex, room);
+        await UpdateAsync(guild, room with { Overwrites = [OwnerOverwrite(alex)] });
+        await LeaveAndRejoinAsync(guild, alex, room.Id);
 
         ChannelOf(guild, alex).Overwrites.ShouldBe([OwnerOverwrite(alex)]);
     }
@@ -271,12 +334,13 @@ public sealed class TempChannelPreferencesTests(DiscordFixture fixture)
     private static TempVoiceOverwrite Overwrite(ulong id, PermissionOverwriteKind kind, ulong allowed, ulong denied) =>
         new() { Id = id, Kind = kind, Allowed = allowed, Denied = denied };
 
-    // the room as Wisp made it, to change in a test
-    private static FakeChannel Room(TestGuild guild, ulong room, TestMember owner) =>
-        new(room, guild.Id, $"{owner.Username}'s room", ChannelType.VoiceGuildChannel, guild.CategoryId)
-        {
-            Overwrites = [OwnerOverwrite(owner)],
-        };
+    private FakeChannel Category(TestGuild guild) => fixture.Discord.Channel(guild.CategoryId).ShouldNotBeNull();
+
+    private async Task<FakeChannel> OpenRoomAsync(TestGuild guild, TestMember owner)
+    {
+        await JoinHubAsync(guild, owner);
+        return ChannelOf(guild, owner);
+    }
 
     private FakeChannel ChannelOf(TestGuild guild, TestMember member) =>
         fixture.Discord.Channel(fixture.Discord.VoiceChannelOf(guild.Id, member.Id)!.Value).ShouldNotBeNull();

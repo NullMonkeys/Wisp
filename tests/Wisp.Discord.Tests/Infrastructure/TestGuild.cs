@@ -66,6 +66,14 @@ public sealed class TestGuild
         Recache();
     }
 
+    public TestMember SetNickname(TestMember member, string nickname)
+    {
+        var renamed = member with { Nickname = nickname };
+        _json.Users = [.. _json.Users.Where(u => u.User.Id != member.Id), renamed.ToJson()];
+        Recache();
+        return renamed;
+    }
+
     // forget a member, as if they were never sent over the gateway
     public void Uncache(TestMember member)
     {
