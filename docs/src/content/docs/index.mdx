@@ -1,0 +1,41 @@
+---
+title: Wisp
+description: A small, self-hosted Discord bot.
+template: splash
+hero:
+  tagline: A small, self-hosted Discord bot. Runs on your own hardware, under your bot's name and avatar.
+  image:
+    light: ../../assets/wisp-logo-light.webp
+    dark: ../../assets/wisp-logo-dark.webp
+  actions:
+    - text: Get started
+      link: /guide/getting-started/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/NullMonkeys/Wisp
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+Wisp started because we needed temporary voice channels and didn't want to rely on a
+third-party bot for that, so we built our own. More small features will follow.
+
+<CardGrid>
+  <Card title="Temp Voice" icon="seti:audio">
+    Members join a hub and get a voice channel of their own. Wisp deletes it once it's empty.
+    [How it works](/features/temp-voice/)
+  </Card>
+  <Card title="Dashboard" icon="laptop">
+    Log in with Discord, pick a server and turn features on with a switch.
+    [Take a look](/features/dashboard/)
+  </Card>
+  <Card title="Your bot" icon="approve-check">
+    Wisp runs under your own Discord application, so it has your bot's name and avatar.
+  </Card>
+  <Card title="One container" icon="rocket">
+    One Docker image, next to Postgres and Redis.
+    [Run it](/guide/getting-started/)
+  </Card>
+</CardGrid>

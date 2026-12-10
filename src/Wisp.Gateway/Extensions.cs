@@ -1,0 +1,72 @@
+﻿using System.Reflection;
+
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+using NetCord;
+using NetCord.Gateway;
+using NetCord.Hosting.Gateway;
+using NetCord.Hosting.Services;
+using NetCord.Hosting.Services.ApplicationCommands;
+using NetCord.Hosting.Services.ComponentInteractions;
+using NetCord.Services.ApplicationCommands;
+using NetCord.Services.ComponentInteractions;
+
+using Quartz;
+
+using Wisp.Discord;
+using Wisp.Discord.HealthChecks;
+using Wisp.Gateway.Common;
+using Wisp.Gateway.Features.Guilds;
+
+namespace Wisp.Gateway;
+
+public static class Extensions
+{
+    extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
+    {
+        public TBuilder AddDiscord()
+        {
+            builder.AddQuartzPersistentStore("database", settings =>
+            {
+                settings.Clustered = true;
+                settings.SchemaProvisioning = SchemaProvisioning.Validate;
+            });
+            builder.AddQuartz(q => q.AddDeclaredJobs());
+            builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+
+            builder.AddDiscordHealthChecks();
+            builder.AddDiscordServices();
+
+            builder.Services.AddDiscordGateway(options =>
+            {
+                options.Token = builder.Configuration.GetValue<string?>("Discord:Token");
+                options.Intents =
+                    GatewayIntents.Guilds
+                    | GatewayIntents.GuildUsers
+                    | GatewayIntents.GuildVoiceStates;
+            });
+
+            builder.Services.AddGatewayHandlers(Assembly.GetExecutingAssembly(), ServiceLifetime.Scoped);
+
+            builder.Services.AddApplicationCommands(options =>
+                options.ResultHandler = new WispApplicationCommandResultHandler<ApplicationCommandContext>());
+            builder.Services.AddComponentInteractions<ButtonInteraction, ButtonInteractionContext>(options =>
+                options.ResultHandler = new WispComponentInteractionResultHandler<ButtonInteractionContext>());
+
+            builder.Services.AddGuilds();
+
+            return builder;
+        }
+    }
+
+    extension<THost>(THost host) where THost : IHost
+    {
+        public THost UseDiscord()
+        {
+            host.AddModules(Assembly.GetExecutingAssembly());
+            return host;
+        }
+    }
+}

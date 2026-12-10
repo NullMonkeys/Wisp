@@ -1,0 +1,152 @@
+---
+title: Getting started
+description: Create the Discord bot, run Wisp with Docker Compose and add it to your server.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Wisp runs as one container, next to Postgres and Redis. You need:
+
+- a machine with Docker and Docker Compose
+- a domain name pointing at it. The dashboard logs you in with Discord, and the login only
+  works over HTTPS.
+- a Discord account that owns or administers the server you want Wisp in
+
+## 1. Create the Discord application
+
+Wisp runs as your own bot, so it needs its own Discord application.
+
+<Steps>
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and
+   click **New Application**. The name and icon you pick here are the bot's name and avatar.
+
+2. On the **Bot** page, click **Reset Token** and copy the token. This is `DISCORD_TOKEN`
+   below. Keep it secret: anyone with it can act as your bot.
+
+3. On the same page, under **Privileged Gateway Intents**, turn on **Server Members Intent**.
+   Wisp needs it to see who is in a server. Without it, Wisp can't connect to Discord and
+   stops at startup.
+
+4. On the **OAuth2** page, copy the **Client ID** and **Client Secret** (reset it to see it).
+   These are `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`.
+
+5. Still on **OAuth2**, under **Redirects**, add your domain followed by
+   `/api/v1/auth/callback`, for example:
+
+   ```
+   https://wisp.example.com/api/v1/auth/callback
+   ```
+
+</Steps>
+
+## 2. Run Wisp
+
+Create a folder with these three files. The compose file runs Wisp, Postgres and Redis, plus
+[Caddy](https://caddyserver.com) in front of them, which gets an HTTPS certificate for your
+domain automatically.
+
+```yaml title="compose.yaml"
+services:
+  wisp:
+    image: ghcr.io/nullmonkeys/wisp:latest
+    restart: unless-stopped
+    environment:
+      Discord__Token: ${DISCORD_TOKEN}
+      Discord__ClientId: ${DISCORD_CLIENT_ID}
+      Discord__ClientSecret: ${DISCORD_CLIENT_SECRET}
+      ConnectionStrings__database: Host=postgres;Database=wisp;Username=wisp;Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__redis: redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wisp
+      POSTGRES_USER: wisp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username", "wisp", "--dbname", "wisp"]
+      interval: 5s
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  postgres:
+  redis:
+  caddy:
+```
+
+```txt title="Caddyfile"
+wisp.example.com {
+	reverse_proxy wisp:8080
+}
+```
+
+```sh title=".env"
+DISCORD_TOKEN=your-bot-token
+DISCORD_CLIENT_ID=your-client-id
+DISCORD_CLIENT_SECRET=your-client-secret
+POSTGRES_PASSWORD=pick-a-long-random-password
+```
+
+Replace `wisp.example.com` with your domain, fill in `.env`, then start everything:
+
+```sh
+docker compose up -d
+```
+
+Wisp sets up its database on first start. After a minute, `docker compose ps` should show
+`wisp` as `healthy`. If it doesn't, check `docker compose logs wisp`.
+
+<Aside type="caution" title="Keep Wisp behind the proxy">
+  Wisp trusts the `X-Forwarded-Host` and `X-Forwarded-Proto` headers it gets, so it can build
+  the right login URLs behind a proxy. Don't publish its port 8080 to the internet directly;
+  the compose file above doesn't.
+</Aside>
+
+Already running a reverse proxy? Leave out the `caddy` service and point your proxy at Wisp's
+port 8080. It must pass the `Host` (or `X-Forwarded-Host`) and `X-Forwarded-Proto` headers.
+
+## 3. Add Wisp to your server
+
+<Steps>
+
+1. Open your domain and click **Login**. Discord asks you to let Wisp see your account and
+   the list of your servers.
+
+2. Open **Dashboard**. Servers you own or administer are listed under **Without Wisp**.
+   Click one to invite the bot. Discord asks you to confirm adding it with **Administrator**
+   permission.
+
+3. Come back to the dashboard tab. The server moves to **With Wisp**. Click it to open its
+   dashboard, then turn on [Temp Voice](/features/temp-voice/).
+
+</Steps>
+
+Next: every setting is in [Configuration](/guide/configuration/), and updating, backups and
+health checks are in [Running Wisp](/guide/operations/).

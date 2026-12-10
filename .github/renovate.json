@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "enabledManagers": ["nuget", "github-actions", "dockerfile", "npm"],
+  "reviewers": ["magicman517"],
+  "prConcurrentLimit": 10,
+  "automerge": false,
+  "packageRules": [
+    {
+      "matchDatasources": ["nuget"],
+      "matchPackageNames": ["NetCord", "NetCord.*"],
+      "groupName": "NetCord"
+    },
+    {
+      "matchDatasources": ["nuget"],
+      "matchPackageNames": ["Aspire.Hosting.*", "aspire.cli"],
+      "groupName": "Aspire hosting and CLI"
+    },
+    {
+      "matchDatasources": ["nuget"],
+      "matchPackageNames": ["OpenTelemetry.*"],
+      "groupName": "OpenTelemetry"
+    },
+    {
+      "matchDatasources": ["dotnet-version"],
+      "allowedVersions": "/^11\\./"
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": [
+        "mcr.microsoft.com/dotnet/sdk",
+        "mcr.microsoft.com/dotnet/aspnet"
+      ],
+      "allowedVersions": "/^11\\.0(?:$|[.-])/",
+      "groupName": ".NET 11 base images"
+    }
+  ]
+}

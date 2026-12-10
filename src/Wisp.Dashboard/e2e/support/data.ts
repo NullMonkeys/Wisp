@@ -1,0 +1,107 @@
+import type {
+	GetCurrentUserResponse,
+	GetGuildChannelsResponse,
+	GetGuildResponse,
+	GetTempVoiceConfigResponse,
+	TempChannelInfo,
+	UserGuildDto,
+	VoiceMember
+} from '../../src/lib/api/v1/types.gen';
+
+/** builders for API payloads, with sensible defaults */
+
+export const user = (overrides: Partial<GetCurrentUserResponse> = {}): GetCurrentUserResponse => ({
+	id: '100',
+	username: 'alex',
+	globalName: 'Alex',
+	avatarUrl: 'https://cdn.wisp.test/avatars/100.png',
+	...overrides
+});
+
+export const userGuild = (
+	id: string,
+	name: string,
+	overrides: Partial<UserGuildDto> = {}
+): UserGuildDto => ({
+	id,
+	name,
+	iconUrl: null,
+	canManage: true,
+	botJoined: true,
+	...overrides
+});
+
+/** a date `days` days before today, as the API's `DateOnly` ("YYYY-MM-DD") */
+export function daysAgo(days: number) {
+	const date = new Date();
+	date.setDate(date.getDate() - days);
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export const guild = (id: string, name: string, overrides: Partial<GetGuildResponse> = {}) =>
+	({
+		id,
+		name,
+		ownerId: '100',
+		iconUrl: null,
+		createdAt: '2021-03-14T12:00:00Z',
+		// a week of member counts, oldest first
+		memberStats: [120, 121, 121, 125, 130, 128, 131].map((memberCount, i) => ({
+			date: daysAgo(6 - i),
+			memberCount
+		})),
+		...overrides
+	}) satisfies GetGuildResponse;
+
+export const HUB_ID = '900';
+export const CATEGORY_ID = '901';
+
+export const tempVoiceConfig = (
+	overrides: Partial<GetTempVoiceConfigResponse> = {}
+): GetTempVoiceConfigResponse => ({
+	enabled: true,
+	channelId: HUB_ID,
+	categoryId: CATEGORY_ID,
+	// long enough ago that Discord's channel list has caught up
+	updatedAt: '2026-01-05T09:00:00Z',
+	...overrides
+});
+
+export const guildChannels = ({
+	hub = '[+] Create channel',
+	category = 'Temp Voice'
+}: { hub?: string | null; category?: string | null } = {}): GetGuildChannelsResponse => ({
+	total: 3,
+	categories: category ? [{ id: CATEGORY_ID, name: category, type: 'CategoryChannel' }] : [],
+	voice: [
+		...(hub
+			? [{ id: HUB_ID, name: hub, type: 'VoiceGuildChannel' as const, parentId: CATEGORY_ID }]
+			: []),
+		{ id: '902', name: 'General', type: 'VoiceGuildChannel' }
+	],
+	text: [{ id: '903', name: 'general', type: 'TextGuildChannel' }],
+	announcement: [],
+	stage: [],
+	forum: [],
+	media: []
+});
+
+export const member = (id: string, name: string): VoiceMember => ({
+	id,
+	name,
+	avatarUrl: `https://cdn.wisp.test/avatars/${id}.png`
+});
+
+export const tempChannel = (
+	id: string,
+	name: string,
+	members: VoiceMember[],
+	{ minutesAgo = 5, ownerId = members[0]?.id ?? '0' } = {}
+): TempChannelInfo => ({
+	id,
+	name,
+	ownerId,
+	createdAt: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+	members
+});

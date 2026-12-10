@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\libs\Wisp.Discord\Wisp.Discord.csproj" />
+      <ProjectReference Include="..\libs\Wisp.Persistence\Wisp.Persistence.csproj" />
+      <ProjectReference Include="..\libs\Wisp.Redis\Wisp.Redis.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="JetBrains.Annotations" />
+      <PackageReference Include="Quartz.Aspire" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wisp.API/Wisp.API.csproj" />
+    <Project Path="src/Wisp.AppHost/Wisp.AppHost.csproj" />
+    <Project Path="src/Wisp.Gateway/Wisp.Gateway.csproj" />
+    <Project Path="src\Wisp\Wisp.csproj" />
+  </Folder>
+  <Folder Name="/src/libs/">
+    <Project Path="src/libs/Wisp.Discord/Wisp.Discord.csproj" />
+    <Project Path="src/libs/Wisp.Persistence/Wisp.Persistence.csproj" />
+    <Project Path="src/libs/Wisp.Redis/Wisp.Redis.csproj" />
+    <Project Path="src/libs/Wisp.ServiceDefaults/Wisp.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wisp.API.Tests/Wisp.API.Tests.csproj" />
+    <Project Path="tests/Wisp.Discord.Tests/Wisp.Discord.Tests.csproj" />
+    <Project Path="tests/Wisp.Testing/Wisp.Testing.csproj" />
+  </Folder>
+</Solution>

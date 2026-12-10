@@ -1,0 +1,152 @@
+﻿using System.Text.Json.Serialization;
+
+using FastEndpoints;
+using FastEndpoints.OpenApi;
+
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi;
+
+using Scalar.AspNetCore;
+
+using Wisp.API.Auth;
+using Wisp.API.Common;
+using Wisp.API.Discord;
+using Wisp.API.Endpoints.Users;
+using Wisp.API.Serialization;
+
+namespace Wisp.API;
+
+public static class Extensions
+{
+    extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
+    {
+        public TBuilder AddApi()
+        {
+            builder.AddDiscordAuthentication();
+
+            builder.Services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;
+                options.KnownIPNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
+
+            builder.Services.ConfigureHttpJsonOptions(options =>
+            {
+                options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                options.SerializerOptions.Converters.Add(new UInt64StringConverter());
+            });
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddProblemDetails();
+            builder.Services.AddFastEndpoints();
+            builder.Services.OpenApiDocument(options =>
+            {
+                options.Version = "v1";
+                options.DocumentName = "v1";
+                options.Title = "Wisp API";
+                options.MaxEndpointVersion = 1;
+                options.ShortSchemaNames = true;
+
+                options.ConfigureOpenApi = openApi =>
+                {
+                    openApi.AddSchemaTransformer((schema, context, _) =>
+                    {
+                        var type = context.JsonTypeInfo.Type;
+                        if (type == typeof(ulong) || type == typeof(ulong?))
+                        {
+                            schema.Type = type == typeof(ulong)
+                                ? JsonSchemaType.String
+                                : JsonSchemaType.String | JsonSchemaType.Null;
+                            schema.Pattern = "^[0-9]+$";
+                        }
+
+                        return Task.CompletedTask;
+                    });
+
+                    openApi.AddOperationTransformer<UInt64ParameterTransformer>();
+                };
+
+                options.EnableJWTBearerAuth = false;
+                options.AddAuth(CookieAuthenticationDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.ApiKey,
+                    In = ParameterLocation.Cookie,
+                    Name = "__Host-wisp-auth",
+                    Description = "Session cookie set by logging in through `GET /api/v1/auth/login`",
+                });
+            });
+
+            builder.Services.AddSingleton<IUserService, UserService>();
+            builder.Services.AddSingleton<IGuildDataService, GuildDataService>();
+
+            return builder;
+        }
+    }
+
+    extension(WebApplication host)
+    {
+        public WebApplication UseApi()
+        {
+            host.UseForwardedHeaders();
+            host.UseExceptionHandler();
+
+            host.UseAuthentication();
+            host.UseAuthorization();
+
+            host.UseFastEndpoints(config =>
+            {
+                config.Errors.UseProblemDetails();
+
+                config.Endpoints.RoutePrefix = "api";
+                config.Endpoints.Configurator = ep =>
+                {
+                    ep.PostProcessor<KnownExceptionProcessor>(Order.After);
+
+                    ep.Description(b => b
+                        .ProducesProblemDetails()
+                        .ProducesProblemDetails(500));
+
+                    if (ep.AnonymousVerbs is null || ep.AnonymousVerbs.Length == 0)
+                    {
+                        ep.Description(b => b
+                            .ProducesProblemDetails(401)
+                            .ProducesProblemDetails(403));
+                    }
+                };
+
+                config.Versioning.DefaultVersion = 1;
+                config.Versioning.Prefix = "v";
+                config.Versioning.PrependToRoute = true;
+            });
+
+            host.MapOpenApi("/api/openapi/{documentName}.json");
+            host.MapScalarApiReference("/api/reference", options =>
+            {
+                options.WithOpenApiRoutePattern("/api/openapi/{documentName}.json");
+                options.AddDocuments("v1");
+                options
+                    .DisableTelemetry()
+                    .DisableAgent()
+                    .DisableMcp()
+                    .HideClientButton()
+                    .ExpandAllTags()
+                    .HideDeveloperTools()
+                    .HideModels()
+                    .WithHideModelNames()
+                    .WithDotNetFlag()
+                    .WithOperationTitleSource(OperationTitleSource.Path)
+                    .WithDefaultHttpClient(ScalarTarget.Node, ScalarClient.Fetch);
+            });
+
+            host.MapFallback("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
+
+            return host;
+        }
+    }
+}

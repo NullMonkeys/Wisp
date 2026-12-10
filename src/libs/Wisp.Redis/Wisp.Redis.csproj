@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Aspire.StackExchange.Redis" />
+      <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" />
+      <PackageReference Include="DistributedLock.Redis" />
+      <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" />
+      <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+    </ItemGroup>
+
+</Project>
