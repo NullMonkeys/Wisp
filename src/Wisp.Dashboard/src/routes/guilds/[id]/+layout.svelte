@@ -13,9 +13,9 @@
 	<GuildSidebar user={data.user} guild={data.guild} guilds={data.guilds} />
 	<Sidebar.Inset>
 		<header
-			class="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-2 backdrop-blur md:hidden"
+			class="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-2 backdrop-blur md:rounded-t-xl"
 		>
-			<Sidebar.Trigger class="size-9" />
+			<Sidebar.Trigger size="icon-lg" />
 			<GuildIcon guild={data.guild} size="sm" />
 			<span class="truncate text-sm font-medium">{data.guild.name}</span>
 		</header>

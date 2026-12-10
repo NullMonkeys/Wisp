@@ -13,6 +13,9 @@
 
 	let { user }: { user: GetCurrentUserResponse } = $props();
 
+	const sidebar = Sidebar.useSidebar();
+	let collapsed = $derived(sidebar.state === 'collapsed' && !sidebar.isMobile);
+
 	let displayName = $derived(user.globalName ?? user.username);
 </script>
 
@@ -41,8 +44,8 @@
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content
 					class="w-(--bits-dropdown-menu-anchor-width) min-w-56"
-					side="top"
-					align="center"
+					side={collapsed ? 'right' : 'top'}
+					align={collapsed ? 'end' : 'center'}
 				>
 					<DropdownMenu.Label class="flex items-center gap-2 p-1.5 font-normal text-foreground">
 						{@render userInfo()}

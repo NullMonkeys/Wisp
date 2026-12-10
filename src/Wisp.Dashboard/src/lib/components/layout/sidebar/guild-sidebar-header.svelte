@@ -10,6 +10,9 @@
 	import { resolve } from '$app/paths';
 
 	let { guild, guilds }: { guild: GetGuildResponse; guilds: UserGuildDto[] } = $props();
+
+	const sidebar = Sidebar.useSidebar();
+	let collapsed = $derived(sidebar.state === 'collapsed' && !sidebar.isMobile);
 </script>
 
 <Sidebar.Header>
@@ -27,8 +30,8 @@
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content
 					class="w-(--bits-dropdown-menu-anchor-width) min-w-56"
-					side="bottom"
-					align="center"
+					side={collapsed ? 'right' : 'bottom'}
+					align={collapsed ? 'start' : 'center'}
 				>
 					<DropdownMenu.Group>
 						<DropdownMenu.Label>Servers</DropdownMenu.Label>
