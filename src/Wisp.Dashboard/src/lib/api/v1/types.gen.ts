@@ -45,6 +45,8 @@ export type IReadOnlyListOfStickerDto = Array<StickerDto>;
 
 export type IReadOnlyListOfTempChannelInfo = Array<TempChannelInfo>;
 
+export type IReadOnlyListOfUInt64 = Array<string>;
+
 export type IReadOnlyListOfVoiceMember = Array<VoiceMember>;
 
 export type MemberStat = {
@@ -86,6 +88,11 @@ export type ProblemDetails = {
     }>;
 };
 
+export type Request10 = {
+    enabled?: boolean;
+    roleIds: IReadOnlyListOfUInt64;
+};
+
 export type Request7 = {
     enabled?: boolean;
 };
@@ -95,6 +102,13 @@ export type Response = {
     username: string;
     globalName?: null | string;
     avatarUrl: string;
+};
+
+export type Response10 = {
+    enabled?: boolean;
+    roleIds: IReadOnlyListOfUInt64;
+    botRoleId?: null | string;
+    updatedAt?: string;
 };
 
 export type Response2 = {
@@ -146,6 +160,12 @@ export type Response8 = {
     enabled?: boolean;
     categoryId?: null | string;
     channelId?: null | string;
+    updatedAt?: string;
+};
+
+export type Response9 = {
+    enabled?: boolean;
+    roleIds: IReadOnlyListOfUInt64;
     updatedAt?: string;
 };
 
@@ -452,6 +472,84 @@ export type InviteBotErrors = {
 };
 
 export type InviteBotError = InviteBotErrors[keyof InviteBotErrors];
+
+export type GetJoinRolesConfigData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guilds/{id}/join-roles';
+};
+
+export type GetJoinRolesConfigErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Server Error
+     */
+    500: ProblemDetails;
+};
+
+export type GetJoinRolesConfigError = GetJoinRolesConfigErrors[keyof GetJoinRolesConfigErrors];
+
+export type GetJoinRolesConfigResponses = {
+    /**
+     * Success
+     */
+    200: Response10;
+};
+
+export type GetJoinRolesConfigResponse = GetJoinRolesConfigResponses[keyof GetJoinRolesConfigResponses];
+
+export type UpdateJoinRolesData = {
+    body: Request10;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guilds/{id}/join-roles';
+};
+
+export type UpdateJoinRolesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Server Error
+     */
+    500: ProblemDetails;
+};
+
+export type UpdateJoinRolesError = UpdateJoinRolesErrors[keyof UpdateJoinRolesErrors];
+
+export type UpdateJoinRolesResponses = {
+    /**
+     * Success
+     */
+    200: Response9;
+};
+
+export type UpdateJoinRolesResponse = UpdateJoinRolesResponses[keyof UpdateJoinRolesResponses];
 
 export type GetGuildRolesData = {
     body?: never;

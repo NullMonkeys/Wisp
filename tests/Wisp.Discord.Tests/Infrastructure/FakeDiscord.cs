@@ -22,6 +22,8 @@ public sealed class FakeDiscord : IRestRequestHandler
     private readonly ConcurrentDictionary<ulong, ulong> _guildOfChannel = new();
     private readonly ConcurrentDictionary<(ulong Guild, ulong User), ulong> _voice = new();
     private readonly ConcurrentDictionary<ulong, string> _members = new();
+    private readonly ConcurrentDictionary<ulong, FakeRole> _roles = new();
+    private readonly ConcurrentDictionary<(ulong Guild, ulong User), IReadOnlyList<ulong>> _memberRoles = new();
     private readonly ConcurrentQueue<DiscordRequest> _requests = new();
     private readonly ConcurrentQueue<Failure> _failures = new();
 
@@ -54,6 +56,16 @@ public sealed class FakeDiscord : IRestRequestHandler
 
     public ulong? VoiceChannelOf(ulong guildId, ulong userId) =>
         _voice.TryGetValue((guildId, userId), out var id) ? id : null;
+
+    public void AddRole(FakeRole role) => _roles[role.Id] = role;
+
+    public void RemoveRole(ulong roleId) => _roles.TryRemove(roleId, out _);
+
+    public void SetRoles(ulong guildId, ulong userId, IReadOnlyList<ulong> roleIds) =>
+        _memberRoles[(guildId, userId)] = roleIds;
+
+    public IReadOnlyList<ulong> RolesOf(ulong guildId, ulong userId) =>
+        _memberRoles.GetValueOrDefault((guildId, userId)) ?? [];
 
     public IReadOnlyList<DiscordRequest> RequestsFor(ulong guildId) =>
         [.. _requests.Where(r => r.GuildId == guildId)];
@@ -88,8 +100,10 @@ public sealed class FakeDiscord : IRestRequestHandler
             ("GET", ["channels", var c]) => _channels.TryGetValue(Id(c), out var ch) ? Ok(ch) : UnknownChannelError(),
             ("PATCH", ["channels", var c]) => ModifyChannel(Id(c), body!.Value),
             ("DELETE", ["channels", var c]) => _channels.TryRemove(Id(c), out var ch) ? Ok(ch) : UnknownChannelError(),
-            ("PATCH", ["guilds", var g, "members", var u]) => MoveMember(Id(g), Id(u), body!.Value),
-            ("GET", ["guilds", _, "members", var u]) => _members.TryGetValue(Id(u), out var m) ? Member(Id(u), m) : UnknownMemberError(),
+            ("PATCH", ["guilds", var g, "members", var u]) => ModifyMember(Id(g), Id(u), body!.Value),
+            ("GET", ["guilds", var g, "members", var u]) =>
+                _members.TryGetValue(Id(u), out var m) ? Member(Id(u), m, RolesOf(Id(g), Id(u))) : UnknownMemberError(),
+            ("GET", ["guilds", var g, "roles"]) => Roles(Id(g)),
             _ => Error(HttpStatusCode.NotImplemented, 0, $"FakeDiscord can't answer {request.Method} {path}"),
         };
     }
@@ -134,6 +148,18 @@ public sealed class FakeDiscord : IRestRequestHandler
     // a member Wisp can look up over REST, though it isn't in the gateway cache
     public void AddMember(ulong userId, string username) => _members[userId] = username;
 
+    private HttpResponseMessage ModifyMember(ulong guildId, ulong userId, JsonElement body)
+    {
+        if (body.TryGetProperty("roles", out var roles))
+        {
+            var roleIds = roles.EnumerateArray().Select(ReadId).ToList();
+            _memberRoles[(guildId, userId)] = roleIds;
+            return Member(userId, "user", roleIds);
+        }
+
+        return MoveMember(guildId, userId, body);
+    }
+
     private HttpResponseMessage MoveMember(ulong guildId, ulong userId, JsonElement body)
     {
         if (!_voice.ContainsKey((guildId, userId)))
@@ -142,14 +168,28 @@ public sealed class FakeDiscord : IRestRequestHandler
         }
 
         _voice[(guildId, userId)] = ReadId(body.GetProperty("channel_id"));
-        return Member(userId, "user");
+        return Member(userId, "user", RolesOf(guildId, userId));
     }
 
-    private static HttpResponseMessage Member(ulong userId, string username) =>
+    private HttpResponseMessage Roles(ulong guildId) =>
+        Json(HttpStatusCode.OK, _roles.Values.Where(r => r.GuildId == guildId).Select(r => new Dictionary<string, object?>
+        {
+            ["id"] = Str(r.Id),
+            ["name"] = r.Name,
+            ["position"] = r.Position,
+            ["managed"] = r.Managed,
+            ["permissions"] = "0",
+            ["color"] = 0,
+            ["hoist"] = false,
+            ["mentionable"] = false,
+            ["flags"] = 0,
+        }));
+
+    private static HttpResponseMessage Member(ulong userId, string username, IReadOnlyList<ulong> roleIds) =>
         Json(HttpStatusCode.OK, new Dictionary<string, object?>
         {
             ["user"] = new Dictionary<string, object?> { ["id"] = Str(userId), ["username"] = username, ["discriminator"] = "0" },
-            ["roles"] = Array.Empty<string>(),
+            ["roles"] = roleIds.Select(Str),
             ["joined_at"] = "2024-01-01T00:00:00Z",
             ["deaf"] = false,
             ["mute"] = false,
@@ -225,6 +265,8 @@ public sealed record FakeChannel(ulong Id, ulong GuildId, string Name, ChannelTy
 
     public FakeOverwrite? OverwriteFor(ulong id) => Overwrites.FirstOrDefault(o => o.Id == id);
 }
+
+public sealed record FakeRole(ulong Id, ulong GuildId, string Name, int Position, bool Managed = false);
 
 // type: 0 = role, 1 = member
 public sealed record FakeOverwrite(ulong Id, int Type, ulong Allow, ulong Deny);

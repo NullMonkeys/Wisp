@@ -53,6 +53,7 @@ export default defineConfig({
           items: [
             { label: "Dashboard", slug: "features/dashboard" },
             { label: "Temp Voice", slug: "features/temp-voice" },
+            { label: "Join Roles", slug: "features/join-roles" },
           ],
         },
         { label: "Development", slug: "development" },

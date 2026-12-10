@@ -3,9 +3,11 @@ using System.Net.Http.Json;
 
 using Wisp.API.Discord.DTOs;
 using Wisp.API.Tests.Infrastructure;
+using Wisp.Discord.Features.JoinRoles;
 using Wisp.Discord.Features.TempVoice;
 using Wisp.Testing;
 
+using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;
 using TempVoiceEntity = Wisp.Persistence.Entities.TempVoice;
 
 // ReSharper disable SuggestVarOrType_DeconstructionDeclarations
@@ -28,6 +30,8 @@ public sealed class GuildAccessTests(WispApp app) : TestBaseWithAssemblyFixture<
         { "GET", "/temp-voice" },
         { "PUT", "/temp-voice" },
         { "GET", "/temp-voice/events" },
+        { "GET", "/join-roles" },
+        { "PUT", "/join-roles" },
     };
 
     [Theory]
@@ -131,5 +135,10 @@ public sealed class GuildAccessTests(WispApp app) : TestBaseWithAssemblyFixture<
         app.TempVoice.EnableAsync(guildId, Arg.Any<CancellationToken>()).Returns(config);
         app.Snapshots.GetAsync(guildId, Arg.Any<CancellationToken>())
             .Returns(new TempVoiceEvent.Snapshot(new TempVoiceConfig { GuildId = guildId }, []));
+
+        var joinRoles = new JoinRolesEntity { GuildId = guildId };
+        app.JoinRoles.GetAsync(guildId, Arg.Any<CancellationToken>()).Returns(joinRoles);
+        app.JoinRoles.UpdateAsync(guildId, Arg.Any<bool>(), Arg.Any<IReadOnlyCollection<ulong>>(), Arg.Any<CancellationToken>())
+            .Returns(joinRoles);
     }
 }

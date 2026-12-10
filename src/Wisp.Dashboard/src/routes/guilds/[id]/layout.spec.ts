@@ -78,18 +78,34 @@ describe('guild layout load', () => {
 	});
 
 	it.each([403, 404])('fails with the status of the API (%i)', async (status) => {
-		getGuild.mockResolvedValue({ data: undefined, error: { status, title: 'Nope' } });
+		getGuild.mockResolvedValue({
+			data: undefined,
+			error: { status, title: 'Nope' },
+			response: new Response(null, { status })
+		});
 
 		const error = await httpErrorOf(() => load(event()));
 
 		expect(error.status).toBe(status);
 	});
 
-	it('fails with a 500 when the problem has no status', async () => {
-		getGuild.mockResolvedValue({ data: undefined, error: { title: 'Nope' } });
+	it('fails with the status of the API when it sends no problem details', async () => {
+		getGuild.mockResolvedValue({
+			data: undefined,
+			error: {},
+			response: new Response(null, { status: 404 })
+		});
 
 		const error = await httpErrorOf(() => load(event()));
 
-		expect(error.status).toBe(500);
+		expect(error.status).toBe(404);
+	});
+
+	it('fails with a bad gateway when the API is unreachable', async () => {
+		getGuild.mockResolvedValue({ data: undefined, error: {} });
+
+		const error = await httpErrorOf(() => load(event()));
+
+		expect(error.status).toBe(502);
 	});
 });

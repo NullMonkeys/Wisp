@@ -1,6 +1,7 @@
 import type { PageLoad } from './$types';
 
 import { getGuildChannels, getTempVoiceConfig } from '#lib/api/v1/sdk.gen.ts';
+import { failureStatus } from '#lib/api/status.ts';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ fetch, params, depends }) => {
@@ -11,7 +12,7 @@ export const load: PageLoad = async ({ fetch, params, depends }) => {
 		getGuildChannels({ fetch, path: { id: params.id } })
 	]);
 
-	if (!config.data) error(config.error?.status || 502, "Couldn't load Temp Voice settings");
+	if (!config.data) error(failureStatus(config), "Couldn't load Temp Voice settings");
 
 	return {
 		config: config.data,

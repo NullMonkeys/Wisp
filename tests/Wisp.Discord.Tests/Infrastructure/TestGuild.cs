@@ -29,6 +29,7 @@ public sealed class TestGuild
             Users = [],
             VoiceStates = [],
         };
+        fixture.Discord.AddRole(new FakeRole(id, id, "@everyone", 0));
         Recache();
     }
 
@@ -46,10 +47,17 @@ public sealed class TestGuild
         return member;
     }
 
-    public ulong AddRole(string name)
+    public ulong AddRole(string name, int? position = null, bool managed = false)
     {
-        var role = new JsonRole { Id = RandomId.Next(), Name = name };
+        var role = new JsonRole
+        {
+            Id = RandomId.Next(),
+            Name = name,
+            Position = position ?? _json.Roles.Length,
+            Managed = managed,
+        };
         _json.Roles = [.. _json.Roles, role];
+        Discord.AddRole(new FakeRole(role.Id, Id, role.Name, role.Position, role.Managed));
         Recache();
         return role.Id;
     }
@@ -57,8 +65,35 @@ public sealed class TestGuild
     public void RemoveRole(ulong roleId)
     {
         _json.Roles = [.. _json.Roles.Where(r => r.Id != roleId)];
+        Discord.RemoveRole(roleId);
         Recache();
     }
+
+    public void SetBotRoles(IReadOnlyList<ulong> roleIds, bool cached = true)
+    {
+        var botId = DiscordFixture.ClientId;
+        Discord.AddMember(botId, "wisp");
+        Discord.SetRoles(Id, botId, roleIds);
+
+        _json.Users = [.. _json.Users.Where(u => u.User.Id != botId)];
+        if (cached)
+        {
+            _json.Users =
+            [
+                .. _json.Users,
+                new JsonGuildUser
+                {
+                    User = new JsonUser { Id = botId, Username = "wisp", IsBot = true },
+                    RoleIds = [.. roleIds],
+                    JoinedAt = DateTimeOffset.UtcNow,
+                },
+            ];
+        }
+
+        Recache();
+    }
+
+    public GuildUser GuildUserOf(TestMember member) => new(member.ToJson(), Id, _fixture.Rest);
 
     public void SetPremiumTier(int tier)
     {
@@ -167,12 +202,17 @@ public sealed class TestGuild
 
 public sealed record TestMember(ulong Id, string Username, string? GlobalName, string? Nickname)
 {
+    public IReadOnlyList<ulong> RoleIds { get; init; } = [];
+    public bool Pending { get; init; }
+
     public string DisplayName => Nickname ?? GlobalName ?? Username;
 
     internal JsonGuildUser ToJson() => new()
     {
         User = new JsonUser { Id = Id, Username = Username, GlobalName = GlobalName },
         Nickname = Nickname,
+        RoleIds = [.. RoleIds],
+        IsPending = Pending,
         JoinedAt = DateTimeOffset.UtcNow,
     };
 }

@@ -64,7 +64,11 @@ describe('temp voice page load', () => {
 	});
 
 	it('fails with the status of the API when the config can’t be loaded', async () => {
-		getTempVoiceConfig.mockResolvedValue({ data: undefined, error: { status: 403 } });
+		getTempVoiceConfig.mockResolvedValue({
+			data: undefined,
+			error: { status: 403 },
+			response: new Response(null, { status: 403 })
+		});
 
 		const error = await httpErrorOf(() => load(event()));
 

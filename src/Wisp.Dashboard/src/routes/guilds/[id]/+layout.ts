@@ -1,6 +1,7 @@
 import type { LayoutLoad } from './$types';
 
 import { getCurrentUserGuilds, getGuild } from '#lib/api/v1/sdk.gen.ts';
+import { failureStatus } from '#lib/api/status.ts';
 import { requireUser } from '#lib/auth.ts';
 import { error } from '@sveltejs/kit';
 
@@ -10,16 +11,16 @@ export const prerender = false;
 export const load: LayoutLoad = async ({ fetch, parent, url, params }) => {
 	const user = await requireUser({ parent, url });
 
-	const [{ data, error: problemDetails }, { data: userGuilds }] = await Promise.all([
+	const [guild, { data: userGuilds }] = await Promise.all([
 		getGuild({ fetch, path: { id: params.id } }),
 		getCurrentUserGuilds({ fetch })
 	]);
 
-	if (problemDetails) error(problemDetails.status || 500);
+	if (!guild.data) error(failureStatus(guild));
 
 	return {
 		user,
-		guild: data,
+		guild: guild.data,
 		guilds: userGuilds?.guilds.filter((g) => g.canManage && g.botJoined) ?? []
 	};
 };
