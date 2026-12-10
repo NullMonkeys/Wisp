@@ -7,9 +7,9 @@ Join Roles gives every new member the roles you pick, so nobody has to hand them
 
 ## How it works
 
-1. Open your server in the dashboard, go to **Join Roles**, pick up to 25 roles and turn it
-   on.
-2. A member joins. Wisp gives them every role you picked.
+1. Open your server in the dashboard, go to **Join Roles** and click **Enable**.
+2. Pick up to 25 roles and click **Save**.
+3. A member joins. Wisp gives them every role you picked.
 
 If your server uses **rules screening**, Wisp waits until the member accepts the rules before
 giving them anything. Giving roles earlier would let them skip the screening.

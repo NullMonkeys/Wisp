@@ -21,6 +21,7 @@ internal sealed class Validator : Validator<Request>
     public Validator()
     {
         RuleFor(x => x.RoleIds)
+            .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(ids => ids.Count <= IJoinRolesService.MaxRoles)
             .WithMessage($"Pick at most {IJoinRolesService.MaxRoles} roles.")

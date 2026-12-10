@@ -92,6 +92,18 @@ public sealed class JoinRolesConfigTests(WispApp app) : TestBaseWithAssemblyFixt
     }
 
     [Fact]
+    public async Task Rejects_a_missing_role_list()
+    {
+        var (session, guildId) = await app.LoginAsManagerAsync();
+
+        var rsp = await session.Client.PutAsJsonAsync(
+            $"/api/v1/guilds/{guildId}/join-roles", new { enabled = true, roleIds = (string[]?)null }, Ct);
+
+        rsp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        await DidNotUpdateAsync(guildId);
+    }
+
+    [Fact]
     public async Task Says_which_roles_wisp_cannot_give()
     {
         var (session, guildId) = await app.LoginAsManagerAsync();

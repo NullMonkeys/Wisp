@@ -30,12 +30,18 @@ internal sealed partial class JoinRolesService(
             return joinRoles;
         }
 
-        joinRoles = new JoinRolesEntity { GuildId = guildId };
-        dbContext.JoinRoles.Add(joinRoles);
-        await dbContext.SaveChangesAsync(ct);
-        LogConfigCreated(guildId);
+        var created = await dbContext
+            .Database
+            .ExecuteSqlAsync($"""
+                              INSERT INTO join_roles (guild_id, enabled, role_ids, created_at, updated_at)
+                              VALUES ({(long)guildId}, false, ARRAY[]::bigint[], now(), now())
+                              ON CONFLICT (guild_id) DO NOTHING
+                              """, ct);
 
-        return joinRoles;
+        if (created > 0)
+            LogConfigCreated(guildId);
+
+        return await dbContext.JoinRoles.FirstAsync(x => x.GuildId == guildId, ct);
     }
 
     public async ValueTask<JoinRolesEntity> UpdateAsync(
@@ -47,7 +53,7 @@ internal sealed partial class JoinRolesService(
         List<ulong> distinct = [.. roleIds.Distinct()];
         ArgumentOutOfRangeException.ThrowIfGreaterThan(distinct.Count, IJoinRolesService.MaxRoles, nameof(roleIds));
 
-        if (distinct.Count > 0)
+        if (enabled && distinct.Count > 0)
         {
             await ValidateAsync(guildId, distinct, ct);
         }

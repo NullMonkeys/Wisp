@@ -22,6 +22,18 @@ public sealed class JoinRolesConfigTests(DiscordFixture fixture)
     }
 
     [Fact]
+    public async Task Creates_one_config_when_first_asked_for_it_at_the_same_time()
+    {
+        var guild = await fixture.CreateGuildAsync();
+
+        var configs = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ =>
+            fixture.RunAsync<IJoinRolesService, JoinRolesEntity>(s => s.GetAsync(guild.Id).AsTask())));
+
+        configs.ShouldAllBe(c => c.GuildId == guild.Id && !c.Enabled);
+        (await fixture.QueryAsync(db => db.JoinRoles.CountAsync(x => x.GuildId == guild.Id))).ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Saves_the_roles_and_the_switch()
     {
         var guild = await CreateGuildAsync();
@@ -70,6 +82,27 @@ public sealed class JoinRolesConfigTests(DiscordFixture fixture)
             new InvalidJoinRole(guild.Id, InvalidJoinRoleReason.Everyone),
         ]);
         (await LoadAsync(guild)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Can_switch_off_while_a_picked_role_is_no_longer_below_wisp()
+    {
+        var guild = await CreateGuildAsync();
+        var member = guild.AddRole("Member", position: 1);
+        var climber = guild.AddRole("Climber", position: 2);
+        await UpdateAsync(guild, true, [member, climber]);
+        guild.RemoveRole(climber);
+        var moved = guild.AddRole("Climber", position: 20);
+        await fixture.SeedAsync(db => db.JoinRoles.Single(x => x.GuildId == guild.Id).RoleIds = [member, moved]);
+        var before = fixture.Discord.RequestsFor(guild.Id).Count;
+
+        await UpdateAsync(guild, false, [member, moved]);
+
+        var saved = await LoadAsync(guild);
+        saved!.Enabled.ShouldBeFalse();
+        saved.RoleIds.ShouldBe([member, moved]);
+        fixture.Discord.RequestsFor(guild.Id).Count.ShouldBe(before);
+        await Should.ThrowAsync<JoinRolesValidationException>(() => UpdateAsync(guild, true, [member, moved]));
     }
 
     [Fact]
