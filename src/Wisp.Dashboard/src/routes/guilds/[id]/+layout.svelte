@@ -2,6 +2,7 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 
 	import GuildSidebar from '#lib/components/layout/sidebar/guild-sidebar.svelte';
+	import GuildIcon from '#lib/components/layout/sidebar/guild-icon.svelte';
 
 	import type { LayoutProps } from './$types';
 
@@ -11,8 +12,15 @@
 <Sidebar.Provider>
 	<GuildSidebar user={data.user} guild={data.guild} guilds={data.guilds} />
 	<Sidebar.Inset>
-		<main>
+		<header
+			class="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-2 backdrop-blur md:hidden"
+		>
+			<Sidebar.Trigger class="size-9" />
+			<GuildIcon guild={data.guild} size="sm" />
+			<span class="truncate text-sm font-medium">{data.guild.name}</span>
+		</header>
+		<div class="flex flex-1 flex-col">
 			{@render children?.()}
-		</main>
+		</div>
 	</Sidebar.Inset>
 </Sidebar.Provider>

@@ -76,7 +76,7 @@
 			<li
 				class="flex h-6 items-center gap-2"
 				in:receive|global={{ key: member.name }}
-				out:leave|global={{ key: member.name }}
+				out:leave={{ key: member.name }}
 				animate:flip={{ duration: 300 }}
 			>
 				{@render avatar(member)}
