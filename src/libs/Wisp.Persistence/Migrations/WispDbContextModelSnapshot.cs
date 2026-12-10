@@ -17,7 +17,7 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210211037_TrackTempChannelState";
+    public override string LastMigrationId => "20261210220941_AddJoinRoles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -80,6 +80,35 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_guild_member_snapshots");
 
                 b.ToTable("guild_member_snapshots");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.JoinRoles", b =>
+            {
+                b.Property<long>("GuildId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("guild_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean")
+                    .HasColumnName("enabled");
+
+                b.PrimitiveCollection<long[]>("RoleIds")
+                    .IsRequired()
+                    .HasColumnType("bigint[]")
+                    .HasColumnName("role_ids");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.HasKey("GuildId")
+                    .HasName("pk_join_roles");
+
+                b.ToTable("join_roles");
             });
 
         modelBuilder.Entity("Wisp.Persistence.Entities.TempChannel", b =>
@@ -238,6 +267,18 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_guild_member_snapshots_guilds_guild_id");
+
+                b.Navigation("Guild");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.JoinRoles", b =>
+            {
+                b.HasOne("Wisp.Persistence.Entities.Guild", "Guild")
+                    .WithOne()
+                    .HasForeignKey("Wisp.Persistence.Entities.JoinRoles", "GuildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_join_roles_guilds_guild_id");
 
                 b.Navigation("Guild");
             });

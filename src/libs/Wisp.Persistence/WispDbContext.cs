@@ -16,6 +16,8 @@ public sealed class WispDbContext(DbContextOptions<WispDbContext> options) : DbC
     public DbSet<TempVoicePreference> TempVoicePreferences => Set<TempVoicePreference>();
     public DbSet<TempChannel> TempChannels => Set<TempChannel>();
 
+    public DbSet<JoinRoles> JoinRoles => Set<JoinRoles>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

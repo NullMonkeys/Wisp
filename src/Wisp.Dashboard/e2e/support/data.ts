@@ -2,7 +2,9 @@ import type {
 	GetCurrentUserResponse,
 	GetGuildChannelsResponse,
 	GetGuildResponse,
+	GetJoinRolesConfigResponse,
 	GetTempVoiceConfigResponse,
+	RoleDto,
 	TempChannelInfo,
 	UserGuildDto,
 	VoiceMember
@@ -85,6 +87,44 @@ export const guildChannels = ({
 	stage: [],
 	forum: [],
 	media: []
+});
+
+export const role = (
+	id: string,
+	name: string,
+	position: number,
+	overrides: Partial<RoleDto> = {}
+): RoleDto => ({
+	id,
+	name,
+	color: 0,
+	position,
+	hoist: false,
+	managed: false,
+	mentionable: false,
+	...overrides
+});
+
+export const WISP_ROLE_ID = '800';
+
+/** a server's roles, highest first like the API sends them; `guildId` is @everyone's id */
+export const guildRoles = (guildId: string): RoleDto[] => [
+	role('801', 'Admin', 6, { color: 0xe74c3c }),
+	role(WISP_ROLE_ID, 'Wisp', 5, { managed: true }),
+	role('802', 'Member', 3, { color: 0x3498db }),
+	role('803', 'Newcomer', 2, { color: 0x2ecc71 }),
+	role('804', 'Server Booster', 1, { managed: true, color: 0xf47fff }),
+	role(guildId, '@everyone', 0)
+];
+
+export const joinRolesConfig = (
+	overrides: Partial<GetJoinRolesConfigResponse> = {}
+): GetJoinRolesConfigResponse => ({
+	enabled: true,
+	roleIds: ['802'],
+	botRoleId: WISP_ROLE_ID,
+	updatedAt: '2026-01-05T09:00:00Z',
+	...overrides
 });
 
 export const member = (id: string, name: string): VoiceMember => ({

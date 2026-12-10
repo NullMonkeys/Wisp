@@ -7,6 +7,7 @@ using NetCord;
 using NetCord.Rest;
 
 using Wisp.Discord.Features.Guilds;
+using Wisp.Discord.Features.JoinRoles;
 using Wisp.Discord.Features.TempVoice;
 using Wisp.Discord.HealthChecks;
 
@@ -32,6 +33,8 @@ public static class Extensions
             builder.Services.AddScoped<ITempChannelsService, TempChannelsService>();
             builder.Services.AddScoped<ITempVoiceSnapshotService, TempVoiceSnapshotService>();
             builder.Services.AddSingleton<ITempVoiceEventBus, TempVoiceEventBus>();
+
+            builder.Services.AddScoped<IJoinRolesService, JoinRolesService>();
             return builder;
         }
     }
@@ -80,10 +83,6 @@ public static class Extensions
             }
         }
 
-        /// <summary>
-        /// Moves a user to a voice channel. Returns <see langword="false"/> if the user
-        /// is no longer connected to voice (e.g. they disconnected before the move).
-        /// </summary>
         public async Task<bool> TryMoveUserAsync(
             ulong guildId,
             ulong userId,

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 using Wisp.API.Discord;
 using Wisp.API.Discord.DTOs;
+using Wisp.Discord.Features.JoinRoles;
 using Wisp.Discord.Features.TempVoice;
 using Wisp.Persistence;
 using Wisp.Testing;
@@ -26,6 +27,7 @@ public sealed class WispApp : AppFixture<Program>
 
     public ITempVoiceService TempVoice { get; } = Substitute.For<ITempVoiceService>();
     public ITempVoiceSnapshotService Snapshots { get; } = Substitute.For<ITempVoiceSnapshotService>();
+    public IJoinRolesService JoinRoles { get; } = Substitute.For<IJoinRolesService>();
 
     protected override async ValueTask PreSetupAsync() => await _containers.StartAsync();
 
@@ -49,6 +51,7 @@ public sealed class WispApp : AppFixture<Program>
         s.Replace(ServiceDescriptor.Singleton(GuildData));
         s.Replace(ServiceDescriptor.Scoped(_ => TempVoice));
         s.Replace(ServiceDescriptor.Scoped(_ => Snapshots));
+        s.Replace(ServiceDescriptor.Scoped(_ => JoinRoles));
     }
 
     protected override async ValueTask OnCachedWafDisposedAsync() => await _containers.DisposeAsync();

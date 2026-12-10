@@ -65,6 +65,10 @@ public static class Extensions
                                 : JsonSchemaType.String | JsonSchemaType.Null;
                             schema.Pattern = "^[0-9]+$";
                         }
+                        else if (type != typeof(string) && type.IsAssignableTo(typeof(IEnumerable<ulong>)))
+                        {
+                            schema.Items = new OpenApiSchema { Type = JsonSchemaType.String, Pattern = "^[0-9]+$" };
+                        }
 
                         return Task.CompletedTask;
                     });

@@ -136,11 +136,6 @@ test.describe('guild sidebar', () => {
 test.describe('coming soon features', () => {
 	const features = [
 		{
-			path: 'join-roles',
-			title: 'Join Roles',
-			description: 'Give new members roles automatically when they join.'
-		},
-		{
 			path: 'component-builder',
 			title: 'Component Builder',
 			description: 'Build messages with buttons and menus, and post them through Wisp.'
@@ -177,6 +172,17 @@ test.describe('guild access', () => {
 
 	test('says when the server does not exist', async ({ page }) => {
 		await page.goto('/guilds/404');
+
+		await expect(page).toHaveTitle('Page not found | Wisp');
+		await expect(page.getByText('Error 404')).toBeVisible();
+	});
+
+	test('says the server is not found once Wisp was removed from it', async ({ page, api }) => {
+		await page.goto('/guilds/1/join-roles');
+		await expect(page.getByRole('heading', { name: 'Join Roles', level: 1 })).toBeVisible();
+
+		api.override('GET', '/api/v1/guilds/1', { status: 404 });
+		await page.reload();
 
 		await expect(page).toHaveTitle('Page not found | Wisp');
 		await expect(page.getByText('Error 404')).toBeVisible();

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, InviteBotData, InviteBotErrors, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses } from './types.gen';
+import type { GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, InviteBotData, InviteBotErrors, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -73,6 +73,36 @@ export const getGuildEmojis = <ThrowOnError extends boolean = false>(options: Op
  * Invite bot
  */
 export const inviteBot = <ThrowOnError extends boolean = false>(options: Options<InviteBotData, ThrowOnError>): RequestResult<unknown, InviteBotErrors, ThrowOnError> => (options.client ?? client).get<unknown, InviteBotErrors, ThrowOnError>({ url: '/api/v1/guilds/{id}/invite', ...options });
+
+/**
+ * Get join roles config
+ */
+export const getJoinRolesConfig = <ThrowOnError extends boolean = false>(options: Options<GetJoinRolesConfigData, ThrowOnError>): RequestResult<GetJoinRolesConfigResponses, GetJoinRolesConfigErrors, ThrowOnError> => (options.client ?? client).get<GetJoinRolesConfigResponses, GetJoinRolesConfigErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/join-roles',
+    ...options
+});
+
+/**
+ * Update join roles
+ */
+export const updateJoinRoles = <ThrowOnError extends boolean = false>(options: Options<UpdateJoinRolesData, ThrowOnError>): RequestResult<UpdateJoinRolesResponses, UpdateJoinRolesErrors, ThrowOnError> => (options.client ?? client).put<UpdateJoinRolesResponses, UpdateJoinRolesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/join-roles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Get guild roles
