@@ -13,6 +13,7 @@ using Wisp.Persistence;
 using Wisp.Persistence.Entities;
 
 using Guild = NetCord.Gateway.Guild;
+
 using Wisp.Redis;
 
 namespace Wisp.Discord.Features.TempVoice;
@@ -231,9 +232,9 @@ internal sealed partial class TempChannelsService(
             await GetOverwritesAsync(guild, categoryId, ct),
             state.UserId);
 
+        // ReSharper disable once EntityFramework.NPlusOne.IncompleteDataQuery
         var preference = await dbContext.TempVoicePreferences
             .AsNoTracking()
-            .Include(tempVoicePreference => tempVoicePreference.Overwrites)
             .FirstOrDefaultAsync(x => x.GuildId == state.GuildId && x.UserId == state.UserId, ct);
 
         if (preference is null) return await CreateAsync(Properties(null));
@@ -255,7 +256,8 @@ internal sealed partial class TempChannelsService(
             new(p?.Name ?? GetChannelName(state.User), ChannelType.VoiceGuildChannel)
             {
                 ParentId = categoryId,
-                Bitrate = p?.Bitrate is { } bitrate ? Math.Min(bitrate, TempChannelPreferences.MaxBitrate(guild)) : null,
+                Bitrate =
+                    p?.Bitrate is { } bitrate ? Math.Min(bitrate, TempChannelPreferences.MaxBitrate(guild)) : null,
                 UserLimit = p?.UserLimit,
                 PermissionOverwrites = TempChannelPreferences.Apply(defaults, p?.Overwrites ?? [], state.UserId, guild),
             };
@@ -333,7 +335,8 @@ internal sealed partial class TempChannelsService(
     [LoggerMessage(LogLevel.Information, "Deleted empty temp channel {ChannelId} in guild {GuildId}")]
     partial void LogDeleted(ulong channelId, ulong guildId);
 
-    [LoggerMessage(LogLevel.Debug, "Saved temp channel preferences of user {UserId} from {ChannelId} in guild {GuildId}")]
+    [LoggerMessage(LogLevel.Debug,
+        "Saved temp channel preferences of user {UserId} from {ChannelId} in guild {GuildId}")]
     partial void LogPreferencesSaved(ulong userId, ulong channelId, ulong guildId);
 
     [LoggerMessage(LogLevel.Warning,
