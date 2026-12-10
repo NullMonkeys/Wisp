@@ -16,16 +16,19 @@ public sealed class FakeDiscord : IRestRequestHandler
     public const int UnknownChannel = 10003;
     public const int MissingPermissions = 50013;
     public const int UserNotConnectedToVoice = 40032;
+    public const int UnknownMember = 10007;
 
     private readonly ConcurrentDictionary<ulong, FakeChannel> _channels = new();
     private readonly ConcurrentDictionary<ulong, ulong> _guildOfChannel = new();
     private readonly ConcurrentDictionary<(ulong Guild, ulong User), ulong> _voice = new();
+    private readonly ConcurrentDictionary<ulong, string> _members = new();
     private readonly ConcurrentQueue<DiscordRequest> _requests = new();
     private readonly ConcurrentQueue<Failure> _failures = new();
 
-    public FakeChannel AddChannel(ulong guildId, string name, ChannelType type, ulong? parentId = null)
+    public FakeChannel AddChannel(
+        ulong guildId, string name, ChannelType type, ulong? parentId = null, IReadOnlyList<FakeOverwrite>? overwrites = null)
     {
-        var channel = new FakeChannel(RandomId.Next(), guildId, name, type, parentId);
+        var channel = new FakeChannel(RandomId.Next(), guildId, name, type, parentId) { Overwrites = overwrites ?? [] };
         _channels[channel.Id] = channel;
         _guildOfChannel[channel.Id] = guildId;
         return channel;
@@ -86,6 +89,7 @@ public sealed class FakeDiscord : IRestRequestHandler
             ("PATCH", ["channels", var c]) => ModifyChannel(Id(c), body!.Value),
             ("DELETE", ["channels", var c]) => _channels.TryRemove(Id(c), out var ch) ? Ok(ch) : UnknownChannelError(),
             ("PATCH", ["guilds", var g, "members", var u]) => MoveMember(Id(g), Id(u), body!.Value),
+            ("GET", ["guilds", _, "members", var u]) => _members.TryGetValue(Id(u), out var m) ? Member(Id(u), m) : UnknownMemberError(),
             _ => Error(HttpStatusCode.NotImplemented, 0, $"FakeDiscord can't answer {request.Method} {path}"),
         };
     }
@@ -96,7 +100,19 @@ public sealed class FakeDiscord : IRestRequestHandler
             ? ReadId(p)
             : (ulong?)null;
         var channel = AddChannel(guildId, body.GetProperty("name").GetString()!,
-            (ChannelType)body.GetProperty("type").GetInt32(), parentId);
+            (ChannelType)body.GetProperty("type").GetInt32(), parentId, ReadOverwrites(body));
+
+        if (body.TryGetProperty("bitrate", out var b) && b.ValueKind == JsonValueKind.Number)
+        {
+            channel = channel with { Bitrate = b.GetInt32() };
+        }
+
+        if (body.TryGetProperty("user_limit", out var l) && l.ValueKind == JsonValueKind.Number)
+        {
+            channel = channel with { UserLimit = l.GetInt32() };
+        }
+
+        _channels[channel.Id] = channel;
         return Ok(channel, HttpStatusCode.Created);
     }
 
@@ -115,6 +131,9 @@ public sealed class FakeDiscord : IRestRequestHandler
         return Ok(channel);
     }
 
+    // a member Wisp can look up over REST, though it isn't in the gateway cache
+    public void AddMember(ulong userId, string username) => _members[userId] = username;
+
     private HttpResponseMessage MoveMember(ulong guildId, ulong userId, JsonElement body)
     {
         if (!_voice.ContainsKey((guildId, userId)))
@@ -123,15 +142,18 @@ public sealed class FakeDiscord : IRestRequestHandler
         }
 
         _voice[(guildId, userId)] = ReadId(body.GetProperty("channel_id"));
-        return Json(HttpStatusCode.OK, new Dictionary<string, object?>
+        return Member(userId, "user");
+    }
+
+    private static HttpResponseMessage Member(ulong userId, string username) =>
+        Json(HttpStatusCode.OK, new Dictionary<string, object?>
         {
-            ["user"] = new Dictionary<string, object?> { ["id"] = Str(userId), ["username"] = "user", ["discriminator"] = "0" },
+            ["user"] = new Dictionary<string, object?> { ["id"] = Str(userId), ["username"] = username, ["discriminator"] = "0" },
             ["roles"] = Array.Empty<string>(),
             ["joined_at"] = "2024-01-01T00:00:00Z",
             ["deaf"] = false,
             ["mute"] = false,
         });
-    }
 
     private static HttpResponseMessage Ok(FakeChannel channel, HttpStatusCode status = HttpStatusCode.OK) =>
         Json(status, new Dictionary<string, object?>
@@ -142,8 +164,28 @@ public sealed class FakeDiscord : IRestRequestHandler
             ["name"] = channel.Name,
             ["parent_id"] = channel.ParentId is { } parent ? Str(parent) : null,
             ["position"] = 0,
-            ["permission_overwrites"] = Array.Empty<object>(),
+            ["bitrate"] = channel.Bitrate,
+            ["user_limit"] = channel.UserLimit,
+            ["permission_overwrites"] = channel.Overwrites.Select(o => new Dictionary<string, object?>
+            {
+                ["id"] = Str(o.Id),
+                ["type"] = o.Type,
+                ["allow"] = Str(o.Allow),
+                ["deny"] = Str(o.Deny),
+            }),
         });
+
+    private static List<FakeOverwrite> ReadOverwrites(JsonElement body) =>
+        body.TryGetProperty("permission_overwrites", out var list) && list.ValueKind == JsonValueKind.Array
+            ? [.. list.EnumerateArray().Select(o => new FakeOverwrite(
+                ReadId(o.GetProperty("id")),
+                o.GetProperty("type").GetInt32(),
+                o.TryGetProperty("allow", out var a) ? ReadId(a) : 0,
+                o.TryGetProperty("deny", out var d) ? ReadId(d) : 0))]
+            : [];
+
+    private static HttpResponseMessage UnknownMemberError() =>
+        Error(HttpStatusCode.NotFound, UnknownMember, "Unknown Member");
 
     private static HttpResponseMessage UnknownChannelError() =>
         Error(HttpStatusCode.NotFound, UnknownChannel, "Unknown Channel");
@@ -175,7 +217,17 @@ public sealed class FakeDiscord : IRestRequestHandler
     private sealed record Failure(ulong GuildId, Func<DiscordRequest, bool> When, HttpStatusCode Status, int Code);
 }
 
-public sealed record FakeChannel(ulong Id, ulong GuildId, string Name, ChannelType Type, ulong? ParentId);
+public sealed record FakeChannel(ulong Id, ulong GuildId, string Name, ChannelType Type, ulong? ParentId)
+{
+    public int Bitrate { get; init; } = 64_000;
+    public int UserLimit { get; init; }
+    public IReadOnlyList<FakeOverwrite> Overwrites { get; init; } = [];
+
+    public FakeOverwrite? OverwriteFor(ulong id) => Overwrites.FirstOrDefault(o => o.Id == id);
+}
+
+// type: 0 = role, 1 = member
+public sealed record FakeOverwrite(ulong Id, int Type, ulong Allow, ulong Deny);
 
 public sealed record DiscordRequest(ulong? GuildId, string Method, string Path, JsonElement? Body)
 {

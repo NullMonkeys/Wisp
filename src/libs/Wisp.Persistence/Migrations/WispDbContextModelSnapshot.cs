@@ -17,7 +17,7 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208232756_AddQuartz";
+    public override string LastMigrationId => "20261210211037_TrackTempChannelState";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -103,6 +103,33 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("updated_at");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "State", "Wisp.Persistence.Entities.TempChannel.State#TempChannelState", b1 =>
+                    {
+                        b1.Property<int>("Bitrate");
+
+                        b1.Property<string>("Name")
+                            .IsRequired();
+
+                        b1.Property<int>("UserLimit");
+
+                        b1.ComplexCollection(typeof(List<Dictionary<string, object>>), "Overwrites", "Wisp.Persistence.Entities.TempChannel.State#TempChannelState.Overwrites#TempVoiceOverwrite", b2 =>
+                            {
+                                b2.IsRequired();
+
+                                b2.Property<long>("Allowed");
+
+                                b2.Property<long>("Denied");
+
+                                b2.Property<long>("Id");
+
+                                b2.Property<int>("Kind");
+                            });
+
+                        b1
+                            .ToJson("state")
+                            .HasColumnType("jsonb");
+                    });
 
                 b.HasKey("ChannelId")
                     .HasName("pk_temp_channels");

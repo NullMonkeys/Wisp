@@ -20,6 +20,23 @@ none.
 Each member has at most one channel. If they join the hub while their channel still exists,
 Wisp moves them back into it instead of making another.
 
+## Owning a channel
+
+The member who gets a channel runs it. On their own channel they can:
+
+- rename it, and change its bitrate and user limit
+- change its permissions, for example to lock it or let only certain roles or people in
+- move, mute and deafen the people in it
+
+Wisp remembers what changed on a member's channel and starts their next one the same way,
+even after the old one was deleted. Settings nobody changed keep following the defaults: a
+member who never renamed their channel still gets one named after them, and changes you
+make to the **Temp Voice** category's permissions still reach their next channel.
+
+If the server has lost boosts since, Wisp lowers a remembered bitrate to what the server
+allows. Overwrites for roles that were deleted are skipped. If Discord still rejects the
+remembered settings, Wisp makes a channel with the defaults instead.
+
 ## Turning it on and off
 
 Open your server in the dashboard, go to **Temp Voice** and use the switch.

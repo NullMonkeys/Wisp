@@ -166,7 +166,7 @@
 			<li
 				class="flex h-6 items-center gap-2"
 				in:receive|global={{ key: member.name }}
-				out:leave|global={{ key: member.name }}
+				out:leave={{ key: member.name }}
 				animate:flip={{ duration: 300 }}
 			>
 				{@render avatar(member)}
@@ -312,13 +312,12 @@
 					{#key index}
 						{#if step.click}
 							<span
-								class="ripple absolute -top-[11px] -left-[11px] size-7 rounded-full bg-foreground/25"
+								class="ripple absolute -top-2.75 -left-2.75 size-7 rounded-full bg-foreground/25"
 							></span>
 						{/if}
-						<!-- macOS 26 style pointer: the classic arrow with rounded corners, its hotspot sits at (3, 3) -->
 						<svg
 							viewBox="0 0 18 25"
-							class={['pointer relative block h-[25px] w-[18px]', step.click && 'press']}
+							class={['pointer relative block h-6.25 w-4.5', step.click && 'press']}
 						>
 							<g stroke-linejoin="round">
 								<path d={arrow} fill="white" stroke="white" stroke-width="3.2" />

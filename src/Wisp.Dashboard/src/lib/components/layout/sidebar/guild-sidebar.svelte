@@ -5,6 +5,7 @@
 	import GuildSidebarFooter from './guild-sidebar-footer.svelte';
 	import GuildSidebarNav from './guild-sidebar-nav.svelte';
 
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 
 	import type {
@@ -18,6 +19,10 @@
 		guild,
 		guilds
 	}: { user: GetCurrentUserResponse; guild: GetGuildResponse; guilds: UserGuildDto[] } = $props();
+
+	const sidebar = Sidebar.useSidebar();
+
+	afterNavigate(() => sidebar.setOpenMobile(false));
 </script>
 
 <Sidebar.Root variant="inset" collapsible="icon">

@@ -1,3 +1,5 @@
+using System.Net;
+
 using Medallion.Threading;
 
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +11,13 @@ using NetCord.Rest;
 
 using Wisp.Persistence;
 using Wisp.Persistence.Entities;
+
+using Guild = NetCord.Gateway.Guild;
+
 using Wisp.Redis;
+
+// ReSharper disable EntityFramework.NPlusOne.IncompleteDataQuery
+// ReSharper disable EntityFramework.NPlusOne.IncompleteDataUsage
 
 namespace Wisp.Discord.Features.TempVoice;
 
@@ -97,12 +105,99 @@ internal sealed partial class TempChannelsService(
         IGuildChannel channel,
         CancellationToken ct = default)
     {
-        if (!await IsTempChannelAsync(channel.Id, ct)) return;
+        var tempChannel = await dbContext.TempChannels
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ChannelId == channel.Id, ct);
+
+        if (tempChannel is null) return;
 
         await eventBus.PublishAsync(
             channel.GuildId,
             new TempVoiceEvent.ChannelUpdated(channel.Id, channel.Name),
             ct);
+
+        if (channel is IVoiceGuildChannel voice)
+        {
+            await SavePreferencesAsync(voice, tempChannel.OwnerId, ct);
+        }
+    }
+
+    private async Task SavePreferencesAsync(
+        IVoiceGuildChannel channel,
+        ulong ownerId,
+        CancellationToken ct)
+    {
+        await using var handle =
+            await lockProvider.AcquireLockOrThrowAsync(Lock(channel.GuildId, ownerId), LockTimeout, ct);
+
+        var tempChannel = await dbContext.TempChannels.FirstOrDefaultAsync(x => x.ChannelId == channel.Id, ct);
+        if (tempChannel is null) return;
+
+        var before = tempChannel.State;
+        var after = TempChannelPreferences.StateOf(channel);
+        tempChannel.State = after;
+
+        if (before is null)
+        {
+            await dbContext.SaveChangesAsync(ct);
+            LogStateTracked(channel.Id, channel.GuildId);
+            return;
+        }
+
+        var nameChanged = before.Name != after.Name;
+        var bitrateChanged = before.Bitrate != after.Bitrate;
+        var userLimitChanged = before.UserLimit != after.UserLimit;
+        var overwritesChanged = !TempChannelPreferences.SameOverwrites(before.Overwrites, after.Overwrites);
+
+        if (!nameChanged && !bitrateChanged && !userLimitChanged && !overwritesChanged)
+        {
+            await dbContext.SaveChangesAsync(ct);
+            return;
+        }
+
+        var preference = await dbContext.TempVoicePreferences
+            .FirstOrDefaultAsync(x => x.GuildId == channel.GuildId && x.UserId == ownerId, ct);
+
+        if (preference is null)
+        {
+            preference = new TempVoicePreference { GuildId = channel.GuildId, UserId = ownerId };
+            dbContext.TempVoicePreferences.Add(preference);
+        }
+
+        var guild = gatewayClient.Cache.Guilds.GetValueOrDefault(channel.GuildId);
+
+        if (nameChanged)
+        {
+            var owner = guild?.Users.GetValueOrDefault(ownerId) ??
+                        await GetGuildUserAsync(channel.GuildId, ownerId, ct);
+            preference.Name = after.Name == GetChannelName(owner) ? null : after.Name;
+        }
+
+        if (bitrateChanged)
+        {
+            preference.Bitrate = after.Bitrate == TempChannelPreferences.DefaultBitrate ? null : after.Bitrate;
+        }
+
+        if (userLimitChanged)
+        {
+            preference.UserLimit = after.UserLimit == 0 ? null : after.UserLimit;
+        }
+
+        if (overwritesChanged)
+        {
+            var categoryOverwrites = channel.ParentId is { } parentId
+                ? await GetOverwritesAsync(guild, parentId, ct)
+                : [];
+
+            preference.Overwrites = TempChannelPreferences.Merge(
+                preference.Overwrites,
+                before.Overwrites,
+                after.Overwrites,
+                TempChannelPreferences.DefaultOverwrites(categoryOverwrites, ownerId));
+        }
+
+        await dbContext.SaveChangesAsync(ct);
+        LogPreferencesSaved(ownerId, channel.Id, channel.GuildId);
     }
 
     private async Task HubJoinedAsync(
@@ -132,15 +227,15 @@ internal sealed partial class TempChannelsService(
             LogStaleRemoved(existing.ChannelId, state.GuildId);
         }
 
-        var channel = await restClient.CreateGuildChannelAsync(
-            state.GuildId,
-            new GuildChannelProperties(GetChannelName(state.User), ChannelType.VoiceGuildChannel)
-            {
-                ParentId = categoryId,
-            },
-            cancellationToken: ct);
+        var channel = await CreateChannelAsync(state, categoryId, ct);
 
-        var tempChannel = new TempChannel { GuildId = state.GuildId, ChannelId = channel.Id, OwnerId = state.UserId, };
+        var tempChannel = new TempChannel
+        {
+            GuildId = state.GuildId,
+            ChannelId = channel.Id,
+            OwnerId = state.UserId,
+            State = channel is IVoiceGuildChannel voice ? TempChannelPreferences.StateOf(voice) : null,
+        };
         dbContext.TempChannels.Add(tempChannel);
 
         bool moved;
@@ -177,6 +272,72 @@ internal sealed partial class TempChannelsService(
         }
 
         LogCreated(channel.Id, state.UserId, state.GuildId);
+    }
+
+    private async Task<IGuildChannel> CreateChannelAsync(
+        VoiceState state,
+        ulong categoryId,
+        CancellationToken ct)
+    {
+        var guild = gatewayClient.Cache.Guilds.GetValueOrDefault(state.GuildId);
+
+        var defaults = TempChannelPreferences.DefaultOverwrites(
+            await GetOverwritesAsync(guild, categoryId, ct),
+            state.UserId);
+
+        // ReSharper disable once EntityFramework.NPlusOne.IncompleteDataQuery
+        var preference = await dbContext.TempVoicePreferences
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.GuildId == state.GuildId && x.UserId == state.UserId, ct);
+
+        if (preference is null) return await CreateAsync(Properties(null));
+
+        try
+        {
+            return await CreateAsync(Properties(preference));
+        }
+        catch (RestException e) when (e.StatusCode == HttpStatusCode.BadRequest)
+        {
+            LogPreferencesRejected(e, state.UserId, state.GuildId);
+            return await CreateAsync(Properties(null));
+        }
+
+        Task<IGuildChannel> CreateAsync(GuildChannelProperties properties) =>
+            restClient.CreateGuildChannelAsync(state.GuildId, properties, cancellationToken: ct);
+
+        GuildChannelProperties Properties(TempVoicePreference? p) =>
+            new(p?.Name ?? GetChannelName(state.User), ChannelType.VoiceGuildChannel)
+            {
+                ParentId = categoryId,
+                Bitrate =
+                    p?.Bitrate is { } bitrate ? Math.Min(bitrate, TempChannelPreferences.MaxBitrate(guild)) : null,
+                UserLimit = p?.UserLimit,
+                PermissionOverwrites = TempChannelPreferences.Apply(defaults, p?.Overwrites ?? [], state.UserId, guild),
+            };
+    }
+
+    private async Task<IEnumerable<PermissionOverwrite>> GetOverwritesAsync(
+        Guild? guild,
+        ulong channelId,
+        CancellationToken ct)
+    {
+        if (guild?.Channels.GetValueOrDefault(channelId) is { } cached) return cached.PermissionOverwrites.Values;
+
+        return await restClient.GetChannelAsync(channelId, ct) is IGuildChannel channel
+            ? channel.PermissionOverwrites.Values
+            : [];
+    }
+
+    private async Task<GuildUser?> GetGuildUserAsync(ulong guildId, ulong userId, CancellationToken ct)
+    {
+        try
+        {
+            return await restClient.GetGuildUserAsync(guildId, userId, cancellationToken: ct);
+        }
+        catch (RestException e) when (e.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
     }
 
     private Task<bool> IsTempChannelAsync(ulong channelId, CancellationToken ct) =>
@@ -226,6 +387,18 @@ internal sealed partial class TempChannelsService(
 
     [LoggerMessage(LogLevel.Information, "Deleted empty temp channel {ChannelId} in guild {GuildId}")]
     partial void LogDeleted(ulong channelId, ulong guildId);
+
+    [LoggerMessage(LogLevel.Debug,
+        "Saved temp channel preferences of user {UserId} from {ChannelId} in guild {GuildId}")]
+    partial void LogPreferencesSaved(ulong userId, ulong channelId, ulong guildId);
+
+    [LoggerMessage(LogLevel.Debug,
+        "Started tracking temp channel {ChannelId} in guild {GuildId}; its next change will be saved")]
+    partial void LogStateTracked(ulong channelId, ulong guildId);
+
+    [LoggerMessage(LogLevel.Warning,
+        "Discord rejected the temp channel preferences of user {UserId} in guild {GuildId}; creating a default channel")]
+    partial void LogPreferencesRejected(Exception e, ulong userId, ulong guildId);
 
     [LoggerMessage(LogLevel.Warning, "Guild {GuildId} is not in the gateway cache; skipping temp channel cleanup")]
     partial void LogGuildNotCached(ulong guildId);
