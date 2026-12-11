@@ -4,6 +4,7 @@
 	import * as Empty from '#lib/components/ui/empty/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 
 	import type { TempChannelInfo } from '#lib/api/v1/types.gen.ts';
 	import type { TempVoiceStreamStatus } from '#lib/temp-voice.svelte.ts';
@@ -22,10 +23,10 @@
 		status: TempVoiceStreamStatus;
 	} = $props();
 
-	const badges: Record<TempVoiceStreamStatus, { label: string; dot: string }> = {
+	const badges: Record<TempVoiceStreamStatus, { label: string; dot?: string; spinner?: string }> = {
 		live: { label: 'Live', dot: 'bg-green-500' },
-		connecting: { label: 'Connecting…', dot: 'animate-pulse bg-muted-foreground' },
-		reconnecting: { label: 'Reconnecting…', dot: 'animate-pulse bg-amber-500' },
+		connecting: { label: 'Connecting…', spinner: 'text-muted-foreground' },
+		reconnecting: { label: 'Reconnecting…', spinner: 'text-amber-500' },
 		offline: { label: 'Offline', dot: 'bg-destructive' }
 	};
 	let badge = $derived(badges[status]);
@@ -57,7 +58,11 @@
 		<Card.Description>Channels members made from the hub, with who’s in them</Card.Description>
 		<Card.Action>
 			<Badge variant="outline" class="text-muted-foreground">
-				<span class="size-1.5 rounded-full transition-colors duration-300 {badge.dot}"></span>
+				{#if badge.spinner}
+					<Spinner role="presentation" aria-hidden="true" class="size-3 {badge.spinner}" />
+				{:else}
+					<span class="size-1.5 {badge.dot}" class:live={status === 'live'}></span>
+				{/if}
 				{#key badge.label}
 					<span in:fade={{ duration: ms(200) }}>{badge.label}</span>
 				{/key}
@@ -151,3 +156,21 @@
 		</div>
 	{/if}
 </Card.Root>
+
+<style>
+	.live {
+		animation: blink 2s steps(1, end) infinite;
+	}
+
+	@keyframes blink {
+		80% {
+			opacity: 0.25;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.live {
+			animation: none;
+		}
+	}
+</style>

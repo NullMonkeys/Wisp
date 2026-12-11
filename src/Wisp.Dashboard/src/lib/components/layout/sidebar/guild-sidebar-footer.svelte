@@ -4,12 +4,16 @@
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
 
 	import ThemeSubmenu from '#lib/components/layout/theme-submenu.svelte';
+	import ShortcutHint from '#lib/components/layout/shortcut-hint.svelte';
 
 	import type { GetCurrentUserResponse } from '#lib/api/v1/types.gen.ts';
 
-	import { IconHome, IconLogout, IconSelector } from '@tabler/icons-svelte';
+	import { IconBrandGithub, IconHome, IconLogout, IconSelector } from '@tabler/icons-svelte';
 	import { resolve } from '$app/paths';
 	import { logOut } from '#lib/auth.ts';
+	import { shortcuts } from '#lib/shortcuts.ts';
+
+	const repo = 'https://github.com/NullMonkeys/Wisp';
 
 	let { user }: { user: GetCurrentUserResponse } = $props();
 
@@ -57,15 +61,29 @@
 								<a href={resolve('/(site)')} {...props}>
 									<IconHome />
 									Home
+									<ShortcutHint shortcut={shortcuts.home} />
+								</a>
+							{/snippet}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a href={repo} target="_blank" rel="external noopener" {...props}>
+									<IconBrandGithub />
+									GitHub
 								</a>
 							{/snippet}
 						</DropdownMenu.Item>
 						<ThemeSubmenu />
 					</DropdownMenu.Group>
 					<DropdownMenu.Separator />
-					<DropdownMenu.Item variant="destructive" onclick={() => logOut()}>
+					<DropdownMenu.Item
+						variant="destructive"
+						aria-keyshortcuts={shortcuts.logOut.aria}
+						onclick={() => logOut()}
+					>
 						<IconLogout />
 						Log out
+						<ShortcutHint shortcut={shortcuts.logOut} />
 					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>

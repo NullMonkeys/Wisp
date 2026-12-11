@@ -1,6 +1,4 @@
 <script lang="ts">
-	import Logo from '#lib/components/layout/logo.svelte';
-
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -15,6 +13,33 @@
 				? page.error.message
 				: 'An unexpected error happened. Try again, or come back later.'
 	);
+
+	const digits: Record<string, string[]> = {
+		'0': ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+		'1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+		'2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+		'3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+		'4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+		'5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+		'6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'],
+		'7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+		'8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+		'9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..']
+	};
+
+	const pitch = 9;
+	let code = $derived(String(page.status).split(''));
+	let columns = $derived(code.length * 6 - 1);
+	let pixels = $derived(
+		Array.from({ length: columns * 7 }, (_, i) => {
+			const x = i % columns;
+			const y = Math.floor(i / columns);
+			const glyph = digits[code[Math.floor(x / 6)]];
+			const on = x % 6 < 5 && glyph?.[y][x % 6] === '#';
+			const delay = Math.round(((Math.sin(i * 12.9898) * 43758.5453) % 1) * 400);
+			return { x, y, on, delay: Math.abs(delay) };
+		})
+	);
 </script>
 
 <svelte:head>
@@ -23,11 +48,27 @@
 
 <main class="grid min-h-svh place-items-center px-4">
 	<div class="flex max-w-md flex-col items-center gap-4 text-center">
-		<a href={resolve('/(site)')} aria-label="Wisp home">
-			<Logo class="size-12" sizes="48px" />
-		</a>
+		<svg
+			role="img"
+			aria-label="Error {page.status}"
+			viewBox="0 0 {columns * pitch - 1} {7 * pitch - 1}"
+			width={columns * pitch - 1}
+			height={7 * pitch - 1}
+			class="mb-2 fill-foreground"
+			shape-rendering="crispEdges"
+		>
+			{#each pixels as pixel (`${pixel.x}:${pixel.y}`)}
+				<rect
+					x={pixel.x * pitch}
+					y={pixel.y * pitch}
+					width={pitch - 1}
+					height={pitch - 1}
+					class={pixel.on ? 'lit' : 'opacity-[0.06]'}
+					style:animation-delay={pixel.on ? `${pixel.delay}ms` : undefined}
+				/>
+			{/each}
+		</svg>
 		<div class="flex flex-col gap-2">
-			<p class="text-sm text-muted-foreground">Error {page.status}</p>
 			<h1 class="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
 			<p class="text-pretty text-muted-foreground">{message}</p>
 		</div>
@@ -45,3 +86,21 @@
 		</div>
 	</div>
 </main>
+
+<style>
+	.lit {
+		animation: light 1ms steps(1, end) both;
+	}
+
+	@keyframes light {
+		from {
+			opacity: 0.06;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lit {
+			animation: none;
+		}
+	}
+</style>

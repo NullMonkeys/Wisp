@@ -1,5 +1,8 @@
 <script lang="ts">
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import ShortcutHint from '#lib/components/layout/shortcut-hint.svelte';
+
+	import { shortcuts } from '#lib/shortcuts.ts';
 
 	import { IconDeviceDesktop, IconMoon, IconSun, IconSunMoon } from '@tabler/icons-svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
@@ -10,9 +13,13 @@
 </script>
 
 <DropdownMenu.Sub>
-	<DropdownMenu.SubTrigger>
+	<DropdownMenu.SubTrigger
+		aria-keyshortcuts={shortcuts.theme.aria}
+		class="[&>svg:last-child]:hidden"
+	>
 		<IconSunMoon />
 		Theme
+		<ShortcutHint shortcut={shortcuts.theme} />
 	</DropdownMenu.SubTrigger>
 	<DropdownMenu.SubContent>
 		<DropdownMenu.RadioGroup

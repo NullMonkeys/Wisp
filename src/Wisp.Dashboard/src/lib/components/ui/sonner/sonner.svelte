@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { mode } from "mode-watcher";
 	import { Toaster as Sonner, type ToasterProps as SonnerProps } from "svelte-sonner";
-	import IconLoader from '@tabler/icons-svelte/icons/loader';
+	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import IconCircleCheck from '@tabler/icons-svelte/icons/circle-check';
 	import IconAlertOctagon from '@tabler/icons-svelte/icons/alert-octagon';
 	import IconInfoCircle from '@tabler/icons-svelte/icons/info-circle';
@@ -22,7 +22,7 @@
 	{...restProps}
 >
 	{#snippet loadingIcon()}
-		<IconLoader class="size-4 animate-spin" />
+		<Spinner role="presentation" aria-hidden="true" />
 	{/snippet}
 	{#snippet successIcon()}
 		<IconCircleCheck class="size-4" />

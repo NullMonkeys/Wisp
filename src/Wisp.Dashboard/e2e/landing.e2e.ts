@@ -119,7 +119,7 @@ test.describe('error page', () => {
 		await page.goto('/no/such/page');
 
 		await expect(page).toHaveTitle('Page not found | Wisp');
-		await expect(page.getByText('Error 404')).toBeVisible();
+		await expect(page.getByRole('img', { name: 'Error 404' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 
 		await page.getByRole('link', { name: 'Back to home' }).click();

@@ -306,7 +306,7 @@ test.describe('turning on', () => {
 		await expect(onOff(page)).not.toBeChecked();
 		await expect(page.getByText('Off', { exact: true })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Temp Voice is off' })).toBeVisible();
-		await expect(page.getByRole('main').getByRole('listitem')).toHaveText([
+		await expect(page.getByRole('main').getByRole('list').last().getByRole('listitem')).toHaveText([
 			/Wisp adds a Temp Voice category/,
 			/A member joins the hub/,
 			/When the last person leaves/
@@ -458,6 +458,6 @@ test('shows an error when the settings can’t be loaded', async ({ page, api })
 	api.override('GET', CONFIG, { status: 500, body: problem(500) });
 	await page.goto('/guilds/1/temp-voice');
 
-	await expect(page.getByText('Error 500')).toBeVisible();
+	await expect(page.getByRole('img', { name: 'Error 500' })).toBeVisible();
 	await expect(page.getByText("Couldn't load Temp Voice settings")).toBeVisible();
 });

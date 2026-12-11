@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import NavigationProgress from '#lib/components/layout/navigation-progress.svelte';
+	import Shortcuts from '#lib/components/layout/shortcuts.svelte';
 
 	import type { LayoutProps } from './$types';
 
@@ -11,7 +12,7 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.ts';
 	import { toast } from 'svelte-sonner';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 
 	afterNavigate(({ to }) => {
 		const error = to && authErrorToast(to.url);
@@ -30,5 +31,6 @@
 <ModeWatcher />
 <Toaster />
 <NavigationProgress />
+<Shortcuts signedIn={!!data.user} />
 
 {@render children()}
