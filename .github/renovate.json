@@ -4,6 +4,7 @@
   "enabledManagers": ["nuget", "github-actions", "dockerfile", "npm"],
   "reviewers": ["magicman517"],
   "prConcurrentLimit": 10,
+  "platformCommit": "disabled",
   "automerge": false,
   "packageRules": [
     {
