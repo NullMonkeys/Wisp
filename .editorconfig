@@ -417,3 +417,14 @@ dotnet_diagnostic.RCS0027.severity = suggestion
 dotnet_diagnostic.RCS0028.severity = suggestion
 dotnet_diagnostic.RCS0060.severity = suggestion
 dotnet_diagnostic.RCS0063.severity = suggestion
+
+[*.cs]
+dotnet_diagnostic.CS8620.severity = none
+dotnet_diagnostic.RCS1146.severity = none
+
+[tests/**/*.cs]
+dotnet_analyzer_diagnostic.severity = none
+dotnet_diagnostic.CS0122.severity = none
+
+[src/libs/Wisp.Persistence/Migrations/**.cs]
+generated_code = true

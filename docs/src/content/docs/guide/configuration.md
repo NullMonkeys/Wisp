@@ -18,6 +18,7 @@ of a setting's name, so `Discord__Token` is the setting `Discord:Token`.
 | `ASPNETCORE_HTTP_PORTS`       | No       | The port Wisp listens on inside the container. Defaults to `8080`.                                           |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No       | An OpenTelemetry collector to send logs, traces and metrics to, for example `http://otel-collector:4317`.    |
 | `Logging__LogLevel__Default`  | No       | How much Wisp logs: `Debug`, `Information` (the default), `Warning` or `Error`.                              |
+| `Updates__Check`              | No       | `false` stops Wisp from checking GitHub for new releases. See [Updating](/guide/operations/#updating).       |
 
 Wisp stops at startup if a required setting is missing.
 

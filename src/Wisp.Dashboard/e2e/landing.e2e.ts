@@ -1,4 +1,6 @@
+import { version } from './support/data';
 import { expect, test } from './support/fixtures';
+import { problem } from './support/mock-api';
 
 test.describe('landing page', () => {
 	test('introduces Wisp to a logged-out visitor', async ({ page, api }) => {
@@ -90,6 +92,44 @@ test.describe('landing page', () => {
 
 		await page.reload();
 		await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+	});
+});
+
+test.describe('footer version', () => {
+	test('shows the running version', async ({ page, api }) => {
+		api.user = null;
+		await page.goto('/');
+
+		const footer = page.getByRole('contentinfo');
+		await expect(footer.getByText('v1.4.2', { exact: true })).toBeVisible();
+		await expect(footer.getByRole('link', { name: /available/ })).toHaveCount(0);
+	});
+
+	test('links to a newer release to anyone', async ({ page, api }) => {
+		api.user = null;
+		api.version = version({
+			latest: '1.5.0',
+			updateAvailable: true,
+			releaseUrl: 'https://github.com/NullMonkeys/Wisp/releases/tag/v1.5.0'
+		});
+		await page.goto('/');
+
+		const footer = page.getByRole('contentinfo');
+		await expect(footer.getByText('v1.4.2', { exact: true })).toBeVisible();
+		await expect(footer.getByRole('link', { name: 'v1.5.0 available' })).toHaveAttribute(
+			'href',
+			'https://github.com/NullMonkeys/Wisp/releases/tag/v1.5.0'
+		);
+	});
+
+	test('leaves the version out when it cannot be loaded', async ({ page, api }) => {
+		api.override('GET', '/api/v1/version', { status: 500, body: problem(500) });
+		await page.goto('/');
+
+		await expect.poll(() => api.count('GET', '/api/v1/version')).toBe(1);
+		const footer = page.getByRole('contentinfo');
+		await expect(footer.getByText('MIT License')).toBeVisible();
+		await expect(footer.getByText(/^v\d/)).toHaveCount(0);
 	});
 });
 

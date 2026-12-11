@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 using Wisp.API.Discord;
 using Wisp.API.Discord.DTOs;
+using Wisp.API.Updates;
 using Wisp.Discord.Features.JoinRoles;
 using Wisp.Discord.Features.TempVoice;
 using Wisp.Persistence;
@@ -24,6 +25,7 @@ public sealed class WispApp : AppFixture<Program>
 
     internal IUserService Users { get; } = Substitute.For<IUserService>();
     internal IGuildDataService GuildData { get; } = Substitute.For<IGuildDataService>();
+    internal IUpdateService Updates { get; } = Substitute.For<IUpdateService>();
 
     public ITempVoiceService TempVoice { get; } = Substitute.For<ITempVoiceService>();
     public ITempVoiceSnapshotService Snapshots { get; } = Substitute.For<ITempVoiceSnapshotService>();
@@ -49,6 +51,7 @@ public sealed class WispApp : AppFixture<Program>
 
         s.Replace(ServiceDescriptor.Singleton(Users));
         s.Replace(ServiceDescriptor.Singleton(GuildData));
+        s.Replace(ServiceDescriptor.Singleton(Updates));
         s.Replace(ServiceDescriptor.Scoped(_ => TempVoice));
         s.Replace(ServiceDescriptor.Scoped(_ => Snapshots));
         s.Replace(ServiceDescriptor.Scoped(_ => JoinRoles));

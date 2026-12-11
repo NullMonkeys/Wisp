@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, InviteBotData, InviteBotErrors, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
+import type { GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, InviteBotData, InviteBotErrors, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -198,3 +198,10 @@ export const getCurrentUserGuilds = <ThrowOnError extends boolean = false>(optio
     url: '/api/v1/users/@me/guilds',
     ...options
 });
+
+/**
+ * Get version
+ *
+ * The running version and the latest release on GitHub, checked at most every 30 minutes. `latest` is `null` when the check is off or GitHub can't be reached
+ */
+export const getVersion = <ThrowOnError extends boolean = false>(options?: Options<GetVersionData, ThrowOnError>): RequestResult<GetVersionResponses, GetVersionErrors, ThrowOnError> => (options?.client ?? client).get<GetVersionResponses, GetVersionErrors, ThrowOnError>({ url: '/api/v1/version', ...options });
