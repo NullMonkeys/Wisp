@@ -4,6 +4,7 @@ import type {
 	GetGuildResponse,
 	GetJoinRolesConfigResponse,
 	GetTempVoiceConfigResponse,
+	GetVersionResponse,
 	RoleDto,
 	TempChannelInfo,
 	UserGuildDto,
@@ -30,6 +31,14 @@ export const userGuild = (
 	iconUrl: null,
 	canManage: true,
 	botJoined: true,
+	...overrides
+});
+
+export const version = (overrides: Partial<GetVersionResponse> = {}): GetVersionResponse => ({
+	current: '1.4.2',
+	latest: '1.4.2',
+	updateAvailable: false,
+	releaseUrl: 'https://github.com/NullMonkeys/Wisp/releases/tag/v1.4.2',
 	...overrides
 });
 

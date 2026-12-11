@@ -17,6 +17,11 @@ docker compose up -d wisp
 Wisp updates its database tables itself when it starts. To stay on a minor version and only
 get its fixes, use a tag like `ghcr.io/nullmonkeys/wisp:1.4` instead of `latest`.
 
+The footer of the landing page shows which version is running, and links to the newer release
+when there is one. To find out, Wisp asks GitHub for the latest release at most every 30 minutes.
+Pre-releases don't count. Set `Updates__Check=false` to turn this off; the footer then only shows
+the running version.
+
 ## Backups
 
 Everything worth keeping is in Postgres. Back it up with `pg_dump`:

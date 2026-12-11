@@ -16,8 +16,8 @@ using Scalar.AspNetCore;
 using Wisp.API.Auth;
 using Wisp.API.Common;
 using Wisp.API.Discord;
-using Wisp.API.Endpoints.Users;
 using Wisp.API.Serialization;
+using Wisp.API.Updates;
 
 namespace Wisp.API;
 
@@ -88,6 +88,16 @@ public static class Extensions
 
             builder.Services.AddSingleton<IUserService, UserService>();
             builder.Services.AddSingleton<IGuildDataService, GuildDataService>();
+
+            builder.Services.Configure<UpdateOptions>(builder.Configuration.GetSection(UpdateOptions.Section));
+            builder.Services.AddSingleton(AppVersion.FromAssembly(typeof(AppVersion).Assembly));
+            builder.Services.AddHttpClient<IUpdateService, UpdateService>(http =>
+            {
+                http.BaseAddress = new Uri("https://api.github.com/");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("Wisp");
+                http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+                http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+            });
 
             return builder;
         }

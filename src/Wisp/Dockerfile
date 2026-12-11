@@ -34,8 +34,9 @@ RUN dotnet restore src/Wisp/Wisp.csproj -a $TARGETARCH
 COPY .editorconfig ./
 COPY --exclude=Wisp.Dashboard src/ src/
 ARG BUILD_CONFIGURATION=Release
+ARG VERSION=0.0.0-dev
 RUN dotnet publish src/Wisp/Wisp.csproj -c $BUILD_CONFIGURATION -a $TARGETARCH --no-restore \
-    -o /app/publish -p:UseAppHost=false
+    -o /app/publish -p:UseAppHost=false -p:Version=$VERSION
 
 
 FROM base AS final

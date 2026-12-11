@@ -5,6 +5,7 @@ import type {
 	GetGuildResponse,
 	GetJoinRolesConfigResponse,
 	GetTempVoiceConfigResponse,
+	GetVersionResponse,
 	ProblemDetails,
 	RoleDto,
 	TempChannelInfo,
@@ -20,7 +21,8 @@ import {
 	joinRolesConfig,
 	tempVoiceConfig,
 	user,
-	userGuild
+	userGuild,
+	version
 } from './data';
 
 export type RecordedRequest = { method: string; path: string; search: string; body: unknown };
@@ -37,6 +39,7 @@ type Override = Reply | ((request: RecordedRequest) => Reply | Promise<Reply>);
 export class MockApi {
 	/** `null` = logged out */
 	user: GetCurrentUserResponse | null = user();
+	version: GetVersionResponse = version();
 	guilds: UserGuildDto[] = [
 		userGuild('1', 'Night Owls'),
 		userGuild('2', 'Pixel Pals'),
@@ -199,6 +202,8 @@ export class MockApi {
 			case 'POST auth/logout':
 				this.user = null;
 				return { status: 204 };
+			case 'GET version':
+				return { status: 200, body: this.version };
 			case 'GET users/@me':
 				return this.user ? { status: 200, body: this.user } : unauthorized();
 			case 'GET users/@me/guilds':

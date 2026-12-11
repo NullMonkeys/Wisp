@@ -31,6 +31,13 @@ export type GetCurrentUserGuildsResponse = {
     guilds: IReadOnlyCollectionOfUserGuildDto;
 };
 
+export type GetVersionResponse = {
+    current: string;
+    latest: null | string;
+    updateAvailable: boolean;
+    releaseUrl: null | string;
+};
+
 export type IReadOnlyCollectionOfUserGuildDto = Array<UserGuildDto>;
 
 export type IReadOnlyListOfChannelDto = Array<ChannelDto>;
@@ -819,3 +826,32 @@ export type GetCurrentUserGuildsResponses = {
 };
 
 export type GetCurrentUserGuildsResponse2 = GetCurrentUserGuildsResponses[keyof GetCurrentUserGuildsResponses];
+
+export type GetVersionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/version';
+};
+
+export type GetVersionErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Server Error
+     */
+    500: ProblemDetails;
+};
+
+export type GetVersionError = GetVersionErrors[keyof GetVersionErrors];
+
+export type GetVersionResponses = {
+    /**
+     * Success
+     */
+    200: GetVersionResponse;
+};
+
+export type GetVersionResponse2 = GetVersionResponses[keyof GetVersionResponses];
