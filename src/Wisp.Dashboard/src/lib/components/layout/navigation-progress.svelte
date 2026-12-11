@@ -10,6 +10,10 @@
 
 	const loading = $derived(navigating.to !== null);
 
+	const block = 4;
+	let width = $state(0);
+	let filled = $derived(Math.round((progress * width) / block) * block);
+
 	$effect(() => {
 		if (!loading) return;
 
@@ -36,14 +40,17 @@
 	});
 </script>
 
+<svelte:window bind:innerWidth={width} />
+
 <div
 	role="progressbar"
 	aria-label="Loading page"
 	aria-hidden={!visible}
 	class={[
-		'pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-primary',
-		'transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
+		'pointer-events-none fixed top-0 left-0 z-50 h-[3px]',
+		'bg-[repeating-linear-gradient(90deg,var(--primary)_0_3px,transparent_3px_4px)]',
+		'transition-opacity duration-200 motion-reduce:transition-none',
 		visible ? 'opacity-100' : 'opacity-0 duration-300'
 	]}
-	style:transform="scaleX({progress})"
+	style:width="{filled}px"
 ></div>

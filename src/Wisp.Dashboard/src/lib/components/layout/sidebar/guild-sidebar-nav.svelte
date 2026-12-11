@@ -50,6 +50,12 @@
 
 {#snippet link(item: NavItem)}
 	<Sidebar.MenuItem>
+		{#if isActive(item)}
+			<span
+				aria-hidden="true"
+				class="absolute top-1/2 -left-2 h-[11px] w-[3px] -translate-y-1/2 bg-[repeating-linear-gradient(to_bottom,var(--sidebar-foreground)_0_3px,transparent_3px_4px)] group-data-[collapsible=icon]:hidden"
+			></span>
+		{/if}
 		<Sidebar.MenuButton isActive={isActive(item)} tooltipContent={item.label}>
 			{#snippet child({ props })}
 				<a href={resolve(item.route, { id: guildId })} {...props}>

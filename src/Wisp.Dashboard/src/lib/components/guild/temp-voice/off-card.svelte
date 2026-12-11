@@ -1,7 +1,6 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.ts';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Spinner } from '#lib/components/ui/spinner/index.ts';
+	import PixelButton from '#lib/components/pixel-button.svelte';
 
 	import { IconChevronDown, IconCrown, IconVolume } from '@tabler/icons-svelte';
 
@@ -41,10 +40,7 @@
 				{/each}
 			</ol>
 			<div>
-				<Button disabled={enabling} onclick={onenable}>
-					{#if enabling}<Spinner data-icon="inline-start" />{/if}
-					Enable
-				</Button>
+				<PixelButton busy={enabling} onclick={onenable}>Enable</PixelButton>
 			</div>
 		</div>
 

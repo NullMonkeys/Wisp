@@ -191,7 +191,7 @@ test.describe('servers page access', () => {
 		await page.goto('/guilds');
 
 		await expect(page).toHaveTitle('Something went wrong | Wisp');
-		await expect(page.getByText('Error 502')).toBeVisible();
+		await expect(page.getByRole('img', { name: 'Error 502' })).toBeVisible();
 		await expect(page.getByText("Couldn't load your servers")).toBeVisible();
 
 		api.reset('GET', GUILDS);

@@ -40,57 +40,69 @@
 
 {#snippet icon(guild: UserGuildDto)}
 	{#if guild.iconUrl}
-		<img src={guild.iconUrl} alt="" loading="lazy" class="size-12 shrink-0 rounded-xl" />
+		<img
+			src={guild.iconUrl}
+			alt=""
+			loading="lazy"
+			class="size-14 rounded-[1.25rem] transition-[border-radius] duration-200 group-hover:rounded-xl"
+		/>
 	{:else}
 		<span
-			class="grid size-12 shrink-0 place-items-center rounded-xl bg-muted text-sm font-medium text-muted-foreground"
+			class="grid size-14 place-items-center rounded-[1.25rem] bg-muted text-sm font-medium text-muted-foreground ring-1 ring-foreground/10 transition-[border-radius] duration-200 ring-inset group-hover:rounded-xl"
 		>
 			{guildAcronym(guild.name)}
 		</span>
 	{/if}
 {/snippet}
 
-<main class="mx-auto flex w-full max-w-250 flex-col gap-8 px-4 py-12">
-	<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-		<div class="flex flex-col gap-1">
-			<h1 class="text-2xl font-semibold tracking-tight">Servers</h1>
-			<p class="text-muted-foreground">Pick a server to set up Wisp in it.</p>
+{#snippet heading(id: string, text: string, note?: string)}
+	<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+		<h2 {id} class="text-xs font-medium">{text}</h2>
+		{#if note}<p class="text-xs text-muted-foreground">{note}</p>{/if}
+	</div>
+{/snippet}
+
+<main class="mx-auto flex w-full max-w-250 flex-col gap-6 px-4 py-10">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+		<div class="flex flex-col gap-0.5">
+			<h1 class="text-base font-semibold">Servers</h1>
+			<p class="text-xs text-muted-foreground">Pick a server to set up Wisp in it.</p>
 		</div>
-		<div class="flex gap-2">
-			{#if manageable.length > 8}
-				<InputGroup.Root class="flex-1 sm:w-64">
-					<InputGroup.Addon>
-						<IconSearch />
-					</InputGroup.Addon>
-					<InputGroup.Input
-						bind:value={query}
-						placeholder="Search servers"
-						aria-label="Search servers"
-					/>
-				</InputGroup.Root>
-			{/if}
-		</div>
+		{#if manageable.length > 8}
+			<InputGroup.Root class="sm:w-56">
+				<InputGroup.Addon>
+					<IconSearch />
+				</InputGroup.Addon>
+				<InputGroup.Input
+					bind:value={query}
+					placeholder="Search servers"
+					aria-label="Search servers"
+				/>
+			</InputGroup.Root>
+		{/if}
 	</div>
 
 	{#if manageable.length === 0}
-		<p class="max-w-prose text-muted-foreground">
+		<p class="text-muted-foreground">
 			You don't own or administer any servers, so there's nothing to set up yet.
 		</p>
 	{:else if added.length === 0 && notAdded.length === 0}
 		<p class="text-muted-foreground">No servers match "{query.trim()}".</p>
 	{:else}
 		{#if added.length > 0}
-			<section class="flex flex-col gap-3" aria-labelledby="with-wisp">
-				<h2 id="with-wisp" class="font-medium">With Wisp</h2>
-				<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			<section class="flex flex-col gap-2" aria-labelledby="with-wisp">
+				{@render heading('with-wisp', 'With Wisp')}
+				<ul class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
 					{#each added as guild (guild.id)}
 						<li>
 							<a
 								href={resolve('/guilds/[id]', { id: guild.id })}
-								class="flex items-center gap-3 rounded-lg bg-card p-3 ring-1 ring-foreground/10 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+								class="group flex flex-col items-center gap-2 rounded-lg px-2 pt-3 pb-2.5 text-center transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
 							>
 								{@render icon(guild)}
-								<span class="truncate font-medium">{guild.name}</span>
+								<span class="line-clamp-2 w-full text-xs font-medium break-words">
+									{guild.name}
+								</span>
 							</a>
 						</li>
 					{/each}
@@ -99,14 +111,13 @@
 		{/if}
 
 		{#if notAdded.length > 0}
-			<section class="flex flex-col gap-3" aria-labelledby="without-wisp">
-				<div class="flex flex-col gap-1">
-					<h2 id="without-wisp" class="font-medium">Without Wisp</h2>
-					<p class="text-sm text-muted-foreground">
-						Add your bot to one of these, and it moves up once you're back.
-					</p>
-				</div>
-				<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			<section class="flex flex-col gap-2" aria-labelledby="without-wisp">
+				{@render heading(
+					'without-wisp',
+					'Without Wisp',
+					"Add your bot to one of these, and it moves up once you're back."
+				)}
+				<ul class="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
 					{#each notAdded as guild (guild.id)}
 						<li>
 							<a
@@ -114,21 +125,25 @@
 								target="_blank"
 								rel="external noopener"
 								onclick={() => (invited = true)}
-								class="group flex items-center gap-3 rounded-lg border border-dashed p-3 transition-colors outline-none hover:border-solid hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+								class="group flex flex-col items-center gap-2 rounded-lg px-2 pt-3 pb-2.5 text-center transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
 							>
-								<span
-									class="shrink-0 opacity-60 grayscale transition group-hover:opacity-100 group-hover:grayscale-0"
-								>
-									{@render icon(guild)}
+								<span class="relative">
+									<span
+										class="block opacity-50 grayscale transition group-hover:opacity-100 group-hover:grayscale-0"
+									>
+										{@render icon(guild)}
+									</span>
+									<span
+										class="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-background text-muted-foreground ring-1 ring-border transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary"
+									>
+										<IconPlus class="size-3" />
+									</span>
 								</span>
-								<span class="flex-1 truncate text-muted-foreground group-hover:text-foreground">
+								<span
+									class="line-clamp-2 w-full text-xs break-words text-muted-foreground group-hover:text-foreground"
+								>
+									<span class="sr-only">Add Wisp to</span>
 									{guild.name}
-								</span>
-								<span
-									class="flex shrink-0 items-center gap-1 text-sm text-muted-foreground group-hover:text-foreground"
-								>
-									<IconPlus class="size-4" />
-									Add
 								</span>
 							</a>
 						</li>
@@ -139,7 +154,7 @@
 	{/if}
 
 	{#if hidden > 0}
-		<p class="text-sm text-muted-foreground">
+		<p class="text-xs text-muted-foreground">
 			{hidden === 1
 				? "1 server is hidden because you don't own or administer it"
 				: `${hidden} servers are hidden because you don't own or administer them`}

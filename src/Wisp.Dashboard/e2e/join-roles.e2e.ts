@@ -164,7 +164,7 @@ test.describe('turning on', () => {
 
 		await expect(onOff(page)).not.toBeChecked();
 		await expect(page.getByRole('heading', { name: 'Join Roles is off' })).toBeVisible();
-		await expect(page.getByRole('main').getByRole('listitem')).toHaveText([
+		await expect(page.getByRole('main').getByRole('list').last().getByRole('listitem')).toHaveText([
 			/Pick the roles/,
 			/A member joins/,
 			/Wisp gives them all the picked roles at once/

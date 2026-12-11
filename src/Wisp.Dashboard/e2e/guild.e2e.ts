@@ -174,7 +174,7 @@ test.describe('guild access', () => {
 		await page.goto('/guilds/404');
 
 		await expect(page).toHaveTitle('Page not found | Wisp');
-		await expect(page.getByText('Error 404')).toBeVisible();
+		await expect(page.getByRole('img', { name: 'Error 404' })).toBeVisible();
 	});
 
 	test('says the server is not found once Wisp was removed from it', async ({ page, api }) => {
@@ -185,7 +185,7 @@ test.describe('guild access', () => {
 		await page.reload();
 
 		await expect(page).toHaveTitle('Page not found | Wisp');
-		await expect(page.getByText('Error 404')).toBeVisible();
+		await expect(page.getByRole('img', { name: 'Error 404' })).toBeVisible();
 	});
 
 	test('shows an error when the user may not manage the server', async ({ page, api }) => {
@@ -193,7 +193,7 @@ test.describe('guild access', () => {
 		await page.goto('/guilds/1');
 
 		await expect(page).toHaveTitle('Something went wrong | Wisp');
-		await expect(page.getByText('Error 403')).toBeVisible();
+		await expect(page.getByRole('img', { name: 'Error 403' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 	});
 });
