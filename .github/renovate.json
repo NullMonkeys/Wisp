@@ -6,7 +6,12 @@
   "prConcurrentLimit": 10,
   "platformCommit": "disabled",
   "automerge": false,
+  "internalChecksFilter": "strict",
   "packageRules": [
+    {
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "1 day"
+    },
     {
       "matchDatasources": ["nuget"],
       "matchPackageNames": ["NetCord", "NetCord.*"],
