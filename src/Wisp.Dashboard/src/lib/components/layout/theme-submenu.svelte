@@ -2,7 +2,7 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import ShortcutHint from '#lib/components/layout/shortcut-hint.svelte';
 
-	import { shortcuts } from '#lib/shortcuts.ts';
+	import { keyshortcuts, shortcuts } from '#lib/shortcuts.ts';
 
 	import { IconDeviceDesktop, IconMoon, IconSun, IconSunMoon } from '@tabler/icons-svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
@@ -14,7 +14,7 @@
 
 <DropdownMenu.Sub>
 	<DropdownMenu.SubTrigger
-		aria-keyshortcuts={shortcuts.theme.aria}
+		aria-keyshortcuts={keyshortcuts(shortcuts.theme)}
 		class="[&>svg:last-child]:hidden"
 	>
 		<IconSunMoon />

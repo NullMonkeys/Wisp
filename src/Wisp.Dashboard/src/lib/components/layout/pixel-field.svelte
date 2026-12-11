@@ -213,6 +213,7 @@
 		const intersection = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
 			if (visible) start();
+			else pointer.inside = false;
 		});
 		intersection.observe(box);
 		const theme = new MutationObserver(paintBase);

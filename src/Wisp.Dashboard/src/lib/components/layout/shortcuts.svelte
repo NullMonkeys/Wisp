@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { mode, setMode } from 'mode-watcher';
 	import { logOut } from '#lib/auth.ts';
+	import { preferences } from '#lib/preferences.svelte.ts';
 
 	let { signedIn }: { signedIn: boolean } = $props();
 
@@ -17,7 +18,8 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
-		if (event.defaultPrevented || event.repeat || typing(event.target)) return;
+		if (!preferences.shortcuts || event.defaultPrevented || event.repeat || typing(event.target))
+			return;
 		if (event.metaKey || event.ctrlKey || event.altKey) return;
 
 		if (leader) {

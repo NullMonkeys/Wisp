@@ -9,9 +9,14 @@
 
 	import type { GetCurrentUserResponse } from '#lib/api/v1/types.gen.ts';
 	import { loginUrl, logOut } from '#lib/auth.ts';
-	import { shortcuts } from '#lib/shortcuts.ts';
+	import { keyshortcuts, shortcuts } from '#lib/shortcuts.ts';
 	import { page } from '$app/state';
-	import { IconChevronDown, IconLogout, IconLayoutDashboard } from '@tabler/icons-svelte';
+	import {
+		IconChevronDown,
+		IconLogout,
+		IconLayoutDashboard,
+		IconSettings
+	} from '@tabler/icons-svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
@@ -83,13 +88,17 @@
 							Dashboard
 							<ShortcutHint shortcut={shortcuts.dashboard} />
 						</DropdownMenu.Item>
+						<DropdownMenu.Item onclick={() => void goto(resolve('/(site)/settings'))}>
+							<IconSettings />
+							Settings
+						</DropdownMenu.Item>
 						<ThemeSubmenu />
 					</DropdownMenu.Group>
 					<DropdownMenu.Separator />
 					<DropdownMenu.Group>
 						<DropdownMenu.Item
 							variant="destructive"
-							aria-keyshortcuts={shortcuts.logOut.aria}
+							aria-keyshortcuts={keyshortcuts(shortcuts.logOut)}
 							onclick={() => logOut()}
 						>
 							<IconLogout />

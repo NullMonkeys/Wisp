@@ -8,10 +8,16 @@
 
 	import type { GetCurrentUserResponse } from '#lib/api/v1/types.gen.ts';
 
-	import { IconBrandGithub, IconHome, IconLogout, IconSelector } from '@tabler/icons-svelte';
+	import {
+		IconBrandGithub,
+		IconHome,
+		IconLogout,
+		IconSelector,
+		IconSettings
+	} from '@tabler/icons-svelte';
 	import { resolve } from '$app/paths';
 	import { logOut } from '#lib/auth.ts';
-	import { shortcuts } from '#lib/shortcuts.ts';
+	import { keyshortcuts, shortcuts } from '#lib/shortcuts.ts';
 
 	const repo = 'https://github.com/NullMonkeys/Wisp';
 
@@ -73,12 +79,20 @@
 								</a>
 							{/snippet}
 						</DropdownMenu.Item>
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a href={resolve('/(site)/settings')} {...props}>
+									<IconSettings />
+									Settings
+								</a>
+							{/snippet}
+						</DropdownMenu.Item>
 						<ThemeSubmenu />
 					</DropdownMenu.Group>
 					<DropdownMenu.Separator />
 					<DropdownMenu.Item
 						variant="destructive"
-						aria-keyshortcuts={shortcuts.logOut.aria}
+						aria-keyshortcuts={keyshortcuts(shortcuts.logOut)}
 						onclick={() => logOut()}
 					>
 						<IconLogout />
