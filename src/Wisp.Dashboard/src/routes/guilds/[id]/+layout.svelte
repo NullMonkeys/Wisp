@@ -2,7 +2,6 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 
 	import GuildSidebar from '#lib/components/layout/sidebar/guild-sidebar.svelte';
-	import GuildIcon from '#lib/components/layout/sidebar/guild-icon.svelte';
 	import PixelField from '#lib/components/layout/pixel-field.svelte';
 
 	import type { LayoutProps } from './$types';
@@ -15,8 +14,7 @@
 	const sections: Record<string, string> = {
 		'/guilds/[id]/temp-voice': 'Temp Voice',
 		'/guilds/[id]/join-roles': 'Join Roles',
-		'/guilds/[id]/component-builder': 'Component Builder',
-		'/guilds/[id]/logs': 'Logs'
+		'/guilds/[id]/component-builder': 'Component Builder'
 	};
 
 	let scrollY = $state(0);
@@ -44,22 +42,18 @@
 			]}
 		>
 			<Sidebar.Trigger size="icon-lg" />
-			<nav aria-label="Breadcrumb" class="min-w-0">
+			<nav aria-label="Breadcrumb" class="ml-1 min-w-0">
 				<ol class="flex min-w-0 items-center gap-1.5 text-sm">
 					<li class="flex min-w-0 items-center">
 						{#if section}
 							<a
 								href={resolve('/guilds/[id]', { id: params.id })}
-								class="flex min-w-0 items-center gap-2 rounded-md text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+								class="flex min-w-0 items-center rounded-md text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 							>
-								<GuildIcon guild={data.guild} size="sm" />
 								<span class="truncate">{data.guild.name}</span>
 							</a>
 						{:else}
-							<span class="flex min-w-0 items-center gap-2" aria-current="page">
-								<GuildIcon guild={data.guild} size="sm" />
-								<span class="truncate font-medium">{data.guild.name}</span>
-							</span>
+							<span class="truncate font-medium" aria-current="page">{data.guild.name}</span>
 						{/if}
 					</li>
 					{#if section}

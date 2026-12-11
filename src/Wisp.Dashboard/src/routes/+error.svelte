@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import PixelField from '#lib/components/layout/pixel-field.svelte';
 	import { IconArrowLeft, IconReload } from '@tabler/icons-svelte';
 
 	let notFound = $derived(page.status === 404);
@@ -38,7 +39,7 @@
 			const on = x % 6 < 5 && glyph?.[y][x % 6] === '#';
 			const delay = Math.round(((Math.sin(i * 12.9898) * 43758.5453) % 1) * 400);
 			return { x, y, on, delay: Math.abs(delay) };
-		})
+		}).filter((pixel) => pixel.on)
 	);
 </script>
 
@@ -46,7 +47,8 @@
 	<title>{title} | Wisp</title>
 </svelte:head>
 
-<main class="grid min-h-svh place-items-center px-4">
+<main class="relative isolate grid min-h-svh place-items-center overflow-hidden px-4">
+	<PixelField drift class="absolute inset-x-0 top-0 -z-10 h-140 mask-b-from-40% mask-b-to-100%" />
 	<div class="flex max-w-md flex-col items-center gap-4 text-center">
 		<svg
 			role="img"
@@ -63,8 +65,8 @@
 					y={pixel.y * pitch}
 					width={pitch - 1}
 					height={pitch - 1}
-					class={pixel.on ? 'lit' : 'opacity-[0.06]'}
-					style:animation-delay={pixel.on ? `${pixel.delay}ms` : undefined}
+					class="lit"
+					style:animation-delay="{pixel.delay}ms"
 				/>
 			{/each}
 		</svg>
@@ -94,7 +96,7 @@
 
 	@keyframes light {
 		from {
-			opacity: 0.06;
+			opacity: 0;
 		}
 	}
 

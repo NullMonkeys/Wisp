@@ -1,14 +1,16 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.ts';
-	import * as Empty from '#lib/components/ui/empty/index.ts';
 	import * as Field from '#lib/components/ui/field/index.ts';
 	import * as Kbd from '#lib/components/ui/kbd/index.ts';
-	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import ApiKeysCard from '#lib/components/settings/api-keys/api-keys-card.svelte';
 
-	import { IconKey } from '@tabler/icons-svelte';
+	import type { PageProps } from './$types';
+
 	import { preferences } from '#lib/preferences.svelte.ts';
 	import { shortcuts } from '#lib/shortcuts.ts';
+
+	let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
@@ -60,27 +62,6 @@
 	</section>
 
 	<section aria-labelledby="api-keys">
-		<Card.Root>
-			<Card.Header>
-				<Card.Title id="api-keys" class="flex items-center gap-2">
-					API keys
-					<Badge variant="secondary">Coming soon</Badge>
-				</Card.Title>
-				<Card.Description>Use Wisp’s API from your own scripts and tools.</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<Empty.Root class="border border-dashed py-10">
-					<Empty.Header>
-						<Empty.Media variant="icon" class="rounded-full">
-							<IconKey class="text-muted-foreground" />
-						</Empty.Media>
-						<Empty.Title>API keys are on their way</Empty.Title>
-						<Empty.Description>
-							You’ll be able to create and revoke your own keys here.
-						</Empty.Description>
-					</Empty.Header>
-				</Empty.Root>
-			</Card.Content>
-		</Card.Root>
+		<ApiKeysCard apiKeys={data.apiKeys} />
 	</section>
 </main>

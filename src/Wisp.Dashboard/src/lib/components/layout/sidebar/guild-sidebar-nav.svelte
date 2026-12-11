@@ -4,7 +4,6 @@
 	import {
 		IconComponents,
 		IconLayoutDashboard,
-		IconListDetails,
 		IconUserPlus,
 		IconVolume
 	} from '@tabler/icons-svelte';
@@ -20,8 +19,7 @@
 			| '/guilds/[id]'
 			| '/guilds/[id]/temp-voice'
 			| '/guilds/[id]/join-roles'
-			| '/guilds/[id]/component-builder'
-			| '/guilds/[id]/logs';
+			| '/guilds/[id]/component-builder';
 	};
 
 	const overview: NavItem = {
@@ -37,8 +35,7 @@
 			label: 'Component Builder',
 			icon: IconComponents,
 			route: '/guilds/[id]/component-builder'
-		},
-		{ label: 'Logs', icon: IconListDetails, route: '/guilds/[id]/logs' }
+		}
 	];
 
 	// a feature's sub-pages keep its button highlighted; Overview only matches itself

@@ -1,10 +1,10 @@
-using System.Security.Claims;
-
 using FastEndpoints;
+using FastEndpoints.Mcp;
 
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 
+using Wisp.API.Auth;
+using Wisp.API.Auth.ApiKeys;
 using Wisp.API.Discord;
 
 namespace Wisp.API.Endpoints.Users.GetCurrentUser;
@@ -16,15 +16,18 @@ internal sealed class Endpoint(IUserService userService)
     {
         Get("@me");
         Group<Users>();
+        this.AllowApiKeys();
+        this.McpTool(
+            "get_current_user",
+            "Get the Discord user this API key belongs to: id, username, display name and avatar URL.",
+            t => t.Hints = new() { ReadOnly = true, Idempotent = true });
         Summary(s => s.Summary = "Get current user");
         Description(d => d.WithName("Get current user"));
     }
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var token = await HttpContext.GetTokenAsync("access_token");
-        if (userId is null || token is null)
+        if (await HttpContext.GetDiscordSessionAsync(ct) is not var (userId, token))
         {
             await Send.UnauthorizedAsync(ct);
             return;

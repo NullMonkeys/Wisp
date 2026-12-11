@@ -4,6 +4,20 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:8080' | (string & {});
 };
 
+export type ApiKeyDto = {
+    id: string;
+    name: string;
+    prefix: string;
+    createdAt: string;
+    expiresAt: null | string;
+    lastUsedAt: null | string;
+};
+
+export type ApiKeyListResponse = {
+    keys: IReadOnlyListOfApiKeyDto;
+    limit: number;
+};
+
 export type ChannelDto = {
     id: string;
     name?: null | string;
@@ -14,6 +28,16 @@ export type ChannelDto = {
 };
 
 export type ChannelType = 'TextGuildChannel' | 'DMChannel' | 'VoiceGuildChannel' | 'GroupDMChannel' | 'CategoryChannel' | 'AnnouncementGuildChannel' | 'AnnouncementGuildThread' | 'PublicGuildThread' | 'PrivateGuildThread' | 'StageGuildChannel' | 'DirectoryGuildChannel' | 'ForumGuildChannel' | 'MediaForumGuildChannel' | 'ApplicationGuildChannel';
+
+export type CreateApiKeyRequest = {
+    name?: string;
+    expiresInDays?: null | number;
+};
+
+export type CreatedApiKeyResponse = {
+    key: string;
+    apiKey: ApiKeyDto;
+};
 
 export type DateOnly = string;
 
@@ -31,14 +55,9 @@ export type GetCurrentUserGuildsResponse = {
     guilds: IReadOnlyCollectionOfUserGuildDto;
 };
 
-export type GetVersionResponse = {
-    current: string;
-    latest: null | string;
-    updateAvailable: boolean;
-    releaseUrl: null | string;
-};
-
 export type IReadOnlyCollectionOfUserGuildDto = Array<UserGuildDto>;
+
+export type IReadOnlyListOfApiKeyDto = Array<ApiKeyDto>;
 
 export type IReadOnlyListOfChannelDto = Array<ChannelDto>;
 
@@ -114,26 +133,39 @@ export type Response = {
 export type Response10 = {
     enabled?: boolean;
     roleIds: IReadOnlyListOfUInt64;
+    updatedAt?: string;
+};
+
+export type Response11 = {
+    enabled?: boolean;
+    roleIds: IReadOnlyListOfUInt64;
     botRoleId?: null | string;
     updatedAt?: string;
 };
 
 export type Response2 = {
-    total: number;
-    stickers: IReadOnlyListOfStickerDto;
+    current: string;
+    latest: null | string;
+    updateAvailable: boolean;
+    releaseUrl: null | string;
 };
 
 export type Response3 = {
     total: number;
-    roles: IReadOnlyListOfRoleDto;
+    stickers: IReadOnlyListOfStickerDto;
 };
 
 export type Response4 = {
     total: number;
-    emojis: IReadOnlyListOfEmojiDto;
+    roles: IReadOnlyListOfRoleDto;
 };
 
 export type Response5 = {
+    total: number;
+    emojis: IReadOnlyListOfEmojiDto;
+};
+
+export type Response6 = {
     total: number;
     categories: IReadOnlyListOfChannelDto;
     text: IReadOnlyListOfChannelDto;
@@ -144,7 +176,7 @@ export type Response5 = {
     media: IReadOnlyListOfChannelDto;
 };
 
-export type Response6 = {
+export type Response7 = {
     memberStats: IReadOnlyListOfMemberStat;
     id?: string;
     ownerId?: string;
@@ -156,13 +188,6 @@ export type Response6 = {
     createdAt?: string;
 };
 
-export type Response7 = {
-    enabled?: boolean;
-    categoryId?: null | string;
-    channelId?: null | string;
-    updatedAt?: string;
-};
-
 export type Response8 = {
     enabled?: boolean;
     categoryId?: null | string;
@@ -172,7 +197,8 @@ export type Response8 = {
 
 export type Response9 = {
     enabled?: boolean;
-    roleIds: IReadOnlyListOfUInt64;
+    categoryId?: null | string;
+    channelId?: null | string;
     updatedAt?: string;
 };
 
@@ -375,7 +401,7 @@ export type GetGuildResponses = {
     /**
      * Success
      */
-    200: Response6;
+    200: Response7;
 };
 
 export type GetGuildResponse = GetGuildResponses[keyof GetGuildResponses];
@@ -414,7 +440,7 @@ export type GetGuildChannelsResponses = {
     /**
      * Success
      */
-    200: Response5;
+    200: Response6;
 };
 
 export type GetGuildChannelsResponse = GetGuildChannelsResponses[keyof GetGuildChannelsResponses];
@@ -453,7 +479,7 @@ export type GetGuildEmojisResponses = {
     /**
      * Success
      */
-    200: Response4;
+    200: Response5;
 };
 
 export type GetGuildEmojisResponse = GetGuildEmojisResponses[keyof GetGuildEmojisResponses];
@@ -514,7 +540,7 @@ export type GetJoinRolesConfigResponses = {
     /**
      * Success
      */
-    200: Response10;
+    200: Response11;
 };
 
 export type GetJoinRolesConfigResponse = GetJoinRolesConfigResponses[keyof GetJoinRolesConfigResponses];
@@ -553,7 +579,7 @@ export type UpdateJoinRolesResponses = {
     /**
      * Success
      */
-    200: Response9;
+    200: Response10;
 };
 
 export type UpdateJoinRolesResponse = UpdateJoinRolesResponses[keyof UpdateJoinRolesResponses];
@@ -592,7 +618,7 @@ export type GetGuildRolesResponses = {
     /**
      * Success
      */
-    200: Response3;
+    200: Response4;
 };
 
 export type GetGuildRolesResponse = GetGuildRolesResponses[keyof GetGuildRolesResponses];
@@ -631,7 +657,7 @@ export type GetGuildStickersResponses = {
     /**
      * Success
      */
-    200: Response2;
+    200: Response3;
 };
 
 export type GetGuildStickersResponse = GetGuildStickersResponses[keyof GetGuildStickersResponses];
@@ -670,7 +696,7 @@ export type GetTempVoiceConfigResponses = {
     /**
      * Success
      */
-    200: Response8;
+    200: Response9;
 };
 
 export type GetTempVoiceConfigResponse = GetTempVoiceConfigResponses[keyof GetTempVoiceConfigResponses];
@@ -709,7 +735,7 @@ export type ToggleTempVoiceResponses = {
     /**
      * Success
      */
-    200: Response7;
+    200: Response8;
 };
 
 export type ToggleTempVoiceResponse = ToggleTempVoiceResponses[keyof ToggleTempVoiceResponses];
@@ -790,6 +816,124 @@ export type GetCurrentUserResponses = {
 
 export type GetCurrentUserResponse = GetCurrentUserResponses[keyof GetCurrentUserResponses];
 
+export type ListApiKeysData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/@me/api-keys';
+};
+
+export type ListApiKeysErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Server Error
+     */
+    500: ProblemDetails;
+};
+
+export type ListApiKeysError = ListApiKeysErrors[keyof ListApiKeysErrors];
+
+export type ListApiKeysResponses = {
+    /**
+     * Success
+     */
+    200: ApiKeyListResponse;
+};
+
+export type ListApiKeysResponse = ListApiKeysResponses[keyof ListApiKeysResponses];
+
+export type CreateApiKeyData = {
+    body: CreateApiKeyRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/@me/api-keys';
+};
+
+export type CreateApiKeyErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    409: ProblemDetails;
+    /**
+     * Server Error
+     */
+    500: ProblemDetails;
+};
+
+export type CreateApiKeyError = CreateApiKeyErrors[keyof CreateApiKeyErrors];
+
+export type CreateApiKeyResponses = {
+    /**
+     * The new key
+     */
+    201: CreatedApiKeyResponse;
+};
+
+export type CreateApiKeyResponse = CreateApiKeyResponses[keyof CreateApiKeyResponses];
+
+export type DeleteApiKeyData = {
+    body?: never;
+    path: {
+        keyId: string;
+    };
+    query?: never;
+    url: '/api/v1/users/@me/api-keys/{keyId}';
+};
+
+export type DeleteApiKeyErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Server Error
+     */
+    500: ProblemDetails;
+};
+
+export type DeleteApiKeyError = DeleteApiKeyErrors[keyof DeleteApiKeyErrors];
+
+export type DeleteApiKeyResponses = {
+    /**
+     * Deleted; the key stops working right away
+     */
+    204: void;
+};
+
+export type DeleteApiKeyResponse = DeleteApiKeyResponses[keyof DeleteApiKeyResponses];
+
 export type GetCurrentUserGuildsData = {
     body?: never;
     path?: never;
@@ -851,7 +995,7 @@ export type GetVersionResponses = {
     /**
      * Success
      */
-    200: GetVersionResponse;
+    200: Response2;
 };
 
-export type GetVersionResponse2 = GetVersionResponses[keyof GetVersionResponses];
+export type GetVersionResponse = GetVersionResponses[keyof GetVersionResponses];

@@ -29,4 +29,9 @@ The sidebar switches between servers and features.
   day, just after midnight UTC, so the chart fills in over the first week.
 - **[Temp Voice](/features/temp-voice/)**: turn it on or off, and see the temp channels live.
 - **[Join Roles](/features/join-roles/)**: pick the roles new members get, and turn it on or off.
-- **Component Builder** and **Logs** are coming soon.
+- **Component Builder** is coming soon.
+
+## Settings
+
+Open **Settings** from the menu under your name to turn keyboard shortcuts off, or to create
+[API keys](/features/api-keys/) for your own scripts and tools.

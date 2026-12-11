@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 
 using FastEndpoints;
+using FastEndpoints.Mcp;
 using FastEndpoints.OpenApi;
 
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -14,6 +15,7 @@ using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
 using Wisp.API.Auth;
+using Wisp.API.Auth.ApiKeys;
 using Wisp.API.Common;
 using Wisp.API.Discord;
 using Wisp.API.Serialization;
@@ -23,6 +25,8 @@ namespace Wisp.API;
 
 public static class Extensions
 {
+    private const string McpPath = "/api/mcp";
+
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         public TBuilder AddApi()
@@ -45,6 +49,11 @@ public static class Extensions
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddProblemDetails();
             builder.Services.AddFastEndpoints();
+            builder.Services.AddMcp(options =>
+            {
+                options.ToolFilter = endpoint => endpoint.AllowsApiKeys;
+                options.ToolVisibilityFilter = (_, user, _) => user.ApiKeyId is not null;
+            });
             builder.Services.OpenApiDocument(options =>
             {
                 options.Version = "v1";
@@ -74,6 +83,7 @@ public static class Extensions
                     });
 
                     openApi.AddOperationTransformer<UInt64ParameterTransformer>();
+                    openApi.AddDocumentTransformer<ApiKeySecurityTransformer>();
                 };
 
                 options.EnableJWTBearerAuth = false;
@@ -83,6 +93,14 @@ public static class Extensions
                     In = ParameterLocation.Cookie,
                     Name = "__Host-wisp-auth",
                     Description = "Session cookie set by logging in through `GET /api/v1/auth/login`",
+                });
+                options.AddAuth(AuthSchemes.ApiKey, new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    Description =
+                        "An API key created in the dashboard's settings, sent as `Authorization: Bearer wisp_…`. "
+                        + "Only works with the endpoints that list it",
                 });
             });
 
@@ -111,6 +129,7 @@ public static class Extensions
             host.UseExceptionHandler();
 
             host.UseAuthentication();
+            host.RequireApiKey(McpPath);
             host.UseAuthorization();
 
             host.UseFastEndpoints(config =>
@@ -138,6 +157,7 @@ public static class Extensions
                 config.Versioning.Prefix = "v";
                 config.Versioning.PrependToRoute = true;
             });
+            host.UseMcp(pattern: McpPath);
 
             host.MapOpenApi("/api/openapi/{documentName}.json");
             host.MapScalarApiReference("/api/reference", options =>

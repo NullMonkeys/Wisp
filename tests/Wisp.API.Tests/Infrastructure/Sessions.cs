@@ -1,9 +1,12 @@
+using System.Globalization;
 using System.Security.Claims;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+
+using Wisp.API.Auth.Discord;
 
 namespace Wisp.API.Tests.Infrastructure;
 
@@ -29,17 +32,18 @@ internal static class Sessions
             [new Claim(ClaimTypes.NameIdentifier, userId), new Claim(ClaimTypes.Name, username)],
             authenticationType: "Discord");
 
-        // discord handler saves the access token into the session (SaveTokens = true)
-        var properties = new AuthenticationProperties { IsPersistent = true };
+        // the discord handler stores the user's tokens when they log in
         if (accessToken is not null)
         {
-            properties.StoreTokens([new AuthenticationToken { Name = "access_token", Value = accessToken }]);
+            await scope.ServiceProvider.GetRequiredService<IDiscordTokenService>().SaveAsync(
+                ulong.Parse(userId, CultureInfo.InvariantCulture),
+                new DiscordTokens(accessToken, $"refresh-{accessToken}", DateTimeOffset.UtcNow.AddDays(7)));
         }
 
         await http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
-            properties);
+            new AuthenticationProperties { IsPersistent = true });
 
         var setCookie = http.Response.Headers.SetCookie
             .Single(c => c!.StartsWith(CookieName + "=", StringComparison.Ordinal))!;

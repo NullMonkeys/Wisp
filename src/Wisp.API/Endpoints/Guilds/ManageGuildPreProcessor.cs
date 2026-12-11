@@ -1,14 +1,12 @@
-using System.Security.Claims;
-
 using FastEndpoints;
 
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 
 using NetCord;
 using NetCord.Gateway;
 
+using Wisp.API.Auth;
 using Wisp.API.Common;
 using Wisp.API.Discord;
 using Wisp.API.Endpoints.Users;
@@ -25,9 +23,7 @@ internal sealed class ManageGuildPreProcessor<TRequest>(IUserService userService
         if (http.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null) return;
         if (context.Request is not { } req) return;
 
-        var userId = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var token = await http.GetTokenAsync("access_token");
-        if (userId is null || token is null)
+        if (await http.GetDiscordSessionAsync(ct) is not var (userId, token))
         {
             await http.Response.SendUnauthorizedAsync(ct);
             return;

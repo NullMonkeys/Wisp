@@ -76,7 +76,6 @@
 					</div>
 				{/each}
 			</div>
-			<figcaption class="text-center text-muted-foreground">What users see in Discord</figcaption>
 		</figure>
 	</Card.Content>
 </Card.Root>

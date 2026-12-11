@@ -1,9 +1,11 @@
 using FastEndpoints;
+using FastEndpoints.Mcp;
 
 using FluentValidation.Results;
 
 using Microsoft.AspNetCore.Builder;
 
+using Wisp.API.Auth.ApiKeys;
 using Wisp.Discord.Features.JoinRoles;
 
 namespace Wisp.API.Endpoints.Guilds.Features.JoinRoles.UpdateJoinRoles;
@@ -14,6 +16,13 @@ internal sealed class Endpoint(IJoinRolesService joinRolesService) : Endpoint<Re
     {
         Put("/");
         Group<JoinRoles>();
+        this.AllowApiKeys();
+        this.McpTool(
+            "update_join_roles",
+            "Turn Join Roles on or off and set the roles new members get. `roleIds` replaces the whole list, "
+            + $"with at most {IJoinRolesService.MaxRoles} roles. Each role must be below Wisp's highest role and not "
+            + "managed by an integration.",
+            t => t.Hints = new() { Idempotent = true });
         Summary(s => s.Summary = "Update join roles");
         Description(d => d.WithName("Update join roles"));
     }

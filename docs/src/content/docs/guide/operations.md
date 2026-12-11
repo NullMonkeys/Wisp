@@ -30,6 +30,10 @@ Everything worth keeping is in Postgres. Back it up with `pg_dump`:
 docker compose exec postgres pg_dump --username wisp wisp > wisp.sql
 ```
 
+This includes the keys Wisp encrypts your users' Discord logins with, so keep backups as safe as
+the database itself. Restoring a backup without them logs everyone out and stops their API keys
+until they log in again.
+
 Redis only holds login sessions and caches, so it doesn't need a backup.
 
 ## Health checks

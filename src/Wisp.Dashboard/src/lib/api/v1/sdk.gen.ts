@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, InviteBotData, InviteBotErrors, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
+import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, DeleteApiKeyData, DeleteApiKeyErrors, DeleteApiKeyResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, InviteBotData, InviteBotErrors, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -38,7 +38,7 @@ export const getGuild = <ThrowOnError extends boolean = false>(options: Options<
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}',
     ...options
 });
@@ -51,7 +51,7 @@ export const getGuildChannels = <ThrowOnError extends boolean = false>(options: 
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/channels',
     ...options
 });
@@ -64,7 +64,7 @@ export const getGuildEmojis = <ThrowOnError extends boolean = false>(options: Op
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/emojis',
     ...options
 });
@@ -82,7 +82,7 @@ export const getJoinRolesConfig = <ThrowOnError extends boolean = false>(options
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/join-roles',
     ...options
 });
@@ -95,7 +95,7 @@ export const updateJoinRoles = <ThrowOnError extends boolean = false>(options: O
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/join-roles',
     ...options,
     headers: {
@@ -112,7 +112,7 @@ export const getGuildRoles = <ThrowOnError extends boolean = false>(options: Opt
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/roles',
     ...options
 });
@@ -125,7 +125,7 @@ export const getGuildStickers = <ThrowOnError extends boolean = false>(options: 
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/stickers',
     ...options
 });
@@ -138,7 +138,7 @@ export const getTempVoiceConfig = <ThrowOnError extends boolean = false>(options
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/temp-voice',
     ...options
 });
@@ -151,7 +151,7 @@ export const toggleTempVoice = <ThrowOnError extends boolean = false>(options: O
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/temp-voice',
     ...options,
     headers: {
@@ -168,7 +168,7 @@ export const streamTempVoiceEvents = <ThrowOnError extends boolean = false>(opti
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/temp-voice/events',
     ...options
 });
@@ -181,8 +181,53 @@ export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: O
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/@me',
+    ...options
+});
+
+/**
+ * List API keys
+ */
+export const listApiKeys = <ThrowOnError extends boolean = false>(options?: Options<ListApiKeysData, ThrowOnError>): RequestResult<ListApiKeysResponses, ListApiKeysErrors, ThrowOnError> => (options?.client ?? client).get<ListApiKeysResponses, ListApiKeysErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/@me/api-keys',
+    ...options
+});
+
+/**
+ * Create API key
+ *
+ * The full key is only returned here, once. A user can have at most 10 keys that haven't expired
+ */
+export const createApiKey = <ThrowOnError extends boolean = false>(options: Options<CreateApiKeyData, ThrowOnError>): RequestResult<CreateApiKeyResponses, CreateApiKeyErrors, ThrowOnError> => (options.client ?? client).post<CreateApiKeyResponses, CreateApiKeyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/@me/api-keys',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete API key
+ */
+export const deleteApiKey = <ThrowOnError extends boolean = false>(options: Options<DeleteApiKeyData, ThrowOnError>): RequestResult<DeleteApiKeyResponses, DeleteApiKeyErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiKeyResponses, DeleteApiKeyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/@me/api-keys/{keyId}',
     ...options
 });
 
@@ -194,7 +239,7 @@ export const getCurrentUserGuilds = <ThrowOnError extends boolean = false>(optio
             in: 'cookie',
             name: '__Host-wisp-auth',
             type: 'apiKey'
-        }],
+        }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/@me/guilds',
     ...options
 });
