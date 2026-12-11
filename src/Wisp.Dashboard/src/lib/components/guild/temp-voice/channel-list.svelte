@@ -12,7 +12,7 @@
 	import { fade, slide } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
 	import { flash, memberIn, memberOut, ms } from './motion.ts';
-	import { IconClock, IconCrown, IconPlugConnectedX, IconVolume } from '@tabler/icons-svelte';
+	import { IconCrown, IconPlugConnectedX, IconVolume } from '@tabler/icons-svelte';
 
 	let {
 		channels,
@@ -52,7 +52,7 @@
 	}
 </script>
 
-<Card.Root size="sm" class="pb-1">
+<Card.Root size="sm" class="pb-0">
 	<Card.Header>
 		<Card.Title>Temp channels</Card.Title>
 		<Card.Description>Channels members made from the hub, with who’s in them</Card.Description>
@@ -81,17 +81,21 @@
 			</Empty.Header>
 		</Empty.Root>
 	{:else if !channels}
-		<ul class="flex flex-col" aria-busy="true" aria-label="Loading channels">
-			{#each { length: 3 }, i (i)}
-				<li class="flex flex-col gap-2 border-t px-3 py-2.5">
-					<div class="flex items-center gap-2">
+		<ul class="flex flex-col gap-1 border-t p-2" aria-busy="true" aria-label="Loading channels">
+			{#each { length: 2 }, i (i)}
+				<li class="flex flex-col">
+					<div class="flex h-8 items-center gap-2 px-2">
 						<Skeleton class="size-4" />
-						<Skeleton class="h-4 w-40" />
-						<Skeleton class="ml-auto h-4 w-14" />
+						<Skeleton class="h-4 w-36" />
+						<Skeleton class="ml-auto h-3 w-10" />
 					</div>
-					<div class="flex gap-1.5 pl-6">
-						<Skeleton class="h-6 w-20 rounded-full" />
-						<Skeleton class="h-6 w-16 rounded-full" />
+					<div class="ml-4 flex flex-col border-l pl-3.75">
+						{#each { length: 2 - i }, j (j)}
+							<div class="flex h-7 items-center gap-2">
+								<Skeleton class="size-5 rounded-full" />
+								<Skeleton class="h-3.5 w-24" />
+							</div>
+						{/each}
 					</div>
 				</li>
 			{/each}
@@ -100,24 +104,26 @@
 		<div in:fade={{ duration: ms(200) }}>
 			<ul class="flex flex-col">
 				{#each sorted as channel (channel.id)}
-					<li class="border-t" transition:slide={{ duration: ms(250) }}>
-						<div class="flex flex-col gap-2 px-3 py-2.5" in:flash>
-							<div class="flex min-w-0 items-center gap-2">
+					<li
+						class="px-2 pt-1 first:border-t first:pt-2 last:pb-2"
+						transition:slide={{ duration: ms(250) }}
+					>
+						<div class="flex flex-col rounded-md pb-1" in:flash>
+							<div class="flex h-8 min-w-0 items-center gap-2 px-2">
 								<IconVolume class="size-4 shrink-0 text-muted-foreground" />
 								<span class="min-w-0 flex-1 truncate text-sm font-medium">
 									{#key channel.name}
 										<span in:fade={{ duration: ms(300) }}>{channel.name}</span>
 									{/key}
 								</span>
-								<span class="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
-									<IconClock class="size-3.5" />
+								<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
 									{age(channel.createdAt)}
 								</span>
 							</div>
-							<ul aria-label="Members" class="relative flex flex-wrap gap-1.5 pl-6">
+							<ul aria-label="Members" class="relative ml-4 flex flex-col border-l pl-3.75">
 								{#each channel.members as member (member.id)}
 									<li
-										class="inline-flex h-6 items-center gap-1.5 rounded-full bg-muted/50 pr-2 pl-0.5 ring-1 ring-foreground/5"
+										class="flex h-7 min-w-0 items-center gap-2"
 										in:memberIn={{ key: member.id }}
 										out:memberOut={{ key: member.id }}
 										animate:flip={{ duration: ms(250) }}
@@ -128,9 +134,12 @@
 												{member.name[0]?.toUpperCase()}
 											</Avatar.Fallback>
 										</Avatar.Root>
-										{member.name}
+										<span class="truncate text-sm text-muted-foreground">{member.name}</span>
 										{#if member.id === channel.ownerId}
-											<IconCrown class="size-3.5 text-amber-500" aria-label="Owner" />
+											<IconCrown
+												class="size-3.5 shrink-0 text-muted-foreground"
+												aria-label="Owner"
+											/>
 										{/if}
 									</li>
 								{/each}
