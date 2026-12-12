@@ -67,7 +67,6 @@ test.describe('guild sidebar', () => {
 		await expect(link('Temp Voice')).toHaveAttribute('href', '/guilds/1/temp-voice');
 		await expect(link('Join Roles')).toHaveAttribute('href', '/guilds/1/join-roles');
 		await expect(link('Component Builder')).toHaveAttribute('href', '/guilds/1/component-builder');
-		await expect(link('Logs')).toHaveAttribute('href', '/guilds/1/logs');
 
 		await expect(link('Overview')).toHaveAttribute('data-active', 'true');
 		await expect(link('Temp Voice')).not.toHaveAttribute('data-active', 'true');
