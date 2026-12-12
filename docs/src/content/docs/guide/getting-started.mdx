@@ -24,13 +24,10 @@ Wisp runs as your own bot, so it needs its own Discord application.
 2. On the **Bot** page, click **Reset Token** and copy the token. This is `DISCORD_TOKEN`
    below. Keep it secret: anyone with it can act as your bot.
 
-3. On the same page, under **Privileged Gateway Intents**, turn on **Server Members Intent**.
-   Wisp needs it to see who is in a server. Without it, Wisp can't connect to Discord and
-   stops at startup.
-
-   If you want [workflows](/features/workflows/) to read what messages say, also turn on
-   **Message Content Intent** and set `Discord__MessageContent` to `true`. Turn the intent on
-   first: if Wisp asks for it while it's off, Discord refuses the connection.
+3. On the same page, under **Privileged Gateway Intents**, turn on **Server Members Intent**
+   and **Message Content Intent**. Wisp needs the first to see who is in a server, and the
+   second so [workflows](/features/workflows/) can read what messages say. Without them, Wisp
+   can't connect to Discord and stops at startup.
 
 4. On the **OAuth2** page, copy the **Client ID** and **Client Secret** (reset it to see it).
    These are `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`.

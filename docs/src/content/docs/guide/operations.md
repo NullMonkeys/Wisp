@@ -17,6 +17,13 @@ docker compose up -d wisp
 Wisp updates its database tables itself when it starts. To stay on a minor version and only
 get its fixes, use a tag like `ghcr.io/nullmonkeys/wisp:1.4` instead of `latest`.
 
+:::caution
+Since workflows were added, Wisp needs **Message Content Intent** as well as **Server Members
+Intent**. Turn it on in the [Discord Developer Portal](https://discord.com/developers/applications),
+on your application's **Bot** page, before you update. Without it, Discord refuses the
+connection and Wisp stops at startup.
+:::
+
 The footer of the landing page shows which version is running, and links to the newer release
 when there is one. To find out, Wisp asks GitHub for the latest release at most every 30 minutes.
 Pre-releases don't count. Set `Updates__Check=false` to turn this off; the footer then only shows

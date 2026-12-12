@@ -19,7 +19,6 @@ of a setting's name, so `Discord__Token` is the setting `Discord:Token`.
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No       | An OpenTelemetry collector to send logs, traces and metrics to, for example `http://otel-collector:4317`.    |
 | `Logging__LogLevel__Default`  | No       | How much Wisp logs: `Debug`, `Information` (the default), `Warning` or `Error`.                              |
 | `Updates__Check`              | No       | `false` stops Wisp from checking GitHub for new releases. See [Updating](/guide/operations/#updating).       |
-| `Discord__MessageContent`     | No       | `true` lets [workflows](/features/workflows/) read what messages say. Turn on **Message Content Intent** first. |
 
 Wisp stops at startup if a required setting is missing.
 
@@ -28,8 +27,7 @@ Wisp stops at startup if a required setting is missing.
 The setup is in [Getting started](/guide/getting-started/#1-create-the-discord-application).
 To recap what Wisp needs from it:
 
-- **Server Members Intent** turned on, on the **Bot** page
-- **Message Content Intent** too, only if you set `Discord__MessageContent` to `true`
+- **Server Members Intent** and **Message Content Intent** turned on, on the **Bot** page
 - a redirect URL on the **OAuth2** page: your domain followed by `/api/v1/auth/callback`
 - **Administrator** permission in each server, which the invite link asks for. Wisp creates,
   moves and deletes channels and moves members between them.

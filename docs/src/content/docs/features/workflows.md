@@ -37,12 +37,6 @@ Most triggers can be limited to one channel, and the reaction triggers to one me
 emoji. A message link works as well as its ID. Bots are skipped unless you turn **Skip bots**
 off, and Wisp never reacts to its own messages.
 
-:::note
-Discord only tells bots what a message says if the bot asks for it. Until the host turns on
-**Message Content Intent** and sets `Discord__MessageContent` to `true`, **Message sent** still
-runs but its text is empty. See [Configuration](/guide/configuration/).
-:::
-
 **Conditions** ask a yes or no question and take one of two paths:
 
 | Condition | Asks |

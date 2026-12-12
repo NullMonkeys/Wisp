@@ -5,7 +5,7 @@ internal sealed class MessageTrigger : IWorkflowNode
     public const string Type = "trigger.message";
 
     public WorkflowNodeDefinition Definition { get; } = new(Type, WorkflowNodeKind.Trigger, "Message sent",
-        "Runs when someone sends a message. Wisp only sees what the message says if its host turned on message content.")
+        "Runs when someone sends a message in the server.")
     {
         Outputs =
         [

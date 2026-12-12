@@ -209,7 +209,7 @@
 			"type": "trigger.message",
 			"kind": "Trigger",
 			"title": "Message sent",
-			"description": "Runs when someone sends a message. Wisp only sees what the message says if its host turned on message content.",
+			"description": "Runs when someone sends a message in the server.",
 			"available": true,
 			"inputs": [],
 			"outputs": [
