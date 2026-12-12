@@ -18,6 +18,7 @@ public enum WorkflowPinType
     Text,
     Time,
     Message,
+    Number,
     Any,
 }
 

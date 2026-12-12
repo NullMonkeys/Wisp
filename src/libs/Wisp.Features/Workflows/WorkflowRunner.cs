@@ -41,13 +41,14 @@ internal sealed partial class WorkflowRunner(
     {
         var workflow = await db.Workflows.AsNoTracking().FirstOrDefaultAsync(x => x.Id == workflowId, ct);
 
-        if (workflow is not { Enabled: true, Published.Trigger.Type: ScheduleTrigger.Type })
+        if (workflow is not { Enabled: true, Published.Trigger.Type: ScheduleTrigger.Type or IntervalTrigger.Type })
         {
             await scheduler.UnscheduleAsync(workflowId, ct);
             return;
         }
 
-        await RunAsync(workflow, workflow.Published!, new WorkflowEvent.Scheduled(workflow.GuildId, dueAt), dryRun: false, ct);
+        var e = new WorkflowEvent.Scheduled(workflow.GuildId, workflow.Published.Trigger.Type, dueAt);
+        await RunAsync(workflow, workflow.Published, e, dryRun: false, ct);
     }
 
     public async Task<WorkflowRun?> RunAsync(
@@ -60,7 +61,7 @@ internal sealed partial class WorkflowRunner(
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(RunTimeout);
 
-        var ctx = new WorkflowContext(workflow.Name, graph, e, dryRun, gateway, rest);
+        var ctx = new WorkflowContext(workflow.Id, workflow.Name, graph, e, dryRun, gateway, rest);
         List<WorkflowRunStep> steps = [];
         var started = Stopwatch.GetTimestamp();
         var failed = false;
@@ -132,9 +133,17 @@ internal sealed partial class WorkflowRunner(
         e switch
         {
             WorkflowEvent.MemberJoined m => $"{await ctx.MemberNameAsync(m.UserId, ct)} joined",
-            WorkflowEvent.Voice { After: null } v => $"{await ctx.MemberNameAsync(v.UserId, ct)} left voice",
-            WorkflowEvent.Voice { Before: null } v => $"{await ctx.MemberNameAsync(v.UserId, ct)} joined voice",
-            WorkflowEvent.Voice v => $"{await ctx.MemberNameAsync(v.UserId, ct)} moved in voice",
+            WorkflowEvent.MemberLeft m => $"{await ctx.MemberNameAsync(m.UserId, ct)} left",
+            WorkflowEvent.VoiceJoined v => $"{await ctx.MemberNameAsync(v.UserId, ct)} joined voice",
+            WorkflowEvent.VoiceLeft v => $"{await ctx.MemberNameAsync(v.UserId, ct)} left voice",
+            WorkflowEvent.MessageCreated m => $"{await ctx.MemberNameAsync(m.AuthorId, ct)} sent a message",
+            WorkflowEvent.MessageDeleted => "A message was deleted",
+            WorkflowEvent.ReactionAdded r => $"{await ctx.MemberNameAsync(r.UserId, ct)} reacted {r.Emoji.Name}",
+            WorkflowEvent.ReactionRemoved r => $"{await ctx.MemberNameAsync(r.UserId, ct)} removed {r.Emoji.Name}",
+            WorkflowEvent.RoleCreated r => $"Role {r.Name} created",
+            WorkflowEvent.RoleDeleted r => $"Role {r.Name} deleted",
+            WorkflowEvent.ChannelCreated c => $"Channel {c.Name} created",
+            WorkflowEvent.ChannelDeleted c => $"Channel {c.Name} deleted",
             WorkflowEvent.Scheduled => "Scheduled run",
             _ => "Run",
         };

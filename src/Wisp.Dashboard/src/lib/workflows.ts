@@ -28,6 +28,7 @@ export const PIN_GLYPHS: Record<WorkflowPinType, string> = {
 	Text: 'M3.5 3.5h5a2.5 2.5 0 0 1 0 5h-5a2.5 2.5 0 0 1 0-5z',
 	Time: 'M6 1.75 9.7 3.9v4.2L6 10.25 2.3 8.1V3.9z',
 	Message: 'M2.5 2.5h7v5.5H5.5L2.5 10z',
+	Number: 'M6 1.8 10.4 9.8H1.6z',
 	Any: 'M6 2a4 4 0 1 1 0 8a4 4 0 1 1 0-8z'
 };
 

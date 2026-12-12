@@ -169,45 +169,64 @@ internal sealed partial class WorkflowService(
 
     private WorkflowEvent ExampleEvent(ulong guildId, ulong userId, WorkflowNode trigger)
     {
-        string Text(string key, string fallback) =>
-            trigger.Values.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : fallback;
+        ulong Id(string key) =>
+            trigger.Values.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String
+            && ulong.TryParse(v.GetString(), out var id) ? id : 0;
 
-        switch (trigger.Type)
+        var guild = gateway.Cache.Guilds.GetValueOrDefault(guildId);
+        var voice = Id("channel") is not 0 and var pickedVoice
+            ? pickedVoice
+            : guild?.Channels.Values.OfType<VoiceGuildChannel>().Select(x => x.Id).FirstOrDefault() ?? 0;
+        var text = Id("channel") is not 0 and var pickedText
+            ? pickedText
+            : guild?.Channels.Values.OfType<TextGuildChannel>().Select(x => x.Id).FirstOrDefault() ?? 0;
+        var emoji = trigger.Values.TryGetValue("emoji", out var em) && em.GetString() is { Length: > 0 } picked
+            ? new WorkflowEmoji(null, picked)
+            : new WorkflowEmoji(null, "👍");
+
+        return trigger.Type switch
         {
-            case VoiceTrigger.Type:
-            {
-                var voiceChannels = gateway.Cache.Guilds.GetValueOrDefault(guildId)?.Channels.Values
-                    .OfType<VoiceGuildChannel>().Select(x => x.Id).ToList() ?? [];
-                var channel = ulong.TryParse(Text("channel", ""), out var picked) && picked != 0
-                    ? picked
-                    : voiceChannels.FirstOrDefault(1UL);
-                var other = voiceChannels.FirstOrDefault(x => x != channel, channel + 1);
+            MemberLeaveTrigger.Type => new WorkflowEvent.MemberLeft(guildId, userId, false),
+            VoiceJoinTrigger.Type => new WorkflowEvent.VoiceJoined(guildId, userId, voice, false),
+            VoiceLeaveTrigger.Type => new WorkflowEvent.VoiceLeft(guildId, userId, voice, false),
+            MessageTrigger.Type => new WorkflowEvent.MessageCreated(guildId, text, 1, userId, false, "Hello from a test run"),
+            MessageDeleteTrigger.Type => new WorkflowEvent.MessageDeleted(guildId, text, 1),
+            ReactionTrigger.AddType => new WorkflowEvent.ReactionAdded(guildId, text, ExampleMessage(trigger), userId, emoji),
+            ReactionTrigger.RemoveType => new WorkflowEvent.ReactionRemoved(guildId, text, ExampleMessage(trigger), userId, emoji),
+            RoleTrigger.CreateType => new WorkflowEvent.RoleCreated(guildId, guildId, "Example role"),
+            RoleTrigger.DeleteType => new WorkflowEvent.RoleDeleted(guildId, guildId, "Example role"),
+            ChannelTrigger.CreateType => new WorkflowEvent.ChannelCreated(guildId, text, "example-channel"),
+            ChannelTrigger.DeleteType => new WorkflowEvent.ChannelDeleted(guildId, text, "example-channel"),
+            ScheduleTrigger.Type or IntervalTrigger.Type => new WorkflowEvent.Scheduled(guildId, trigger.Type, DateTimeOffset.UtcNow),
+            _ => new WorkflowEvent.MemberJoined(guildId, userId, false),
+        };
+    }
 
-                return Text("event", "join") switch
-                {
-                    "leave" => new WorkflowEvent.Voice(guildId, userId, channel, null, false),
-                    "move" => new WorkflowEvent.Voice(guildId, userId, other, channel, false),
-                    _ => new WorkflowEvent.Voice(guildId, userId, null, channel, false),
-                };
-            }
-            case ScheduleTrigger.Type:
-                return new WorkflowEvent.Scheduled(guildId, DateTimeOffset.UtcNow);
-            default:
-                return new WorkflowEvent.MemberJoined(guildId, userId, false);
-        }
+    private static ulong ExampleMessage(WorkflowNode trigger)
+    {
+        var picked = trigger.Values.TryGetValue("message", out var v) ? v.GetString()?.Trim().TrimEnd('/') ?? "" : "";
+        return ulong.TryParse(picked[(picked.LastIndexOf('/') + 1)..], out var id) ? id : 1;
     }
 
     private async Task SyncScheduleAsync(Workflow workflow, CancellationToken ct)
     {
-        if (workflow is { Enabled: true, Published.Trigger: { Type: ScheduleTrigger.Type } trigger })
+        var trigger = workflow.Enabled ? workflow.Published?.Trigger : null;
+
+        string Text(string key, string fallback) =>
+            trigger!.Values.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : fallback;
+
+        switch (trigger?.Type)
         {
-            var cron = trigger.Values["cron"].GetString()!;
-            var timeZone = trigger.Values.TryGetValue("timeZone", out var tz) ? tz.GetString() ?? "UTC" : "UTC";
-            await scheduler.ScheduleAsync(workflow.Id, cron, timeZone, ct);
-        }
-        else
-        {
-            await scheduler.UnscheduleAsync(workflow.Id, ct);
+            case ScheduleTrigger.Type:
+                await scheduler.ScheduleAsync(workflow.Id, Text("cron", ""), Text("timeZone", "UTC"), ct);
+                break;
+            case IntervalTrigger.Type:
+                var every = trigger.Values.TryGetValue("every", out var n) && n.ValueKind == JsonValueKind.Number ? n.GetInt32() : 1;
+                await scheduler.RepeatAsync(workflow.Id, IntervalTrigger.Interval(every, Text("unit", "hours")), ct);
+                break;
+            default:
+                await scheduler.UnscheduleAsync(workflow.Id, ct);
+                break;
         }
     }
 

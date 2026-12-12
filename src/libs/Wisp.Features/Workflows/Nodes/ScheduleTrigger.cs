@@ -4,7 +4,7 @@ internal sealed class ScheduleTrigger : IWorkflowNode
 {
     public const string Type = "trigger.schedule";
 
-    public WorkflowNodeDefinition Definition { get; } = new(Type, WorkflowNodeKind.Trigger, "Schedule",
+    public WorkflowNodeDefinition Definition { get; } = new(Type, WorkflowNodeKind.Trigger, "Cron schedule",
         "Runs on a schedule you set with a cron expression, like 30 19 * * 5 for Fridays at 19:30.")
     {
         Outputs = [WorkflowPin.Then, new("time", WorkflowPinType.Time, "time") { Description = "When this run was due" }],
@@ -22,7 +22,7 @@ internal sealed class ScheduleTrigger : IWorkflowNode
 
     public ValueTask<NodeResult> RunAsync(WorkflowContext ctx, CancellationToken ct)
     {
-        if (ctx.Event is not WorkflowEvent.Scheduled e) return ValueTask.FromResult(NodeResult.Stop);
+        if (ctx.Event is not WorkflowEvent.Scheduled { ScheduleType: Type } e) return ValueTask.FromResult(NodeResult.Stop);
 
         ctx.Output("time", new WorkflowValue.Time(e.DueAt));
         return ValueTask.FromResult(new NodeResult("then"));

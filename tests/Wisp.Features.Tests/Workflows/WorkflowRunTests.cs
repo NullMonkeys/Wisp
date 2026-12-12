@@ -178,7 +178,7 @@ public sealed class WorkflowRunTests(DiscordFixture fixture)
     }
 
     [Fact]
-    public async Task Runs_voice_workflows_only_for_the_picked_event_and_channel()
+    public async Task Runs_voice_workflows_only_for_the_picked_channel()
     {
         var (guild, welcome, _) = await CreateGuildAsync();
         var lobby = fixture.Discord.AddChannel(guild.Id, "Lobby", ChannelType.VoiceGuildChannel);
@@ -187,15 +187,15 @@ public sealed class WorkflowRunTests(DiscordFixture fixture)
         {
             Nodes =
             [
-                Node("t", "trigger.voice", ("event", "join"), ("channel", Id(lobby.Id))),
+                Node("t", "trigger.voice_join", ("channel", Id(lobby.Id))),
                 Node("m", "action.send_message", ("channel", Id(welcome.Id)), ("content", "{member} is in {channel}")),
             ],
             Edges = [Wire("t", "then", "m", "in"), Wire("t", "member", "m", "tpl:member"), Wire("t", "channel", "m", "tpl:channel")],
         });
 
-        await DispatchAsync(new WorkflowEvent.Voice(guild.Id, alex.Id, null, RandomIdOtherThan(lobby.Id), false));
-        await DispatchAsync(new WorkflowEvent.Voice(guild.Id, alex.Id, lobby.Id, null, false));
-        await DispatchAsync(new WorkflowEvent.Voice(guild.Id, alex.Id, null, lobby.Id, false));
+        await DispatchAsync(new WorkflowEvent.VoiceJoined(guild.Id, alex.Id, lobby.Id + 1, false));
+        await DispatchAsync(new WorkflowEvent.VoiceLeft(guild.Id, alex.Id, lobby.Id, false));
+        await DispatchAsync(new WorkflowEvent.VoiceJoined(guild.Id, alex.Id, lobby.Id, false));
 
         fixture.Discord.MessagesIn(welcome.Id).ShouldHaveSingleItem().Content.ShouldBe($"<@{alex.Id}> is in <#{lobby.Id}>");
     }
@@ -231,8 +231,6 @@ public sealed class WorkflowRunTests(DiscordFixture fixture)
         fixture.Discord.MessagesIn(welcome.Id).ShouldBeEmpty();
         fixture.Discord.RolesOf(guild.Id, alex.Id).ShouldBeEmpty();
     }
-
-    private static ulong RandomIdOtherThan(ulong id) => id + 1;
 
     private async Task<(TestGuild Guild, FakeChannel Welcome, ulong Member)> CreateGuildAsync()
     {

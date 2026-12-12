@@ -28,6 +28,10 @@ Wisp runs as your own bot, so it needs its own Discord application.
    Wisp needs it to see who is in a server. Without it, Wisp can't connect to Discord and
    stops at startup.
 
+   If you want [workflows](/features/workflows/) to read what messages say, also turn on
+   **Message Content Intent** and set `Discord__MessageContent` to `true`. Turn the intent on
+   first: if Wisp asks for it while it's off, Discord refuses the connection.
+
 4. On the **OAuth2** page, copy the **Client ID** and **Client Secret** (reset it to see it).
    These are `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`.
 

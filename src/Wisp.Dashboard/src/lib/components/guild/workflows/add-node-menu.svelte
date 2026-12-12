@@ -41,6 +41,7 @@
 				...g,
 				items: nodes.filter((n) => {
 					if (n.kind !== g.kind || (onlyTriggers && n.kind !== 'Trigger')) return false;
+					if (!onlyTriggers && hasTrigger && n.kind === 'Trigger') return false;
 					const q = query.trim().toLowerCase();
 					if (q && !`${n.title} ${n.description}`.toLowerCase().includes(q)) return false;
 					if (!wireType) return true;

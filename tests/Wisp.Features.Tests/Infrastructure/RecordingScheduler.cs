@@ -6,14 +6,19 @@ namespace Wisp.Features.Tests.Infrastructure;
 
 public sealed class RecordingScheduler : IWorkflowScheduler
 {
-    private readonly ConcurrentDictionary<Guid, (string Cron, string TimeZone)> _schedules = new();
+    private readonly ConcurrentDictionary<Guid, string> _schedules = new();
 
-    public (string Cron, string TimeZone)? ScheduleOf(Guid workflowId) =>
-        _schedules.TryGetValue(workflowId, out var s) ? s : null;
+    public string? ScheduleOf(Guid workflowId) => _schedules.GetValueOrDefault(workflowId);
 
     public Task ScheduleAsync(Guid workflowId, string cron, string timeZone, CancellationToken ct = default)
     {
-        _schedules[workflowId] = (cron, timeZone);
+        _schedules[workflowId] = $"cron {cron} {timeZone}";
+        return Task.CompletedTask;
+    }
+
+    public Task RepeatAsync(Guid workflowId, TimeSpan every, CancellationToken ct = default)
+    {
+        _schedules[workflowId] = $"every {every}";
         return Task.CompletedTask;
     }
 

@@ -431,7 +431,7 @@ export type WorkflowPin = {
     description?: null | string;
 };
 
-export type WorkflowPinType = 'Exec' | 'Member' | 'Channel' | 'Role' | 'Text' | 'Time' | 'Message' | 'Any';
+export type WorkflowPinType = 'Exec' | 'Member' | 'Channel' | 'Role' | 'Text' | 'Time' | 'Message' | 'Number' | 'Any';
 
 export type WorkflowRunDto = {
     id: string;

@@ -120,7 +120,7 @@ public sealed class WorkflowServiceTests(DiscordFixture fixture)
         var (guild, workflow) = await CreateAsync(graph);
 
         await Service(s => s.PublishAsync(guild.Id, workflow.Id, Ct));
-        fixture.Scheduler.ScheduleOf(workflow.Id).ShouldBe(("30 19 * * 5", "Europe/Berlin"));
+        fixture.Scheduler.ScheduleOf(workflow.Id).ShouldBe("cron 30 19 * * 5 Europe/Berlin");
 
         await Service(s => s.SetEnabledAsync(guild.Id, workflow.Id, false, Ct));
         fixture.Scheduler.ScheduleOf(workflow.Id).ShouldBeNull();

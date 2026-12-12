@@ -9,26 +9,52 @@ canvas and connect them, and Wisp runs the steps in order every time the trigger
 ## How it works
 
 1. Open your server in the dashboard, go to **Workflows** and click **New workflow**.
-2. Name it and pick what starts it.
-3. Add nodes from **Add node**, or right-click the canvas. Drag from a pin to another pin to
-   connect them.
+2. Name it. The editor opens empty.
+3. Click **Add trigger** to pick what starts it. Add more nodes from **Add node**, or
+   right-click the canvas. Drag from a pin to another pin to connect them.
 4. Click **Test run** to try it, then **Publish** to turn it on.
 
 ## Nodes
 
 Every workflow has one **trigger**:
 
-- **Member joins server**: runs for every new member. If your server uses rules screening, it
-  runs once they accept the rules.
-- **Voice activity**: runs when someone joins, leaves or moves between voice channels. You can
-  limit it to one channel.
-- **Schedule**: runs on a cron schedule in the time zone you pick. `30 19 * * 5` is every Friday
-  at 19:30.
+| Trigger | Runs when | Gives |
+| --- | --- | --- |
+| Member joins server | someone joins, after rules screening if your server uses it | member, member count |
+| Member leaves server | someone leaves, is kicked or banned | member, member count |
+| Member joins voice | someone joins a voice channel, or moves into it | member, channel, people in it |
+| Member leaves voice | someone leaves a voice channel, or moves out of it | member, channel, people in it |
+| Message sent | someone sends a message | member, channel, message, text |
+| Message deleted | a message is deleted | channel |
+| Reaction added | someone reacts to a message | member, channel, message, emoji |
+| Reaction removed | someone takes their reaction off | member, channel, message, emoji |
+| Role created, Role deleted | a role is created or deleted | name, and the role when it's created |
+| Channel created, Channel deleted | a channel or category is created or deleted | name, and the channel when it's created |
+| Cron schedule | a cron expression matches, like `30 19 * * 5` for Fridays at 19:30 | time |
+| Repeat | every few minutes, hours or days after you publish; 5 minutes at the shortest | time |
+
+Most triggers can be limited to one channel, and the reaction triggers to one message and one
+emoji. A message link works as well as its ID. Bots are skipped unless you turn **Skip bots**
+off, and Wisp never reacts to its own messages.
+
+:::note
+Discord only tells bots what a message says if the bot asks for it. Until the host turns on
+**Message Content Intent** and sets `Discord__MessageContent` to `true`, **Message sent** still
+runs but its text is empty. See [Configuration](/guide/configuration/).
+:::
 
 **Conditions** ask a yes or no question and take one of two paths:
 
-- **Account age**: is the member's Discord account older than a number of days?
-- **Has role**: does the member have a role?
+| Condition | Asks |
+| --- | --- |
+| Has role | does the member have a role? |
+| Is a bot | is the member a bot? |
+| Time in server | did the member join more than a number of days ago? |
+| Account age | is the member's Discord account older than a number of days? |
+| Compare text | does the text contain, equal or start with a value? Case doesn't matter. |
+| Compare numbers | is one number bigger, smaller or equal to another, like the member count or the people in a voice channel? |
+| Random chance | Yes some percent of the time |
+| Cooldown | has the cooldown run out? Says Yes once, then No until the time is up. Connect a member to give each member their own cooldown. |
 
 **Actions** do something in Discord:
 
@@ -36,7 +62,7 @@ Every workflow has one **trigger**:
 - **Create channel**, text or voice, optionally private
 - **Add role** and **Remove role**
 
-Bots that trigger a workflow are skipped unless you turn **Skip bots** off.
+Reaction added with Add role, and Reaction removed with Remove role, make reaction roles.
 
 ## Pins and wires
 

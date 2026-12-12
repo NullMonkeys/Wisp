@@ -20,6 +20,7 @@ public sealed class WorkflowContext
     private readonly RestClient _rest;
 
     internal WorkflowContext(
+        Guid workflowId,
         string workflowName,
         WorkflowGraph graph,
         WorkflowEvent e,
@@ -30,16 +31,19 @@ public sealed class WorkflowContext
         _graph = graph;
         _gateway = gateway;
         _rest = rest;
+        WorkflowId = workflowId;
         Event = e;
         DryRun = dryRun;
         Audit = new RestRequestProperties { AuditLogReason = $"Workflow: {workflowName}" };
     }
 
+    public Guid WorkflowId { get; }
     public WorkflowEvent Event { get; }
     public ulong GuildId => Event.GuildId;
     public bool DryRun { get; }
     public RestRequestProperties Audit { get; }
     public WorkflowNode Node { get; private set; } = null!;
+    public WorkflowGraph Graph => _graph;
     public ulong BotId => _gateway.Id;
     public Guild? Guild => _gateway.Cache.Guilds.GetValueOrDefault(GuildId);
 
@@ -54,7 +58,12 @@ public sealed class WorkflowContext
     public T Input<T>(string pin, string label) where T : WorkflowValue
     {
         var value = Find(pin, label);
-        if (value is null && IdField(pin) is { } id)
+        if (value is null && typeof(T) == typeof(WorkflowValue.Number)
+            && Node.Values.TryGetValue(pin, out var raw) && raw.ValueKind == JsonValueKind.Number)
+        {
+            value = new WorkflowValue.Number(raw.GetDouble());
+        }
+        else if (value is null && IdField(pin) is { } id)
         {
             value = typeof(T) == typeof(WorkflowValue.Channel) ? new WorkflowValue.Channel(id)
                 : typeof(T) == typeof(WorkflowValue.Role) ? new WorkflowValue.Role(id)
@@ -98,11 +107,9 @@ public sealed class WorkflowContext
 
     public async ValueTask<string> MemberNameAsync(ulong userId, CancellationToken ct)
     {
-        if (Guild?.Users.GetValueOrDefault(userId) is { } cached) return DisplayName(cached);
-
         try
         {
-            return DisplayName(await _rest.GetGuildUserAsync(GuildId, userId, cancellationToken: ct));
+            return DisplayName(await MemberAsync(userId, ct));
         }
         catch (RestException)
         {
@@ -110,11 +117,12 @@ public sealed class WorkflowContext
         }
     }
 
-    public async ValueTask<IReadOnlyList<ulong>> MemberRolesAsync(ulong userId, CancellationToken ct)
-    {
-        if (Guild?.Users.GetValueOrDefault(userId) is { } cached) return [.. cached.RoleIds];
-        return [.. (await _rest.GetGuildUserAsync(GuildId, userId, cancellationToken: ct)).RoleIds];
-    }
+    public async ValueTask<GuildUser> MemberAsync(ulong userId, CancellationToken ct) =>
+        Guild?.Users.GetValueOrDefault(userId)
+        ?? await _rest.GetGuildUserAsync(GuildId, userId, cancellationToken: ct);
+
+    public int PeopleIn(ulong channelId) =>
+        Guild?.VoiceStates.Values.Count(x => x.ChannelId == channelId) ?? 0;
 
     private WorkflowValue? Find(string pin, string label)
     {
@@ -139,6 +147,8 @@ public sealed class WorkflowContext
             (WorkflowValue.Role r, _) => $"<@&{r.Id}>",
             (WorkflowValue.Time t, _) => $"<t:{t.Value.ToUnixTimeSeconds()}:f>",
             (WorkflowValue.Message msg, _) => $"https://discord.com/channels/{GuildId}/{msg.ChannelId}/{msg.Id}",
+            (WorkflowValue.Text text, _) => text.Value,
+            (WorkflowValue.Number number, _) => number.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
             _ => "",
         };
 

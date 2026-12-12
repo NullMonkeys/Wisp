@@ -7,9 +7,53 @@ public abstract record WorkflowEvent(ulong GuildId, string TriggerType)
     public sealed record MemberJoined(ulong GuildId, ulong UserId, bool IsBot)
         : WorkflowEvent(GuildId, MemberJoinTrigger.Type);
 
-    public sealed record Voice(ulong GuildId, ulong UserId, ulong? Before, ulong? After, bool IsBot)
-        : WorkflowEvent(GuildId, VoiceTrigger.Type);
+    public sealed record MemberLeft(ulong GuildId, ulong UserId, bool IsBot)
+        : WorkflowEvent(GuildId, MemberLeaveTrigger.Type);
 
-    public sealed record Scheduled(ulong GuildId, DateTimeOffset DueAt)
-        : WorkflowEvent(GuildId, ScheduleTrigger.Type);
+    public sealed record VoiceJoined(ulong GuildId, ulong UserId, ulong ChannelId, bool IsBot)
+        : WorkflowEvent(GuildId, VoiceJoinTrigger.Type);
+
+    public sealed record VoiceLeft(ulong GuildId, ulong UserId, ulong ChannelId, bool IsBot)
+        : WorkflowEvent(GuildId, VoiceLeaveTrigger.Type);
+
+    public sealed record MessageCreated(ulong GuildId, ulong ChannelId, ulong MessageId, ulong AuthorId, bool IsBot, string Content)
+        : WorkflowEvent(GuildId, MessageTrigger.Type);
+
+    public sealed record MessageDeleted(ulong GuildId, ulong ChannelId, ulong MessageId)
+        : WorkflowEvent(GuildId, MessageDeleteTrigger.Type);
+
+    public sealed record ReactionAdded(ulong GuildId, ulong ChannelId, ulong MessageId, ulong UserId, WorkflowEmoji Emoji)
+        : WorkflowEvent(GuildId, ReactionTrigger.AddType);
+
+    public sealed record ReactionRemoved(ulong GuildId, ulong ChannelId, ulong MessageId, ulong UserId, WorkflowEmoji Emoji)
+        : WorkflowEvent(GuildId, ReactionTrigger.RemoveType);
+
+    public sealed record RoleCreated(ulong GuildId, ulong RoleId, string Name)
+        : WorkflowEvent(GuildId, RoleTrigger.CreateType);
+
+    public sealed record RoleDeleted(ulong GuildId, ulong RoleId, string Name)
+        : WorkflowEvent(GuildId, RoleTrigger.DeleteType);
+
+    public sealed record ChannelCreated(ulong GuildId, ulong ChannelId, string Name)
+        : WorkflowEvent(GuildId, ChannelTrigger.CreateType);
+
+    public sealed record ChannelDeleted(ulong GuildId, ulong ChannelId, string Name)
+        : WorkflowEvent(GuildId, ChannelTrigger.DeleteType);
+
+    public sealed record Scheduled(ulong GuildId, string ScheduleType, DateTimeOffset DueAt)
+        : WorkflowEvent(GuildId, ScheduleType);
+}
+
+public sealed record WorkflowEmoji(ulong? Id, string Name)
+{
+    public string Text => Id is { } id ? $"<:{Name}:{id}>" : Name;
+
+    public bool Matches(string picked)
+    {
+        picked = picked.Trim();
+        return picked.Length == 0
+               || picked == Name
+               || picked == $":{Name}:"
+               || (Id is { } id && picked.Contains(id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
+    }
 }

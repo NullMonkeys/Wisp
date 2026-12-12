@@ -116,7 +116,9 @@
 {#snippet pinRow(pin: WorkflowPin)}
 	{@const wire = wireInto(pin.id)}
 	<div class="flex flex-col gap-1.5">
-		<span class="text-xs font-medium capitalize">{pin.label}</span>
+		<span class="text-xs font-medium">
+			{pin.label.charAt(0).toUpperCase() + pin.label.slice(1)}
+		</span>
 		{#if wire}
 			<div class="flex min-h-7.5 items-center gap-2 rounded-md bg-muted py-0.5 pr-0.5 pl-2.5">
 				<PinGlyph type={pin.type} on />
@@ -130,6 +132,18 @@
 					<IconX />
 				</Button>
 			</div>
+		{:else if pin.literal && pin.type === 'Number'}
+			<Input
+				id={dom(pin.id)}
+				type="number"
+				class="w-28 tabular-nums"
+				value={typeof values[pin.id] === 'number' ? String(values[pin.id]) : ''}
+				oninput={(e: Event) => {
+					const raw = (e.currentTarget as HTMLInputElement).value;
+					set(pin.id, raw === '' ? null : Number(raw));
+				}}
+			/>
+			<p class="text-[0.6875rem] text-muted-foreground">Or connect a number pin.</p>
 		{:else if pin.literal}
 			{@const picker = pickerFor(pin.type)}
 			<FieldPicker

@@ -18,7 +18,7 @@ internal sealed class HasRoleCondition : IWorkflowNode
     {
         var member = ctx.Input<WorkflowValue.Member>("member", "member");
         var role = ctx.Input<WorkflowValue.Role>("role", "role");
-        var roles = await ctx.MemberRolesAsync(member.Id, ct);
+        var roles = (await ctx.MemberAsync(member.Id, ct)).RoleIds;
 
         return roles.Contains(role.Id)
             ? new NodeResult("yes", $"Yes. <@{member.Id}> has <@&{role.Id}>.")

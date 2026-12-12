@@ -48,6 +48,12 @@
 
 	function chip(pin: { id: string; type: string; literal?: boolean }) {
 		if (!pin.literal || wired(pin.id, 'in')) return null;
+		if (pin.type === 'Number') {
+			const n = data.values[pin.id];
+			return typeof n === 'number'
+				? { text: String(n), empty: false }
+				: { text: 'Set a number', empty: true };
+		}
 		const value = text(pin.id);
 		if (!value)
 			return { text: pin.type === 'Channel' ? 'Pick a channel' : 'Pick a role', empty: true };
@@ -58,26 +64,50 @@
 
 	let template = $derived(def?.fields?.find((f) => f.kind === 'Template'));
 
+	function every(count: unknown, unit: string) {
+		const n = typeof count === 'number' ? count : 1;
+		const u = unit || 'hours';
+		return `${n} ${n === 1 ? u.replace(/s$/, '') : u}`;
+	}
+
 	let summary = $derived.by(() => {
 		const v = data.values;
 		switch (data.type) {
 			case 'trigger.member_join':
-				return v.ignoreBots === false
-					? 'Every new member, bots too'
-					: 'Every new member, skips bots';
-			case 'trigger.voice': {
-				const when = def?.fields
-					?.find((f) => f.id === 'event')
-					?.choices?.find((c) => c.value === v.event)?.label;
-				const where = text('channel')
-					? (editor.channelName(text('channel')) ?? 'unknown channel')
-					: 'any channel';
-				return `${when ?? 'Joins'} · ${where}`;
-			}
+			case 'trigger.member_leave':
+				return v.ignoreBots === false ? 'Every member, bots too' : 'Every member, skips bots';
+			case 'trigger.voice_join':
+			case 'trigger.voice_leave':
+			case 'trigger.message':
+			case 'trigger.message_delete':
+				return text('channel')
+					? `In ${editor.channelName(text('channel')) ?? 'unknown channel'}`
+					: 'In any channel';
+			case 'trigger.reaction_add':
+			case 'trigger.reaction_remove':
+				return `${text('emoji') || 'Any emoji'} · ${text('message') ? 'one message' : 'any message'}`;
 			case 'trigger.schedule':
 				return `${text('cron') || 'No schedule'} · ${text('timeZone') || 'UTC'}`;
+			case 'trigger.interval':
+				return `Every ${every(v.every, text('unit'))}`;
 			case 'condition.account_age':
-				return `Older than ${typeof v.days === 'number' ? v.days : 7} days?`;
+				return `Account older than ${typeof v.days === 'number' ? v.days : 7} days?`;
+			case 'condition.member_since':
+				return `In the server over ${typeof v.days === 'number' ? v.days : 7} days?`;
+			case 'condition.text': {
+				const op =
+					{ contains: 'Contains', equals: 'Is exactly', starts: 'Starts with' }[text('op')] ??
+					'Contains';
+				return `${op} “${text('value') || '…'}”?`;
+			}
+			case 'condition.compare': {
+				const sign = { gt: '>', gte: '≥', eq: '=', lte: '≤', lt: '<' }[text('op')] ?? '>';
+				return `Is the number ${sign} the other?`;
+			}
+			case 'condition.chance':
+				return `Yes ${typeof v.percent === 'number' ? v.percent : 50}% of the time`;
+			case 'condition.cooldown':
+				return `Once every ${every(v.every, text('unit'))}`;
 			default:
 				return null;
 		}

@@ -106,7 +106,7 @@ public static partial class WorkflowValidator
                     continue;
                 }
 
-                if (!pin.Required || (pin.Literal && IsId(node, pin.Id))) continue;
+                if (!pin.Required || (pin.Literal && HasLiteral(node, pin))) continue;
 
                 problems.Add(new(node.Id, pin.Id.StartsWith(WorkflowPin.TemplatePrefix, StringComparison.Ordinal)
                     ? $"{definition.Title}: connect {pin.Label}, or take it out of the text."
@@ -223,6 +223,11 @@ public static partial class WorkflowValidator
         Dictionary<string, WorkflowNode> nodes,
         WorkflowEdge edge) =>
         catalog[nodes[edge.From].Type].Outputs.Any(p => p.Id == edge.FromPin && p.Type == WorkflowPinType.Exec);
+
+    private static bool HasLiteral(WorkflowNode node, WorkflowPin pin) =>
+        pin.Type == WorkflowPinType.Number
+            ? node.Values.TryGetValue(pin.Id, out var value) && value.ValueKind == JsonValueKind.Number
+            : IsId(node, pin.Id);
 
     private static bool IsId(WorkflowNode node, string key) =>
         ulong.TryParse(Text(node, key), out var id) && id != 0;

@@ -46,7 +46,12 @@ public static class Extensions
                 options.Intents =
                     GatewayIntents.Guilds
                     | GatewayIntents.GuildUsers
-                    | GatewayIntents.GuildVoiceStates;
+                    | GatewayIntents.GuildVoiceStates
+                    | GatewayIntents.GuildMessages
+                    | GatewayIntents.GuildMessageReactions
+                    | (builder.Configuration.GetValue<bool>("Discord:MessageContent")
+                        ? GatewayIntents.MessageContent
+                        : 0);
             });
 
             builder.Services.AddGatewayHandlers(Assembly.GetExecutingAssembly(), ServiceLifetime.Scoped);

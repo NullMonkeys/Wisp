@@ -16,11 +16,13 @@ public sealed class VoiceStateUpdate(IWorkflowQueue queue, GatewayClient client)
             .Guilds.GetValueOrDefault(state.GuildId)?
             .VoiceStates.GetValueOrDefault(state.UserId);
 
-        if (before?.ChannelId != state.ChannelId)
-        {
-            queue.Enqueue(new WorkflowEvent.Voice(
-                state.GuildId, state.UserId, before?.ChannelId, state.ChannelId, state.User?.IsBot is true));
-        }
+        if (before?.ChannelId == state.ChannelId) return ValueTask.CompletedTask;
+
+        var bot = state.User?.IsBot is true;
+        if (before?.ChannelId is { } left)
+            queue.Enqueue(new WorkflowEvent.VoiceLeft(state.GuildId, state.UserId, left, bot));
+        if (state.ChannelId is { } joined)
+            queue.Enqueue(new WorkflowEvent.VoiceJoined(state.GuildId, state.UserId, joined, bot));
 
         return ValueTask.CompletedTask;
     }

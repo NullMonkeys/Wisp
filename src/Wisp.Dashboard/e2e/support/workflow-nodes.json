@@ -23,6 +23,14 @@
 					"required": false,
 					"literal": false,
 					"description": "The member who joined"
+				},
+				{
+					"id": "memberCount",
+					"type": "Number",
+					"label": "member count",
+					"required": false,
+					"literal": false,
+					"description": "Members in the server now"
 				}
 			],
 			"fields": [
@@ -37,10 +45,10 @@
 			]
 		},
 		{
-			"type": "trigger.voice",
+			"type": "trigger.member_leave",
 			"kind": "Trigger",
-			"title": "Voice activity",
-			"description": "Runs when someone joins, leaves or moves between voice channels.",
+			"title": "Member leaves server",
+			"description": "Runs when someone leaves the server, or is kicked or banned.",
 			"available": true,
 			"inputs": [],
 			"outputs": [
@@ -57,7 +65,50 @@
 					"label": "member",
 					"required": false,
 					"literal": false,
-					"description": "Who joined, left or moved"
+					"description": "The member who left"
+				},
+				{
+					"id": "memberCount",
+					"type": "Number",
+					"label": "member count",
+					"required": false,
+					"literal": false,
+					"description": "Members in the server now"
+				}
+			],
+			"fields": [
+				{
+					"id": "ignoreBots",
+					"kind": "Toggle",
+					"label": "Skip bots",
+					"required": false,
+					"choices": [],
+					"default": true
+				}
+			]
+		},
+		{
+			"type": "trigger.voice_join",
+			"kind": "Trigger",
+			"title": "Member joins voice",
+			"description": "Runs when someone joins a voice channel, including when they move into it from another one.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Who joined"
 				},
 				{
 					"id": "channel",
@@ -65,35 +116,18 @@
 					"label": "channel",
 					"required": false,
 					"literal": false,
-					"description": "The voice channel they joined or left"
+					"description": "The voice channel they joined"
+				},
+				{
+					"id": "people",
+					"type": "Number",
+					"label": "people",
+					"required": false,
+					"literal": false,
+					"description": "People in that channel now"
 				}
 			],
 			"fields": [
-				{
-					"id": "event",
-					"kind": "Choice",
-					"label": "When someone",
-					"required": false,
-					"choices": [
-						{
-							"value": "join",
-							"label": "Joins"
-						},
-						{
-							"value": "leave",
-							"label": "Leaves"
-						},
-						{
-							"value": "move",
-							"label": "Moves"
-						},
-						{
-							"value": "any",
-							"label": "Any"
-						}
-					],
-					"default": "join"
-				},
 				{
 					"id": "channel",
 					"kind": "VoiceChannel",
@@ -113,9 +147,440 @@
 			]
 		},
 		{
+			"type": "trigger.voice_leave",
+			"kind": "Trigger",
+			"title": "Member leaves voice",
+			"description": "Runs when someone leaves a voice channel, including when they move out of it to another one.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Who left"
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "The voice channel they left"
+				},
+				{
+					"id": "people",
+					"type": "Number",
+					"label": "people",
+					"required": false,
+					"literal": false,
+					"description": "People in that channel now"
+				}
+			],
+			"fields": [
+				{
+					"id": "channel",
+					"kind": "VoiceChannel",
+					"label": "Channel",
+					"help": "Leave empty for any voice channel.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "ignoreBots",
+					"kind": "Toggle",
+					"label": "Skip bots",
+					"required": false,
+					"choices": [],
+					"default": true
+				}
+			]
+		},
+		{
+			"type": "trigger.message",
+			"kind": "Trigger",
+			"title": "Message sent",
+			"description": "Runs when someone sends a message. Wisp only sees what the message says if its host turned on message content.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Who sent it"
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "Where it was sent"
+				},
+				{
+					"id": "message",
+					"type": "Message",
+					"label": "message",
+					"required": false,
+					"literal": false,
+					"description": "The message"
+				},
+				{
+					"id": "text",
+					"type": "Text",
+					"label": "text",
+					"required": false,
+					"literal": false,
+					"description": "What the message says"
+				}
+			],
+			"fields": [
+				{
+					"id": "channel",
+					"kind": "TextChannel",
+					"label": "Channel",
+					"help": "Leave empty for any channel.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "ignoreBots",
+					"kind": "Toggle",
+					"label": "Skip bots",
+					"required": false,
+					"choices": [],
+					"default": true
+				}
+			]
+		},
+		{
+			"type": "trigger.reaction_add",
+			"kind": "Trigger",
+			"title": "Reaction added",
+			"description": "Runs when someone reacts to a message.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Who reacted"
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "Where the message is"
+				},
+				{
+					"id": "message",
+					"type": "Message",
+					"label": "message",
+					"required": false,
+					"literal": false,
+					"description": "The message"
+				},
+				{
+					"id": "emoji",
+					"type": "Text",
+					"label": "emoji",
+					"required": false,
+					"literal": false,
+					"description": "The emoji"
+				}
+			],
+			"fields": [
+				{
+					"id": "message",
+					"kind": "Text",
+					"label": "Message link or ID",
+					"help": "Leave empty for any message. Right-click a message and copy its link.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "emoji",
+					"kind": "Text",
+					"label": "Emoji",
+					"help": "Leave empty for any emoji. Paste the emoji, or a custom emoji's name.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "channel",
+					"kind": "TextChannel",
+					"label": "Channel",
+					"help": "Leave empty for any channel.",
+					"required": false,
+					"choices": []
+				}
+			]
+		},
+		{
+			"type": "trigger.reaction_remove",
+			"kind": "Trigger",
+			"title": "Reaction removed",
+			"description": "Runs when someone takes their reaction off a message.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Who reacted"
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "Where the message is"
+				},
+				{
+					"id": "message",
+					"type": "Message",
+					"label": "message",
+					"required": false,
+					"literal": false,
+					"description": "The message"
+				},
+				{
+					"id": "emoji",
+					"type": "Text",
+					"label": "emoji",
+					"required": false,
+					"literal": false,
+					"description": "The emoji"
+				}
+			],
+			"fields": [
+				{
+					"id": "message",
+					"kind": "Text",
+					"label": "Message link or ID",
+					"help": "Leave empty for any message. Right-click a message and copy its link.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "emoji",
+					"kind": "Text",
+					"label": "Emoji",
+					"help": "Leave empty for any emoji. Paste the emoji, or a custom emoji's name.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "channel",
+					"kind": "TextChannel",
+					"label": "Channel",
+					"help": "Leave empty for any channel.",
+					"required": false,
+					"choices": []
+				}
+			]
+		},
+		{
+			"type": "trigger.message_delete",
+			"kind": "Trigger",
+			"title": "Message deleted",
+			"description": "Runs when a message is deleted. Discord doesn't say who wrote it or what it said.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "Where it was deleted"
+				}
+			],
+			"fields": [
+				{
+					"id": "channel",
+					"kind": "TextChannel",
+					"label": "Channel",
+					"help": "Leave empty for any channel.",
+					"required": false,
+					"choices": []
+				}
+			]
+		},
+		{
+			"type": "trigger.role_create",
+			"kind": "Trigger",
+			"title": "Role created",
+			"description": "Runs when someone creates a role.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "role",
+					"type": "Role",
+					"label": "role",
+					"required": false,
+					"literal": false,
+					"description": "The new role"
+				},
+				{
+					"id": "name",
+					"type": "Text",
+					"label": "name",
+					"required": false,
+					"literal": false,
+					"description": "The role's name"
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "trigger.role_delete",
+			"kind": "Trigger",
+			"title": "Role deleted",
+			"description": "Runs when someone deletes a role.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "name",
+					"type": "Text",
+					"label": "name",
+					"required": false,
+					"literal": false,
+					"description": "The deleted role's name"
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "trigger.channel_create",
+			"kind": "Trigger",
+			"title": "Channel created",
+			"description": "Runs when a channel or category is created.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "The new channel"
+				},
+				{
+					"id": "name",
+					"type": "Text",
+					"label": "name",
+					"required": false,
+					"literal": false,
+					"description": "The channel's name"
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "trigger.channel_delete",
+			"kind": "Trigger",
+			"title": "Channel deleted",
+			"description": "Runs when a channel or category is deleted.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "name",
+					"type": "Text",
+					"label": "name",
+					"required": false,
+					"literal": false,
+					"description": "The deleted channel's name"
+				}
+			],
+			"fields": []
+		},
+		{
 			"type": "trigger.schedule",
 			"kind": "Trigger",
-			"title": "Schedule",
+			"title": "Cron schedule",
 			"description": "Runs on a schedule you set with a cron expression, like 30 19 * * 5 for Fridays at 19:30.",
 			"available": true,
 			"inputs": [],
@@ -157,6 +622,64 @@
 			]
 		},
 		{
+			"type": "trigger.interval",
+			"kind": "Trigger",
+			"title": "Repeat",
+			"description": "Runs every few minutes, hours or days, starting when you publish. The shortest gap is 5 minutes.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "time",
+					"type": "Time",
+					"label": "time",
+					"required": false,
+					"literal": false,
+					"description": "When this run was due"
+				}
+			],
+			"fields": [
+				{
+					"id": "every",
+					"kind": "Number",
+					"label": "Every",
+					"required": true,
+					"min": 1,
+					"max": 1000,
+					"choices": [],
+					"default": 1
+				},
+				{
+					"id": "unit",
+					"kind": "Choice",
+					"label": "Unit",
+					"required": false,
+					"choices": [
+						{
+							"value": "minutes",
+							"label": "Minutes"
+						},
+						{
+							"value": "hours",
+							"label": "Hours"
+						},
+						{
+							"value": "days",
+							"label": "Days"
+						}
+					],
+					"default": "hours"
+				}
+			]
+		},
+		{
 			"type": "trigger.command",
 			"kind": "Trigger",
 			"title": "Slash command",
@@ -173,58 +696,6 @@
 				}
 			],
 			"fields": []
-		},
-		{
-			"type": "condition.account_age",
-			"kind": "Condition",
-			"title": "Account age",
-			"description": "Checks how old a member\u0027s Discord account is. That\u0027s the account\u0027s age, not how long they\u0027ve been in this server.",
-			"available": true,
-			"inputs": [
-				{
-					"id": "in",
-					"type": "Exec",
-					"label": "",
-					"required": false,
-					"literal": false
-				},
-				{
-					"id": "member",
-					"type": "Member",
-					"label": "member",
-					"required": true,
-					"literal": false
-				}
-			],
-			"outputs": [
-				{
-					"id": "yes",
-					"type": "Exec",
-					"label": "Yes",
-					"required": false,
-					"literal": false
-				},
-				{
-					"id": "no",
-					"type": "Exec",
-					"label": "No",
-					"required": false,
-					"literal": false
-				}
-			],
-			"fields": [
-				{
-					"id": "days",
-					"kind": "Number",
-					"label": "Older than (days)",
-					"help": "Yes when the account is older than this, No when it\u0027s newer.",
-					"required": true,
-					"min": 0,
-					"max": 3650,
-					"choices": [],
-					"default": 7
-				}
-			]
 		},
 		{
 			"type": "condition.has_role",
@@ -272,6 +743,415 @@
 				}
 			],
 			"fields": []
+		},
+		{
+			"type": "condition.is_bot",
+			"kind": "Condition",
+			"title": "Is a bot",
+			"description": "Checks whether a member is a bot or an app.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "condition.member_since",
+			"kind": "Condition",
+			"title": "Time in server",
+			"description": "Checks how long a member has been in this server.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "days",
+					"kind": "Number",
+					"label": "Longer than (days)",
+					"help": "Yes when they joined longer ago than this, No when they're newer.",
+					"required": true,
+					"min": 0,
+					"max": 3650,
+					"choices": [],
+					"default": 7
+				}
+			]
+		},
+		{
+			"type": "condition.account_age",
+			"kind": "Condition",
+			"title": "Account age",
+			"description": "Checks how old a member's Discord account is. That's the account's age, not how long they've been in this server.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "days",
+					"kind": "Number",
+					"label": "Older than (days)",
+					"help": "Yes when the account is older than this, No when it's newer.",
+					"required": true,
+					"min": 0,
+					"max": 3650,
+					"choices": [],
+					"default": 7
+				}
+			]
+		},
+		{
+			"type": "condition.text",
+			"kind": "Condition",
+			"title": "Compare text",
+			"description": "Checks what a piece of text says, like a message. Upper and lower case count as the same.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "text",
+					"type": "Text",
+					"label": "text",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "op",
+					"kind": "Choice",
+					"label": "Check",
+					"required": false,
+					"choices": [
+						{
+							"value": "contains",
+							"label": "Contains"
+						},
+						{
+							"value": "equals",
+							"label": "Is exactly"
+						},
+						{
+							"value": "starts",
+							"label": "Starts with"
+						}
+					],
+					"default": "contains"
+				},
+				{
+					"id": "value",
+					"kind": "Text",
+					"label": "Value",
+					"required": true,
+					"maxLength": 200,
+					"choices": []
+				}
+			]
+		},
+		{
+			"type": "condition.compare",
+			"kind": "Condition",
+			"title": "Compare numbers",
+			"description": "Checks one number against another, like the member count or how many people are in a voice channel.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "a",
+					"type": "Number",
+					"label": "number",
+					"required": true,
+					"literal": true
+				},
+				{
+					"id": "b",
+					"type": "Number",
+					"label": "compared to",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "op",
+					"kind": "Choice",
+					"label": "Is",
+					"required": false,
+					"choices": [
+						{
+							"value": "gt",
+							"label": ">"
+						},
+						{
+							"value": "gte",
+							"label": "≥"
+						},
+						{
+							"value": "eq",
+							"label": "="
+						},
+						{
+							"value": "lte",
+							"label": "≤"
+						},
+						{
+							"value": "lt",
+							"label": "<"
+						}
+					],
+					"default": "gt"
+				}
+			]
+		},
+		{
+			"type": "condition.chance",
+			"kind": "Condition",
+			"title": "Random chance",
+			"description": "Picks Yes some of the time, at random.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "percent",
+					"kind": "Number",
+					"label": "Chance of Yes (%)",
+					"required": true,
+					"min": 1,
+					"max": 99,
+					"choices": [],
+					"default": 50
+				}
+			]
+		},
+		{
+			"type": "condition.cooldown",
+			"kind": "Condition",
+			"title": "Cooldown",
+			"description": "Lets the workflow through once, then says No until the time is up. Use it to stop a workflow from running too often.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Connect a member for a cooldown per member"
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "every",
+					"kind": "Number",
+					"label": "Once every",
+					"required": true,
+					"min": 1,
+					"max": 1000,
+					"choices": [],
+					"default": 1
+				},
+				{
+					"id": "unit",
+					"kind": "Choice",
+					"label": "Unit",
+					"help": "With a member connected, each member gets their own cooldown. Without one, it's shared by everyone.",
+					"required": false,
+					"choices": [
+						{
+							"value": "minutes",
+							"label": "Minutes"
+						},
+						{
+							"value": "hours",
+							"label": "Hours"
+						},
+						{
+							"value": "days",
+							"label": "Days"
+						}
+					],
+					"default": "hours"
+				}
+			]
 		},
 		{
 			"type": "action.send_message",
