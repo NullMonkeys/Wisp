@@ -31,7 +31,6 @@ The sidebar switches between servers and features.
   who's in them, and who's muted, deafened or streaming.
 - **[Join Roles](/features/join-roles/)**: pick the roles new members get, and turn it on or off.
 - **[Workflows](/features/workflows/)**: build automations from triggers, conditions and actions.
-- **Component Builder** is coming soon.
 
 ## Settings
 

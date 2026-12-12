@@ -66,7 +66,7 @@ test.describe('guild sidebar', () => {
 		await expect(link('Overview')).toHaveAttribute('href', '/guilds/1');
 		await expect(link('Temp Voice')).toHaveAttribute('href', '/guilds/1/temp-voice');
 		await expect(link('Join Roles')).toHaveAttribute('href', '/guilds/1/join-roles');
-		await expect(link('Component Builder')).toHaveAttribute('href', '/guilds/1/component-builder');
+		await expect(link('Workflows')).toHaveAttribute('href', '/guilds/1/workflows');
 
 		await expect(link('Overview')).toHaveAttribute('data-active', 'true');
 		await expect(link('Temp Voice')).not.toHaveAttribute('data-active', 'true');
@@ -130,31 +130,6 @@ test.describe('guild sidebar', () => {
 
 		await expect(page).toHaveURL('/');
 	});
-});
-
-test.describe('coming soon features', () => {
-	const features = [
-		{
-			path: 'component-builder',
-			title: 'Component Builder',
-			description: 'Build messages with buttons and menus, and post them through Wisp.'
-		}
-	];
-
-	for (const { path, title, description } of features) {
-		test(`${title} says it is on its way`, async ({ page }) => {
-			await page.goto(`/guilds/1/${path}`);
-
-			await expect(page).toHaveTitle(`${title} | Night Owls | Wisp`);
-			const main = page.getByRole('main');
-			await expect(main.getByRole('heading', { level: 1 })).toHaveText(`${title} Coming soon`);
-			await expect(main.getByText(description)).toBeVisible();
-			await expect(main.getByText(`${title} is on its way`)).toBeVisible();
-
-			await main.getByRole('link', { name: 'Back to overview' }).click();
-			await expect(page).toHaveURL('/guilds/1');
-		});
-	}
 });
 
 test.describe('guild access', () => {
