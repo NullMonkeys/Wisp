@@ -52,7 +52,6 @@ export type CreatedApiKeyResponse = {
 
 export type CreateWorkflowRequest = {
     name?: string;
-    triggerType: string;
 };
 
 export type DateOnly = string;

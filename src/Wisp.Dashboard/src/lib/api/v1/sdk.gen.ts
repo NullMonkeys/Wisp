@@ -189,7 +189,7 @@ export const listWorkflows = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Create workflow
  *
- * Starts as a draft with just its trigger. A server can have at most 25 workflows
+ * Starts as an empty draft. A server can have at most 25 workflows
  */
 export const createWorkflow = <ThrowOnError extends boolean = false>(options: Options<CreateWorkflowData, ThrowOnError>): RequestResult<CreateWorkflowResponses, CreateWorkflowErrors, ThrowOnError> => (options.client ?? client).post<CreateWorkflowResponses, CreateWorkflowErrors, ThrowOnError>({
     security: [{

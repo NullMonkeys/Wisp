@@ -13,7 +13,7 @@
 		WorkflowPin,
 		WorkflowRunStepDto
 	} from '#lib/api/v1/types.gen.ts';
-	import { nodeIcon } from './icons.ts';
+	import { nodeIcon, TRIGGER_TILE } from './icons.ts';
 	import {
 		inputsOf,
 		templateRoots,
@@ -158,7 +158,7 @@
 		<span
 			class={[
 				'grid size-8 shrink-0 place-items-center rounded-lg',
-				def.kind === 'Trigger' ? 'bg-foreground text-background' : 'bg-muted'
+				def.kind === 'Trigger' ? TRIGGER_TILE : 'bg-muted'
 			]}
 		>
 			<Icon class="size-4" />

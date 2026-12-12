@@ -15,6 +15,7 @@
 
 	import AddNodeMenu from './add-node-menu.svelte';
 	import WorkflowNode from './workflow-node.svelte';
+	import { TRIGGER_TILE } from './icons.ts';
 
 	import type { WorkflowNodeDefinition, WorkflowPinType } from '#lib/api/v1/types.gen.ts';
 	import {
@@ -30,7 +31,7 @@
 		type FlowEdge,
 		type FlowNode
 	} from '#lib/workflows.ts';
-	import { IconPlus } from '@tabler/icons-svelte';
+	import { IconBolt, IconPlus } from '@tabler/icons-svelte';
 
 	let {
 		nodes = $bindable(),
@@ -53,6 +54,7 @@
 
 	type Pending = { nodeId: string; pin: string; type: WorkflowPinType };
 	let menu = $state<{
+		onlyTriggers?: boolean;
 		x: number;
 		y: number;
 		at: { x: number; y: number };
@@ -124,14 +126,31 @@
 		};
 	}
 
-	function openFromButton() {
+	function openFromButton(onlyTriggers = false) {
 		if (!host) return;
 		const box = host.getBoundingClientRect();
 		const center = flow.screenToFlowPosition({
 			x: box.left + box.width / 2,
 			y: box.top + box.height / 2
 		});
-		menu = { x: 12, y: 48, at: { x: center.x - 110, y: center.y - 60 }, pending: null };
+		menu = {
+			x: onlyTriggers ? Math.max(8, box.width / 2 - 144) : 12,
+			y: onlyTriggers ? Math.max(8, box.height / 2 - 80) : 48,
+			at: { x: center.x - 110, y: center.y - 60 },
+			pending: null,
+			onlyTriggers
+		};
+	}
+
+	function freeSpot(x: number, y: number) {
+		const taken = (px: number) =>
+			nodes.some(
+				(n) =>
+					Math.abs(n.position.x - px) < 232 &&
+					Math.abs(n.position.y - y) < (n.measured?.height ?? 140)
+			);
+		while (taken(x)) x += 272;
+		return { x, y };
 	}
 
 	function add(def: WorkflowNodeDefinition) {
@@ -140,7 +159,7 @@
 		const node: FlowNode = {
 			id: nextNodeId(nodes),
 			type: 'workflow',
-			position: { x: Math.round(menu.at.x), y: Math.round(menu.at.y) },
+			position: freeSpot(Math.round(menu.at.x), Math.round(menu.at.y)),
 			data: { type: def.type, values },
 			selected: true
 		};
@@ -197,7 +216,7 @@
 	>
 		<Panel position="top-left">
 			<div class="flex items-center gap-2.5">
-				<Button variant="outline" class="bg-background shadow-sm" onclick={openFromButton}>
+				<Button variant="outline" class="bg-background shadow-sm" onclick={() => openFromButton()}>
 					<IconPlus data-icon="inline-start" />
 					Add node
 				</Button>
@@ -207,13 +226,40 @@
 			</div>
 		</Panel>
 		<Controls showLock={false} />
-		<MiniMap pannable zoomable />
+		<MiniMap
+			pannable
+			zoomable
+			nodeClass={(n) =>
+				catalog.get((n as FlowNode).data.type)?.kind === 'Trigger' ? 'wf-mini-trigger' : ''}
+		/>
 	</SvelteFlow>
+	{#if !hasTrigger && !menu}
+		<div class="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
+			<div
+				class="pointer-events-auto flex max-w-xs flex-col items-center gap-3 rounded-xl border border-dashed border-amber-500/60 bg-background/90 px-6 py-5 text-center shadow-sm backdrop-blur dark:border-amber-400/50"
+			>
+				<span class={['grid size-9 place-items-center rounded-lg', TRIGGER_TILE]}>
+					<IconBolt class="size-4.5" />
+				</span>
+				<div class="flex flex-col gap-1">
+					<p class="text-sm font-semibold">Add a trigger</p>
+					<p class="text-xs/relaxed text-muted-foreground">
+						Every workflow starts with one. It decides when the workflow runs.
+					</p>
+				</div>
+				<Button onclick={() => openFromButton(true)}>
+					<IconPlus data-icon="inline-start" />
+					Add trigger
+				</Button>
+			</div>
+		</div>
+	{/if}
 	{#if menu}
 		<AddNodeMenu
 			nodes={[...catalog.values()]}
 			{hasTrigger}
 			wireType={menu.pending?.type ?? null}
+			onlyTriggers={menu.onlyTriggers ?? false}
 			x={menu.x}
 			y={menu.y}
 			onpick={add}

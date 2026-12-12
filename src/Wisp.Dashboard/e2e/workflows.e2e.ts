@@ -180,3 +180,31 @@ test('a test run paints its path', async ({ page, api }) => {
 	await node(page, 'Add role').locator('.wf-head').click();
 	await expect(page.getByLabel('Details')).toContainText('Would give @member @Member.');
 });
+
+test('a new workflow asks only for a name and opens empty', async ({ page, api }) => {
+	mockWorkflows(api, workflow({ draft: { nodes: [], edges: [] } }));
+	api.override('POST', BASE, {
+		status: 201,
+		body: workflow({ draft: { nodes: [], edges: [] } })
+	});
+	await page.goto('/guilds/1/workflows');
+
+	await page.getByRole('button', { name: 'New workflow' }).click();
+	await page.getByLabel('Name').fill('Welcome');
+	await page.getByRole('button', { name: 'Create draft' }).click();
+
+	await expect(page).toHaveURL(EDITOR);
+	expect(api.requests('POST', BASE)[0].body).toEqual({ name: 'Welcome' });
+	await expect(page.getByText('Add a trigger', { exact: true })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Add trigger' }).click();
+	await expect(page.getByRole('dialog', { name: 'Add a node' })).not.toContainText('Send message');
+	await page.screenshot({ path: 'test-results/workflow-empty.png' });
+	await page.getByRole('button', { name: /Member joins server/ }).click();
+
+	await expect(node(page, 'Member joins server')).toHaveClass(/k-trigger/);
+	await expect(page.getByText('Add a trigger', { exact: true })).toBeHidden();
+	await page.getByRole('button', { name: 'Add node' }).click();
+	await page.getByRole('button', { name: /Send message/ }).click();
+	await page.screenshot({ path: 'test-results/workflow-trigger.png' });
+});

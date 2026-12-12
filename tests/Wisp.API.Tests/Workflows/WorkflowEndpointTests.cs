@@ -83,11 +83,11 @@ public sealed class WorkflowEndpointTests(WispApp app) : TestBaseWithAssemblyFix
     public async Task Creates_a_workflow()
     {
         var (session, guildId) = await app.LoginAsManagerAsync();
-        app.Workflows.CreateAsync(guildId, "Welcome", "trigger.member_join", Arg.Any<CancellationToken>())
+        app.Workflows.CreateAsync(guildId, "Welcome", Arg.Any<CancellationToken>())
             .Returns(Workflow(guildId));
 
         var rsp = await session.Client.PostAsJsonAsync($"/api/v1/guilds/{guildId}/workflows",
-            new { name = "  Welcome ", triggerType = "trigger.member_join" }, Ct);
+            new { name = "  Welcome " }, Ct);
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.Created);
     }
@@ -98,7 +98,7 @@ public sealed class WorkflowEndpointTests(WispApp app) : TestBaseWithAssemblyFix
         var (session, guildId) = await app.LoginAsManagerAsync();
 
         var rsp = await session.Client.PostAsJsonAsync($"/api/v1/guilds/{guildId}/workflows",
-            new { name = " ", triggerType = "trigger.member_join" }, Ct);
+            new { name = " " }, Ct);
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }

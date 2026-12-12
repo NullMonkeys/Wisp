@@ -219,7 +219,7 @@ public sealed class WorkflowRunTests(DiscordFixture fixture)
     {
         var (guild, welcome, member) = await CreateGuildAsync();
         var alex = guild.AddMember("alex");
-        var workflow = await fixture.RunAsync<IWorkflowService, Workflow>(s => s.CreateAsync(guild.Id, "Welcome", "trigger.member_join", Ct));
+        var workflow = await fixture.RunAsync<IWorkflowService, Workflow>(s => s.CreateAsync(guild.Id, "Welcome", Ct));
         await fixture.RunAsync<IWorkflowService>(s =>
             s.UpdateAsync(guild.Id, workflow.Id, "Welcome", null, Welcome(welcome.Id, member), workflow.Version, Ct));
 

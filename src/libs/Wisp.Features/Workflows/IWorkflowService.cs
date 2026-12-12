@@ -14,7 +14,7 @@ public interface IWorkflowService
 
     Task<Workflow?> GetAsync(ulong guildId, Guid workflowId, CancellationToken ct = default);
 
-    Task<Workflow> CreateAsync(ulong guildId, string name, string triggerType, CancellationToken ct = default);
+    Task<Workflow> CreateAsync(ulong guildId, string name, CancellationToken ct = default);
 
     Task<Workflow?> UpdateAsync(
         ulong guildId,

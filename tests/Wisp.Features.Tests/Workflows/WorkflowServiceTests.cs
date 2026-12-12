@@ -11,26 +11,26 @@ public sealed class WorkflowServiceTests(DiscordFixture fixture)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Creates_a_draft_with_the_trigger_and_its_defaults()
+    public async Task Creates_an_empty_draft()
     {
         var guild = await fixture.CreateGuildAsync();
 
-        var workflow = await Service(s => s.CreateAsync(guild.Id, "Game night", "trigger.schedule", Ct));
+        var workflow = await Service(s => s.CreateAsync(guild.Id, "Game night", Ct));
 
         workflow.Published.ShouldBeNull();
         workflow.Enabled.ShouldBeFalse();
-        var trigger = workflow.Draft.Nodes.ShouldHaveSingleItem();
-        trigger.Type.ShouldBe("trigger.schedule");
-        trigger.Values["cron"].GetString().ShouldBe("30 19 * * 5");
+        workflow.Draft.Nodes.ShouldBeEmpty();
     }
 
     [Fact]
-    public async Task Refuses_triggers_that_arent_available_yet()
+    public async Task An_empty_draft_cant_be_published()
     {
         var guild = await fixture.CreateGuildAsync();
+        var workflow = await Service(s => s.CreateAsync(guild.Id, "Game night", Ct));
 
-        await Should.ThrowAsync<WorkflowValidationException>(() =>
-            Service(s => s.CreateAsync(guild.Id, "Poll", "trigger.command", Ct)));
+        var e = await Should.ThrowAsync<WorkflowValidationException>(() => Service(s => s.PublishAsync(guild.Id, workflow.Id, Ct)));
+
+        e.Problems.ShouldContain(p => p.Message.Contains("Add a trigger"));
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class WorkflowServiceTests(DiscordFixture fixture)
     private async Task<(TestGuild Guild, Workflow Workflow)> CreateAsync(WorkflowGraph draft)
     {
         var guild = await fixture.CreateGuildAsync();
-        var workflow = await Service(s => s.CreateAsync(guild.Id, "Welcome", draft.Trigger!.Type, Ct));
+        var workflow = await Service(s => s.CreateAsync(guild.Id, "Welcome", Ct));
         var saved = await Service(s => s.UpdateAsync(guild.Id, workflow.Id, "Welcome", null, draft, workflow.Version, Ct));
         return (guild, saved!);
     }

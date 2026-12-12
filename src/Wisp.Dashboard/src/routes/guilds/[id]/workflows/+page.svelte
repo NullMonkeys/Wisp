@@ -10,7 +10,7 @@
 	import type { PageProps } from './$types';
 
 	import { createWorkflow, toggleWorkflow } from '#lib/api/v1/sdk.gen.ts';
-	import { nodeIcon } from '#lib/components/guild/workflows/icons.ts';
+	import { nodeIcon, TRIGGER_TILE } from '#lib/components/guild/workflows/icons.ts';
 	import { IconCheck, IconInfoCircle, IconPlus, IconRoute, IconX } from '@tabler/icons-svelte';
 	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -19,7 +19,6 @@
 	let { data, params }: PageProps = $props();
 
 	let workflows = $derived(data.list.workflows);
-	let triggers = $derived(data.nodes.filter((n) => n.kind === 'Trigger'));
 	let titles = $derived(new Map(data.nodes.map((n) => [n.type, n.title])));
 
 	let dialogOpen = $state(false);
@@ -28,12 +27,12 @@
 
 	const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-	async function create(name: string, triggerType: string) {
+	async function create(name: string) {
 		creating = true;
 		try {
 			const { data: created, error } = await createWorkflow({
 				path: { id: params.id },
-				body: { name, triggerType }
+				body: { name }
 			});
 			if (!created) {
 				toast.error("Couldn't create the workflow", {
@@ -114,7 +113,10 @@
 								<td class="border-b px-3 py-2.5">
 									<div class="flex items-center gap-2.5">
 										<span
-											class="grid size-7 shrink-0 place-items-center rounded-md bg-foreground text-background"
+											class={[
+												'grid size-7 shrink-0 place-items-center rounded-md',
+												workflow.triggerType ? TRIGGER_TILE : 'bg-muted text-muted-foreground'
+											]}
 										>
 											<Icon class="size-3.5" />
 										</span>
@@ -206,4 +208,4 @@
 	</Card.Root>
 </div>
 
-<NewWorkflowDialog bind:open={dialogOpen} {triggers} {creating} oncreate={create} />
+<NewWorkflowDialog bind:open={dialogOpen} {creating} oncreate={create} />

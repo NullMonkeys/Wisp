@@ -3,7 +3,7 @@
 
 	import type { WorkflowNodeDefinition, WorkflowPinType } from '#lib/api/v1/types.gen.ts';
 
-	import { nodeIcon } from './icons.ts';
+	import { nodeIcon, TRIGGER_TILE } from './icons.ts';
 	import { fits, inputsOf, defaultValues } from '#lib/workflows.ts';
 	import { IconSearch } from '@tabler/icons-svelte';
 
@@ -11,6 +11,7 @@
 		nodes,
 		hasTrigger,
 		wireType,
+		onlyTriggers = false,
 		x,
 		y,
 		onpick,
@@ -19,6 +20,7 @@
 		nodes: WorkflowNodeDefinition[];
 		hasTrigger: boolean;
 		wireType: WorkflowPinType | null;
+		onlyTriggers?: boolean;
 		x: number;
 		y: number;
 		onpick: (def: WorkflowNodeDefinition) => void;
@@ -38,7 +40,7 @@
 			.map((g) => ({
 				...g,
 				items: nodes.filter((n) => {
-					if (n.kind !== g.kind) return false;
+					if (n.kind !== g.kind || (onlyTriggers && n.kind !== 'Trigger')) return false;
 					const q = query.trim().toLowerCase();
 					if (q && !`${n.title} ${n.description}`.toLowerCase().includes(q)) return false;
 					if (!wireType) return true;
@@ -91,7 +93,9 @@
 			aria-label="Search nodes"
 		/>
 	</label>
-	{#if wireType}
+	{#if onlyTriggers}
+		<p class="px-3 pt-2 text-[0.6875rem] text-muted-foreground">Pick what starts this workflow.</p>
+	{:else if wireType}
 		<p class="px-3 pt-2 text-[0.6875rem] text-muted-foreground">
 			Pick a node to connect the wire to.
 		</p>
@@ -114,7 +118,7 @@
 					<span
 						class={[
 							'grid size-6.5 shrink-0 place-items-center rounded-md',
-							item.kind === 'Trigger' ? 'bg-foreground text-background' : 'bg-muted'
+							item.kind === 'Trigger' ? TRIGGER_TILE : 'bg-muted'
 						]}
 					>
 						<Icon class="size-3.5" />

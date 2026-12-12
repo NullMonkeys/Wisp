@@ -46,21 +46,12 @@ internal sealed partial class WorkflowService(
     public Task<Workflow?> GetAsync(ulong guildId, Guid workflowId, CancellationToken ct = default) =>
         db.Workflows.AsNoTracking().FirstOrDefaultAsync(x => x.GuildId == guildId && x.Id == workflowId, ct);
 
-    public async Task<Workflow> CreateAsync(ulong guildId, string name, string triggerType, CancellationToken ct = default)
+    public async Task<Workflow> CreateAsync(ulong guildId, string name, CancellationToken ct = default)
     {
-        if (!_catalog.TryGetValue(triggerType, out var trigger) || trigger is not { Kind: WorkflowNodeKind.Trigger, Available: true })
-            throw new WorkflowValidationException("Pick a trigger that's available.");
-
         if (await db.Workflows.CountAsync(x => x.GuildId == guildId, ct) >= IWorkflowService.MaxWorkflows)
             throw new WorkflowLimitException();
 
-        var workflow = new Workflow
-        {
-            Id = Guid.CreateVersion7(),
-            GuildId = guildId,
-            Name = name,
-            Draft = new WorkflowGraph { Nodes = [Seed("n1", trigger, 40, 200)] },
-        };
+        var workflow = new Workflow { Id = Guid.CreateVersion7(), GuildId = guildId, Name = name };
 
         db.Workflows.Add(workflow);
         await db.SaveChangesAsync(ct);
@@ -234,17 +225,6 @@ internal sealed partial class WorkflowService(
             throw new WorkflowConflictException();
         }
     }
-
-    private static WorkflowNode Seed(string id, WorkflowNodeDefinition definition, double x, double y) => new()
-    {
-        Id = id,
-        Type = definition.Type,
-        X = x,
-        Y = y,
-        Values = definition.Fields
-            .Where(f => f.Default is not null)
-            .ToDictionary(f => f.Id, f => f.Default!.Value),
-    };
 
     [LoggerMessage(LogLevel.Information, "Workflow {WorkflowId} created in guild {GuildId}")]
     partial void LogCreated(Guid workflowId, ulong guildId);
