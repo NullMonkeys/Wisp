@@ -10,13 +10,13 @@ builder.AddServiceDefaults();
 builder.AddPersistence();
 builder.AddRedis();
 builder.AddApi();
-builder.AddDiscord();
+builder.AddGateway();
 
 var app = builder.Build();
 
 app.UseStaticFiles();
 app.UseApi();
-app.UseDiscord();
+app.UseGateway();
 app.MapFallbackToFile("200.html");
 
 await app.MigrateDatabaseAsync();

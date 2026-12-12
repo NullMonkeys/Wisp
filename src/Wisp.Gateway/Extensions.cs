@@ -24,7 +24,7 @@ public static class Extensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        public TBuilder AddDiscord()
+        public TBuilder AddGateway()
         {
             builder.AddQuartzPersistentStore("database", settings =>
             {
@@ -59,7 +59,7 @@ public static class Extensions
 
     extension<THost>(THost host) where THost : IHost
     {
-        public THost UseDiscord()
+        public THost UseGateway()
         {
             host.AddModules(Assembly.GetExecutingAssembly());
             return host;

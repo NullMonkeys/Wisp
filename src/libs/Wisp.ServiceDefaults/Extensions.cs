@@ -17,6 +17,7 @@ public static class Extensions
         public TBuilder AddServiceDefaults()
         {
             builder.ConfigureOpenTelemetry();
+            builder.AddDefaultHealthChecks();
 
             builder.Services.AddServiceDiscovery();
             builder.Services.ConfigureHttpClientDefaults(http =>
@@ -52,7 +53,6 @@ public static class Extensions
                 });
 
             builder.AddOpenTelemetryExporters();
-            builder.AddDefaultHealthChecks();
 
             return builder;
         }
