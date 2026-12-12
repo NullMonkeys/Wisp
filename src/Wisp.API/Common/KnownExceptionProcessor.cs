@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NetCord.Rest;
 
 using Wisp.API.Auth.ApiKeys;
+using Wisp.Features.Workflows;
 using Wisp.Redis.Exceptions;
 
 namespace Wisp.API.Common;
@@ -28,6 +29,8 @@ internal sealed class KnownExceptionProcessor : IGlobalPostProcessor
                 StatusCodes.Status409Conflict,
                 "Someone else is already changing this. Please try again in a few seconds."),
             ApiKeyLimitReachedException e => (StatusCodes.Status409Conflict, e.Message),
+            WorkflowLimitException e => (StatusCodes.Status409Conflict, e.Message),
+            WorkflowConflictException e => (StatusCodes.Status409Conflict, e.Message),
             _ => default((int Status, string Detail)?),
         };
 

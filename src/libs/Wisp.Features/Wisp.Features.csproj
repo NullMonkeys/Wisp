@@ -6,6 +6,7 @@
       <PackageReference Include="NetCord.Hosting" />
       <PackageReference Include="NetCord.Hosting.Services" />
       <PackageReference Include="NetCord.Services" />
+      <PackageReference Include="Quartz" />
     </ItemGroup>
 
     <ItemGroup>

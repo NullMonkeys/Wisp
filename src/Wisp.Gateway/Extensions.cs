@@ -16,7 +16,9 @@ using NetCord.Services.ComponentInteractions;
 using Quartz;
 
 using Wisp.Features;
+using Wisp.Features.Workflows;
 using Wisp.Gateway.Common;
+using Wisp.Gateway.Features.Workflows;
 
 namespace Wisp.Gateway;
 
@@ -36,6 +38,7 @@ public static class Extensions
 
             builder.AddDiscordHealthChecks();
             builder.AddFeatures();
+            builder.Services.AddSingleton<IWorkflowScheduler, WorkflowScheduler>();
 
             builder.Services.AddDiscordGateway(options =>
             {
