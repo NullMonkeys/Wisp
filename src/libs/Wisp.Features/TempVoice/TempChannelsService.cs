@@ -47,9 +47,14 @@ internal sealed partial class TempChannelsService(
         if (await IsTempChannelAsync(joinedChannelId, ct))
         {
             var guild = gatewayClient.Cache.Guilds.GetValueOrDefault(state.GuildId);
+            var newest = guild?.VoiceStates.GetValueOrDefault(state.UserId) is { } cached
+                         && cached.ChannelId == joinedChannelId
+                ? cached
+                : state;
+
             await eventBus.PublishAsync(
                 state.GuildId,
-                new TempVoiceEvent.MemberJoined(joinedChannelId, state.ToVoiceMember(guild)),
+                new TempVoiceEvent.MemberJoined(joinedChannelId, newest.ToVoiceMember(guild)),
                 ct);
             return;
         }
@@ -111,12 +116,20 @@ internal sealed partial class TempChannelsService(
         if (state.ChannelId is not { } channelId) return;
 
         var guild = gatewayClient.Cache.Guilds.GetValueOrDefault(state.GuildId);
-        var member = state.ToVoiceMember(guild);
-        if (member == oldState.ToVoiceMember(guild)) return;
+        if (state.ToVoiceMember(guild) == oldState.ToVoiceMember(guild)) return;
 
         if (!await IsTempChannelAsync(channelId, ct)) return;
 
-        await eventBus.PublishAsync(state.GuildId, new TempVoiceEvent.MemberUpdated(channelId, member), ct);
+        guild = gatewayClient.Cache.Guilds.GetValueOrDefault(state.GuildId);
+        var cached = guild?.VoiceStates.GetValueOrDefault(state.UserId);
+        // NetCord caches a state only after its handlers start, so the cache can be older or newer than it
+        var newest = cached is null || ReferenceEquals(cached, oldState) ? state : cached;
+        if (newest.ChannelId != channelId) return;
+
+        await eventBus.PublishAsync(
+            state.GuildId,
+            new TempVoiceEvent.MemberUpdated(channelId, newest.ToVoiceMember(guild)),
+            ct);
     }
 
     public async Task ChannelUpdatedAsync(
