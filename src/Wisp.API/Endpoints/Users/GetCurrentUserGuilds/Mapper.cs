@@ -2,7 +2,6 @@ using FastEndpoints;
 
 using JetBrains.Annotations;
 
-using Wisp.API.Discord;
 using Wisp.API.Discord.DTOs;
 
 namespace Wisp.API.Endpoints.Users.GetCurrentUserGuilds;

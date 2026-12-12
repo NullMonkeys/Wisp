@@ -20,14 +20,18 @@ internal sealed partial class UpdateService(
 
     private static readonly HybridCacheEntryOptions LatestReleaseCacheOptions = new()
     {
-        Expiration = TimeSpan.FromMinutes(30), LocalCacheExpiration = TimeSpan.FromMinutes(30)
+        Expiration = TimeSpan.FromMinutes(30),
+        LocalCacheExpiration = TimeSpan.FromMinutes(30)
     };
 
     public async ValueTask<VersionDto> GetVersionAsync(CancellationToken ct = default)
     {
         var current = new VersionDto
         {
-            Current = version.Value, Latest = null, UpdateAvailable = false, ReleaseUrl = null
+            Current = version.Value,
+            Latest = null,
+            UpdateAvailable = false,
+            ReleaseUrl = null
         };
 
         if (!options.Value.Check

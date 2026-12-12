@@ -11,10 +11,10 @@ WORKDIR /app
 EXPOSE 8080
 
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-slim AS dashboard
-RUN --mount=type=cache,id=npm,target=/root/.npm \
-    npm install --global pnpm@12.15.0
 WORKDIR /src
 COPY src/Wisp.Dashboard/package.json src/Wisp.Dashboard/pnpm-lock.yaml src/Wisp.Dashboard/pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=npm,target=/root/.npm \
+    npm install --global "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
 COPY src/Wisp.Dashboard/ ./

@@ -1,6 +1,5 @@
-using Wisp.API.Discord.DTOs;
-
 using Wisp.API.Common;
+using Wisp.API.Discord.DTOs;
 
 namespace Wisp.API.Endpoints.Guilds.GetGuildStickers;
 

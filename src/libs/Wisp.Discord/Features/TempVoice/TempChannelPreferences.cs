@@ -1,5 +1,4 @@
 using NetCord;
-using NetCord.Gateway;
 using NetCord.Rest;
 
 using Wisp.Persistence.Entities;
@@ -87,7 +86,8 @@ internal static class TempChannelPreferences
             .Where(o => o.Allowed != 0 || o.Denied != 0)
             .Select(o => new PermissionOverwriteProperties(o.Id, (PermissionOverwriteType)o.Kind)
             {
-                Allowed = (Permissions)o.Allowed, Denied = (Permissions)o.Denied,
+                Allowed = (Permissions)o.Allowed,
+                Denied = (Permissions)o.Denied,
             });
     }
 
@@ -117,7 +117,10 @@ internal static class TempChannelPreferences
 
     private static TempVoiceOverwrite ToEntity(PermissionOverwrite o) => new()
     {
-        Id = o.Id, Kind = (PermissionOverwriteKind)o.Type, Allowed = (ulong)o.Allowed, Denied = (ulong)o.Denied,
+        Id = o.Id,
+        Kind = (PermissionOverwriteKind)o.Type,
+        Allowed = (ulong)o.Allowed,
+        Denied = (ulong)o.Denied,
     };
 
     private static TempVoiceOverwrite Empty(ulong id, PermissionOverwriteKind kind) => new() { Id = id, Kind = kind };

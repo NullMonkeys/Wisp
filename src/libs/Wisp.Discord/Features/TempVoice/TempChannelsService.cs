@@ -11,10 +11,9 @@ using NetCord.Rest;
 
 using Wisp.Persistence;
 using Wisp.Persistence.Entities;
+using Wisp.Redis;
 
 using Guild = NetCord.Gateway.Guild;
-
-using Wisp.Redis;
 
 // ReSharper disable EntityFramework.NPlusOne.IncompleteDataQuery
 // ReSharper disable EntityFramework.NPlusOne.IncompleteDataUsage

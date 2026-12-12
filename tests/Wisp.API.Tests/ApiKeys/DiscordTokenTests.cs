@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net;
 
 using Wisp.API.Auth.Discord;
-using Wisp.API.Discord.DTOs;
 using Wisp.API.Tests.Infrastructure;
 
 namespace Wisp.API.Tests.ApiKeys;

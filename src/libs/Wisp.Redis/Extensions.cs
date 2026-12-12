@@ -1,4 +1,4 @@
-﻿using Medallion.Threading;
+using Medallion.Threading;
 using Medallion.Threading.Redis;
 
 using Microsoft.Extensions.DependencyInjection;

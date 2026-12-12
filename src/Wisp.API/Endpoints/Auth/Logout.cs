@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
 using Wisp.API.Discord;
-using Wisp.API.Endpoints.Users;
 
 namespace Wisp.API.Endpoints.Auth;
 

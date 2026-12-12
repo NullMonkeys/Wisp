@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +16,6 @@ using NetCord.Services.ComponentInteractions;
 using Quartz;
 
 using Wisp.Discord;
-using Wisp.Discord.HealthChecks;
 using Wisp.Gateway.Common;
 using Wisp.Gateway.Features.Guilds;
 

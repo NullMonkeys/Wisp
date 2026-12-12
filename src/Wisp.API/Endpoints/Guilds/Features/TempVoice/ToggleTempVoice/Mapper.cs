@@ -11,6 +11,9 @@ internal sealed class Mapper : ResponseMapper<Response, TempVoiceEntity>
 {
     public override Response FromEntity(TempVoiceEntity e) => new()
     {
-        Enabled = e.Enabled, CategoryId = e.CategoryId, ChannelId = e.ChannelId, UpdatedAt = e.UpdatedAt
+        Enabled = e.Enabled,
+        CategoryId = e.CategoryId,
+        ChannelId = e.ChannelId,
+        UpdatedAt = e.UpdatedAt
     };
 }

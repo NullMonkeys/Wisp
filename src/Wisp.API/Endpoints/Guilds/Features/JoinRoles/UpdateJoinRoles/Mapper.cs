@@ -11,6 +11,8 @@ internal sealed class Mapper : ResponseMapper<Response, JoinRolesEntity>
 {
     public override Response FromEntity(JoinRolesEntity e) => new()
     {
-        Enabled = e.Enabled, RoleIds = e.RoleIds, UpdatedAt = e.UpdatedAt
+        Enabled = e.Enabled,
+        RoleIds = e.RoleIds,
+        UpdatedAt = e.UpdatedAt
     };
 }

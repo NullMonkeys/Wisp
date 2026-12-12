@@ -11,6 +11,9 @@ internal sealed class Mapper : ResponseMapper<Response, UserDto>
 {
     public override Response FromEntity(UserDto e) => new()
     {
-        Id = e.Id, Username = e.Username, GlobalName = e.GlobalName, AvatarUrl = e.AvatarUrl
+        Id = e.Id,
+        Username = e.Username,
+        GlobalName = e.GlobalName,
+        AvatarUrl = e.AvatarUrl
     };
 }

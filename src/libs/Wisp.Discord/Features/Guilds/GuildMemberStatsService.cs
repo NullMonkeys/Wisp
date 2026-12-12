@@ -37,7 +37,9 @@ internal sealed class GuildMemberStatsService(WispDbContext dbContext) : IGuildM
 
             dbContext.GuildMemberSnapshots.AddRange(known.Select(id => new GuildMemberSnapshot
             {
-                GuildId = id, Date = date, MemberCount = memberCounts[id],
+                GuildId = id,
+                Date = date,
+                MemberCount = memberCounts[id],
             }));
             await dbContext.SaveChangesAsync(ct);
 

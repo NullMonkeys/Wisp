@@ -11,7 +11,7 @@ internal sealed record Response
 {
     public bool Enabled { get; init; }
 
-    public ulong? CategoryId  { get; init; }
+    public ulong? CategoryId { get; init; }
     public ulong? ChannelId { get; init; }
 
     public DateTimeOffset UpdatedAt { get; init; }

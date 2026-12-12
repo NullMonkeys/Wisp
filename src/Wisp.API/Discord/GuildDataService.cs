@@ -16,7 +16,8 @@ internal sealed class GuildDataService(
 {
     private static readonly HybridCacheEntryOptions CacheOptions = new()
     {
-        Expiration = TimeSpan.FromMinutes(2), LocalCacheExpiration = TimeSpan.FromSeconds(30),
+        Expiration = TimeSpan.FromMinutes(2),
+        LocalCacheExpiration = TimeSpan.FromSeconds(30),
     };
 
     public ValueTask<GuildDto> GetGuildAsync(
