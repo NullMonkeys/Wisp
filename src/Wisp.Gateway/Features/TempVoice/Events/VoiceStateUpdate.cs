@@ -18,7 +18,15 @@ public sealed class VoiceStateUpdate(
             .Guilds.GetValueOrDefault(state.GuildId)?
             .VoiceStates.GetValueOrDefault(state.UserId);
 
-        if (oldState?.ChannelId == state.ChannelId) return;
+        if (oldState?.ChannelId == state.ChannelId)
+        {
+            if (oldState is not null)
+            {
+                await tempChannelsService.UserUpdatedAsync(oldState, state);
+            }
+
+            return;
+        }
 
         if (oldState?.ChannelId is not null)
         {

@@ -12,7 +12,14 @@
 	import { fade, slide } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
 	import { flash, memberIn, memberOut, ms } from './motion.ts';
-	import { IconCrown, IconPlugConnectedX, IconVolume } from '@tabler/icons-svelte';
+	import {
+		IconCrown,
+		IconHeadphonesOff,
+		IconMicrophoneOff,
+		IconPlugConnectedX,
+		IconScreenShare,
+		IconVolume
+	} from '@tabler/icons-svelte';
 
 	let {
 		channels,
@@ -140,6 +147,20 @@
 												class="size-3.5 shrink-0 text-muted-foreground"
 												aria-label="Owner"
 											/>
+										{/if}
+										{#if member.streaming || member.deafened || member.muted}
+											<span
+												class="ml-auto flex shrink-0 items-center gap-1 pr-2 text-muted-foreground"
+											>
+												{#if member.streaming}
+													<IconScreenShare class="size-3.5" aria-label="Streaming" />
+												{/if}
+												{#if member.deafened}
+													<IconHeadphonesOff class="size-3.5" aria-label="Deafened" />
+												{:else if member.muted}
+													<IconMicrophoneOff class="size-3.5" aria-label="Muted" />
+												{/if}
+											</span>
 										{/if}
 									</li>
 								{/each}

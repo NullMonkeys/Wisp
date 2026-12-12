@@ -13,6 +13,11 @@ public interface ITempChannelsService
         VoiceState oldState,
         CancellationToken ct = default);
 
+    Task UserUpdatedAsync(
+        VoiceState oldState,
+        VoiceState state,
+        CancellationToken ct = default);
+
     Task ChannelUpdatedAsync(
         IGuildChannel channel,
         CancellationToken ct = default);

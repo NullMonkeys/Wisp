@@ -162,24 +162,41 @@ public sealed class TestGuild
         return channel.Id;
     }
 
-    public VoiceState VoiceStateOf(TestMember member, ulong? channelId, bool withMember = true) =>
-        new(VoiceStateJson(member, channelId, withMember), Id, _fixture.Rest);
+    public VoiceState VoiceStateOf(
+        TestMember member,
+        ulong? channelId,
+        bool withMember = true,
+        Action<JsonVoiceState>? change = null) =>
+        new(VoiceStateJson(member, channelId, withMember, change), Id, _fixture.Rest);
 
-    private JsonVoiceState VoiceStateJson(TestMember member, ulong? channelId, bool withMember = true) => new()
+    private JsonVoiceState VoiceStateJson(
+        TestMember member,
+        ulong? channelId,
+        bool withMember = true,
+        Action<JsonVoiceState>? change = null)
     {
-        GuildId = Id,
-        UserId = member.Id,
-        ChannelId = channelId,
-        SessionId = "session",
-        User = withMember ? member.ToJson() : null,
-    };
+        var json = new JsonVoiceState
+        {
+            GuildId = Id,
+            UserId = member.Id,
+            ChannelId = channelId,
+            SessionId = "session",
+            User = withMember ? member.ToJson() : null,
+        };
+        change?.Invoke(json);
+        return json;
+    }
 
-    public VoiceState Connect(TestMember member, ulong channelId)
+    public VoiceState Connect(TestMember member, ulong channelId, Action<JsonVoiceState>? change = null)
     {
         Discord.SetVoiceChannel(Id, member.Id, channelId);
-        _json.VoiceStates = [.. _json.VoiceStates.Where(s => s.UserId != member.Id), VoiceStateJson(member, channelId)];
+        _json.VoiceStates =
+        [
+            .. _json.VoiceStates.Where(s => s.UserId != member.Id),
+            VoiceStateJson(member, channelId, change: change),
+        ];
         Recache();
-        return VoiceStateOf(member, channelId);
+        return VoiceStateOf(member, channelId, change: change);
     }
 
     public void Disconnect(TestMember member)

@@ -13,6 +13,7 @@ namespace Wisp.Features.TempVoice;
 [JsonDerivedType(typeof(ChannelDeleted), "channel.deleted")]
 [JsonDerivedType(typeof(MemberJoined), "member.joined")]
 [JsonDerivedType(typeof(MemberLeft), "member.left")]
+[JsonDerivedType(typeof(MemberUpdated), "member.updated")]
 public abstract record TempVoiceEvent
 {
     public sealed record Snapshot(TempVoiceConfig Config, IReadOnlyList<TempChannelInfo> Channels) : TempVoiceEvent;
@@ -30,6 +31,8 @@ public abstract record TempVoiceEvent
     public sealed record MemberJoined(ulong ChannelId, VoiceMember Member) : TempVoiceEvent;
 
     public sealed record MemberLeft(ulong ChannelId, ulong UserId) : TempVoiceEvent;
+
+    public sealed record MemberUpdated(ulong ChannelId, VoiceMember Member) : TempVoiceEvent;
 }
 
 public sealed record TempVoiceConfig
@@ -66,4 +69,8 @@ public sealed record VoiceMember
     public required ulong Id { get; init; }
     public required string Name { get; init; }
     public required string AvatarUrl { get; init; }
+
+    public required bool Muted { get; init; }
+    public required bool Deafened { get; init; }
+    public required bool Streaming { get; init; }
 }

@@ -153,6 +153,36 @@ test.describe('enabled', () => {
 		await expect(card(page, 'Members talking')).toContainText('Nobody yet');
 	});
 
+	test('shows who is muted, deafened or streaming, as it changes', async ({ page, api }) => {
+		api.liveChannels.set('1', [
+			tempChannel('301', 'Gaming', [
+				alex,
+				member(mia.id, mia.name, { muted: true }),
+				member(sam.id, sam.name, { muted: true, deafened: true, streaming: true })
+			])
+		]);
+		await page.goto('/guilds/1/temp-voice');
+
+		const row = (name: string) => membersOf(page, 'Gaming').filter({ hasText: name });
+		await expect(row('Mia').getByLabel('Muted')).toBeVisible();
+		await expect(row('Sam').getByLabel('Deafened')).toBeVisible();
+		await expect(row('Sam').getByLabel('Streaming')).toBeVisible();
+		await expect(row('Sam').getByLabel('Muted')).toHaveCount(0);
+		await expect(row('Alex').getByLabel(/Muted|Deafened|Streaming/)).toHaveCount(0);
+
+		await api.sendEvent(
+			'1',
+			{
+				type: 'member.updated',
+				channelId: '301',
+				member: member(alex.id, alex.name, { streaming: true })
+			},
+			{ type: 'member.updated', channelId: '301', member: mia }
+		);
+		await expect(row('Alex').getByLabel('Streaming')).toBeVisible();
+		await expect(row('Mia').getByLabel('Muted')).toHaveCount(0);
+	});
+
 	test('reconnects when the stream drops, and reloads the settings', async ({ page, api }) => {
 		api.liveChannels.set('1', [tempChannel('301', 'Gaming', [alex])]);
 		await page.goto('/guilds/1/temp-voice');
