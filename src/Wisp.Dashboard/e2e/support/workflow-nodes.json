@@ -1,0 +1,506 @@
+{
+	"maxNodes": 50,
+	"nodes": [
+		{
+			"type": "trigger.member_join",
+			"kind": "Trigger",
+			"title": "Member joins server",
+			"description": "Runs when someone joins the server. If your server has rules screening, it runs once they accept the rules.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "The member who joined"
+				}
+			],
+			"fields": [
+				{
+					"id": "ignoreBots",
+					"kind": "Toggle",
+					"label": "Skip bots",
+					"required": false,
+					"choices": [],
+					"default": true
+				}
+			]
+		},
+		{
+			"type": "trigger.voice",
+			"kind": "Trigger",
+			"title": "Voice activity",
+			"description": "Runs when someone joins, leaves or moves between voice channels.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": false,
+					"literal": false,
+					"description": "Who joined, left or moved"
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "The voice channel they joined or left"
+				}
+			],
+			"fields": [
+				{
+					"id": "event",
+					"kind": "Choice",
+					"label": "When someone",
+					"required": false,
+					"choices": [
+						{
+							"value": "join",
+							"label": "Joins"
+						},
+						{
+							"value": "leave",
+							"label": "Leaves"
+						},
+						{
+							"value": "move",
+							"label": "Moves"
+						},
+						{
+							"value": "any",
+							"label": "Any"
+						}
+					],
+					"default": "join"
+				},
+				{
+					"id": "channel",
+					"kind": "VoiceChannel",
+					"label": "Channel",
+					"help": "Leave empty for any voice channel.",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "ignoreBots",
+					"kind": "Toggle",
+					"label": "Skip bots",
+					"required": false,
+					"choices": [],
+					"default": true
+				}
+			]
+		},
+		{
+			"type": "trigger.schedule",
+			"kind": "Trigger",
+			"title": "Schedule",
+			"description": "Runs on a schedule you set with a cron expression, like 30 19 * * 5 for Fridays at 19:30.",
+			"available": true,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "time",
+					"type": "Time",
+					"label": "time",
+					"required": false,
+					"literal": false,
+					"description": "When this run was due"
+				}
+			],
+			"fields": [
+				{
+					"id": "cron",
+					"kind": "Cron",
+					"label": "Cron schedule",
+					"help": "Five fields: minute, hour, day of month, month, weekday.",
+					"required": true,
+					"choices": [],
+					"default": "30 19 * * 5"
+				},
+				{
+					"id": "timeZone",
+					"kind": "TimeZone",
+					"label": "Time zone",
+					"required": false,
+					"choices": [],
+					"default": "UTC"
+				}
+			]
+		},
+		{
+			"type": "trigger.command",
+			"kind": "Trigger",
+			"title": "Slash command",
+			"description": "Runs when someone uses a command you made.",
+			"available": false,
+			"inputs": [],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "condition.account_age",
+			"kind": "Condition",
+			"title": "Account age",
+			"description": "Checks how old a member\u0027s Discord account is. That\u0027s the account\u0027s age, not how long they\u0027ve been in this server.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "days",
+					"kind": "Number",
+					"label": "Older than (days)",
+					"help": "Yes when the account is older than this, No when it\u0027s newer.",
+					"required": true,
+					"min": 0,
+					"max": 3650,
+					"choices": [],
+					"default": 7
+				}
+			]
+		},
+		{
+			"type": "condition.has_role",
+			"kind": "Condition",
+			"title": "Has role",
+			"description": "Checks whether a member has a role.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				},
+				{
+					"id": "role",
+					"type": "Role",
+					"label": "role",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "action.send_message",
+			"kind": "Action",
+			"title": "Send message",
+			"description": "Posts a message in a channel.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "message",
+					"type": "Message",
+					"label": "message",
+					"required": false,
+					"literal": false,
+					"description": "The message Wisp sent"
+				}
+			],
+			"fields": [
+				{
+					"id": "content",
+					"kind": "Template",
+					"label": "Message",
+					"required": true,
+					"maxLength": 2000,
+					"choices": []
+				},
+				{
+					"id": "pingMembers",
+					"kind": "Toggle",
+					"label": "Ping mentioned members",
+					"required": false,
+					"choices": [],
+					"default": true
+				},
+				{
+					"id": "pingRoles",
+					"kind": "Toggle",
+					"label": "Allow @everyone and role pings",
+					"required": false,
+					"choices": [],
+					"default": false
+				}
+			]
+		},
+		{
+			"type": "action.create_channel",
+			"kind": "Action",
+			"title": "Create channel",
+			"description": "Makes a new text or voice channel.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": false,
+					"literal": false,
+					"description": "The new channel"
+				}
+			],
+			"fields": [
+				{
+					"id": "name",
+					"kind": "Template",
+					"label": "Name",
+					"required": true,
+					"maxLength": 100,
+					"choices": []
+				},
+				{
+					"id": "channelType",
+					"kind": "Choice",
+					"label": "Type",
+					"required": false,
+					"choices": [
+						{
+							"value": "text",
+							"label": "Text"
+						},
+						{
+							"value": "voice",
+							"label": "Voice"
+						}
+					],
+					"default": "text"
+				},
+				{
+					"id": "category",
+					"kind": "Category",
+					"label": "Category",
+					"required": false,
+					"choices": []
+				},
+				{
+					"id": "private",
+					"kind": "Toggle",
+					"label": "Private",
+					"help": "Only admins, Wisp and the role below can see it.",
+					"required": false,
+					"choices": [],
+					"default": false
+				},
+				{
+					"id": "visibleTo",
+					"kind": "Role",
+					"label": "Also visible to",
+					"required": false,
+					"choices": []
+				}
+			]
+		},
+		{
+			"type": "action.add_role",
+			"kind": "Action",
+			"title": "Add role",
+			"description": "Gives a member a role. Wisp can only give roles below its own highest role.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				},
+				{
+					"id": "role",
+					"type": "Role",
+					"label": "role",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "action.remove_role",
+			"kind": "Action",
+			"title": "Remove role",
+			"description": "Takes a role away from a member.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				},
+				{
+					"id": "role",
+					"type": "Role",
+					"label": "role",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		}
+	]
+}

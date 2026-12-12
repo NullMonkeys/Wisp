@@ -4,6 +4,7 @@
 	import {
 		IconComponents,
 		IconLayoutDashboard,
+		IconRoute,
 		IconUserPlus,
 		IconVolume
 	} from '@tabler/icons-svelte';
@@ -19,6 +20,7 @@
 			| '/guilds/[id]'
 			| '/guilds/[id]/temp-voice'
 			| '/guilds/[id]/join-roles'
+			| '/guilds/[id]/workflows'
 			| '/guilds/[id]/component-builder';
 	};
 
@@ -31,6 +33,7 @@
 	const features: NavItem[] = [
 		{ label: 'Temp Voice', icon: IconVolume, route: '/guilds/[id]/temp-voice' },
 		{ label: 'Join Roles', icon: IconUserPlus, route: '/guilds/[id]/join-roles' },
+		{ label: 'Workflows', icon: IconRoute, route: '/guilds/[id]/workflows' },
 		{
 			label: 'Component Builder',
 			icon: IconComponents,

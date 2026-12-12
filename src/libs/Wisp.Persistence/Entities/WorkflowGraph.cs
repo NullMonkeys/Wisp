@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Wisp.Persistence.Entities;
 
@@ -11,6 +12,7 @@ public sealed record WorkflowGraph
     public IReadOnlyList<WorkflowNode> Nodes { get; init; } = [];
     public IReadOnlyList<WorkflowEdge> Edges { get; init; } = [];
 
+    [JsonIgnore]
     public WorkflowNode? Trigger => Nodes.FirstOrDefault(x => x.Type.StartsWith(TriggerPrefix, StringComparison.Ordinal));
 
     public WorkflowNode? Next(string nodeId, string pin)

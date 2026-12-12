@@ -63,8 +63,13 @@ claude mcp add --transport http wisp https://wisp.example.com/api/mcp \
 | `update_join_roles`   | Turn Join Roles on or off and pick the roles           |
 | `get_temp_voice`      | Temp Voice settings                                    |
 | `toggle_temp_voice`   | Turn Temp Voice on or off                              |
+| `list_workflows`      | A server's workflows, their status and last run        |
+| `get_workflow`        | One workflow with its nodes and wires                  |
+| `toggle_workflow`     | Turn a published workflow on or off                    |
+| `list_workflow_runs`  | A workflow's recent runs and what each step did        |
 
-The live temp voice events are only in the API, not over MCP.
+The live temp voice events are only in the API, not over MCP. Workflows are edited and
+published in the dashboard.
 
 ## When a key stops working
 

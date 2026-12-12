@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, DeleteApiKeyData, DeleteApiKeyErrors, DeleteApiKeyResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, InviteBotData, InviteBotErrors, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
+import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateWorkflowData, CreateWorkflowErrors, CreateWorkflowResponses, DeleteApiKeyData, DeleteApiKeyErrors, DeleteApiKeyResponses, DeleteWorkflowData, DeleteWorkflowErrors, DeleteWorkflowResponses, DiscardWorkflowChangesData, DiscardWorkflowChangesErrors, DiscardWorkflowChangesResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, GetWorkflowData, GetWorkflowErrors, GetWorkflowResponses, InviteBotData, InviteBotErrors, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListWorkflowNodesData, ListWorkflowNodesErrors, ListWorkflowNodesResponses, ListWorkflowRunsData, ListWorkflowRunsErrors, ListWorkflowRunsResponses, ListWorkflowsData, ListWorkflowsErrors, ListWorkflowsResponses, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, PublishWorkflowData, PublishWorkflowErrors, PublishWorkflowResponses, SaveWorkflowDraftData, SaveWorkflowDraftErrors, SaveWorkflowDraftResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, TestWorkflowData, TestWorkflowErrors, TestWorkflowResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, ToggleWorkflowData, ToggleWorkflowErrors, ToggleWorkflowResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -170,6 +170,169 @@ export const streamTempVoiceEvents = <ThrowOnError extends boolean = false>(opti
             type: 'apiKey'
         }, { scheme: 'bearer', type: 'http' }],
     url: '/api/v1/guilds/{id}/temp-voice/events',
+    ...options
+});
+
+/**
+ * List workflows
+ */
+export const listWorkflows = <ThrowOnError extends boolean = false>(options: Options<ListWorkflowsData, ThrowOnError>): RequestResult<ListWorkflowsResponses, ListWorkflowsErrors, ThrowOnError> => (options.client ?? client).get<ListWorkflowsResponses, ListWorkflowsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/guilds/{id}/workflows',
+    ...options
+});
+
+/**
+ * Create workflow
+ *
+ * Starts as a draft with just its trigger. A server can have at most 25 workflows
+ */
+export const createWorkflow = <ThrowOnError extends boolean = false>(options: Options<CreateWorkflowData, ThrowOnError>): RequestResult<CreateWorkflowResponses, CreateWorkflowErrors, ThrowOnError> => (options.client ?? client).post<CreateWorkflowResponses, CreateWorkflowErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List workflow nodes
+ */
+export const listWorkflowNodes = <ThrowOnError extends boolean = false>(options: Options<ListWorkflowNodesData, ThrowOnError>): RequestResult<ListWorkflowNodesResponses, ListWorkflowNodesErrors, ThrowOnError> => (options.client ?? client).get<ListWorkflowNodesResponses, ListWorkflowNodesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows/nodes',
+    ...options
+});
+
+/**
+ * Delete workflow
+ */
+export const deleteWorkflow = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkflowData, ThrowOnError>): RequestResult<DeleteWorkflowResponses, DeleteWorkflowErrors, ThrowOnError> => (options.client ?? client).delete<DeleteWorkflowResponses, DeleteWorkflowErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}',
+    ...options
+});
+
+/**
+ * Get workflow
+ */
+export const getWorkflow = <ThrowOnError extends boolean = false>(options: Options<GetWorkflowData, ThrowOnError>): RequestResult<GetWorkflowResponses, GetWorkflowErrors, ThrowOnError> => (options.client ?? client).get<GetWorkflowResponses, GetWorkflowErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}',
+    ...options
+});
+
+/**
+ * Save workflow draft
+ *
+ * Saves the name, description and draft. The published version doesn't change until you publish. Send the version you loaded; a stale version gets a 409
+ */
+export const saveWorkflowDraft = <ThrowOnError extends boolean = false>(options: Options<SaveWorkflowDraftData, ThrowOnError>): RequestResult<SaveWorkflowDraftResponses, SaveWorkflowDraftErrors, ThrowOnError> => (options.client ?? client).put<SaveWorkflowDraftResponses, SaveWorkflowDraftErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Discard workflow changes
+ */
+export const discardWorkflowChanges = <ThrowOnError extends boolean = false>(options: Options<DiscardWorkflowChangesData, ThrowOnError>): RequestResult<DiscardWorkflowChangesResponses, DiscardWorkflowChangesErrors, ThrowOnError> => (options.client ?? client).post<DiscardWorkflowChangesResponses, DiscardWorkflowChangesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}/discard',
+    ...options
+});
+
+/**
+ * Toggle workflow
+ */
+export const toggleWorkflow = <ThrowOnError extends boolean = false>(options: Options<ToggleWorkflowData, ThrowOnError>): RequestResult<ToggleWorkflowResponses, ToggleWorkflowErrors, ThrowOnError> => (options.client ?? client).put<ToggleWorkflowResponses, ToggleWorkflowErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}/enabled',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Publish workflow
+ *
+ * Checks the draft and makes it the live version. The first publish also turns the workflow on. Problems come back as errors named nodes.<node id>
+ */
+export const publishWorkflow = <ThrowOnError extends boolean = false>(options: Options<PublishWorkflowData, ThrowOnError>): RequestResult<PublishWorkflowResponses, PublishWorkflowErrors, ThrowOnError> => (options.client ?? client).post<PublishWorkflowResponses, PublishWorkflowErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}/publish',
+    ...options
+});
+
+/**
+ * List workflow runs
+ */
+export const listWorkflowRuns = <ThrowOnError extends boolean = false>(options: Options<ListWorkflowRunsData, ThrowOnError>): RequestResult<ListWorkflowRunsResponses, ListWorkflowRunsErrors, ThrowOnError> => (options.client ?? client).get<ListWorkflowRunsResponses, ListWorkflowRunsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}/runs',
+    ...options
+});
+
+/**
+ * Test workflow
+ *
+ * Runs the draft once with you as the example member. It's a dry run: conditions are checked, and actions only say what they would do
+ */
+export const testWorkflow = <ThrowOnError extends boolean = false>(options: Options<TestWorkflowData, ThrowOnError>): RequestResult<TestWorkflowResponses, TestWorkflowErrors, ThrowOnError> => (options.client ?? client).post<TestWorkflowResponses, TestWorkflowErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-wisp-auth',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/guilds/{id}/workflows/{workflowId}/test',
     ...options
 });
 
