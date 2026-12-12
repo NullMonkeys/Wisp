@@ -1,6 +1,6 @@
 namespace Wisp.API.Updates;
 
-internal record VersionDto
+internal sealed record VersionDto
 {
     public required string Current { get; init; }
     public required string? Latest { get; init; }

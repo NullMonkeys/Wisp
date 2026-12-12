@@ -3,13 +3,10 @@ using System.Text.Json;
 
 using NetCord;
 
+using Wisp.API.Common;
 using Wisp.API.Discord.DTOs;
+using Wisp.API.Endpoints.Guilds;
 using Wisp.API.Tests.Infrastructure;
-
-using GetGuildChannels = Wisp.API.Endpoints.Guilds.GetGuildChannels;
-using GetGuildEmojis = Wisp.API.Endpoints.Guilds.GetGuildEmojis;
-using GetGuildRoles = Wisp.API.Endpoints.Guilds.GetGuildRoles;
-using GetGuildStickers = Wisp.API.Endpoints.Guilds.GetGuildStickers;
 
 // ReSharper disable SuggestVarOrType_DeconstructionDeclarations
 
@@ -35,8 +32,8 @@ public sealed class GuildResourcesTests(WispApp app) : TestBaseWithAssemblyFixtu
         ]);
 
         var (rsp, body) = await session.Client
-            .GETAsync<GetGuildChannels.Endpoint, GetGuildChannels.Request, JsonElement>(
-                new GetGuildChannels.Request { GuildId = guildId });
+            .GETAsync<GetGuildChannels, GuildRequest, JsonElement>(
+                new GuildRequest { GuildId = guildId });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         body.GetProperty("total").GetInt32().ShouldBe(9);
@@ -83,7 +80,7 @@ public sealed class GuildResourcesTests(WispApp app) : TestBaseWithAssemblyFixtu
         ]);
 
         var (rsp, body) = await session.Client
-            .GETAsync<GetGuildRoles.Endpoint, GetGuildRoles.Request, JsonElement>(new() { GuildId = guildId });
+            .GETAsync<GetGuildRoles, GuildRequest, JsonElement>(new() { GuildId = guildId });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         body.GetProperty("total").GetInt32().ShouldBe(2);
@@ -112,7 +109,7 @@ public sealed class GuildResourcesTests(WispApp app) : TestBaseWithAssemblyFixtu
         ]);
 
         var (rsp, body) = await session.Client
-            .GETAsync<GetGuildEmojis.Endpoint, GetGuildEmojis.Request, JsonElement>(new() { GuildId = guildId });
+            .GETAsync<GetGuildEmojis, GuildRequest, JsonElement>(new() { GuildId = guildId });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         body.GetProperty("total").GetInt32().ShouldBe(1);
@@ -138,7 +135,7 @@ public sealed class GuildResourcesTests(WispApp app) : TestBaseWithAssemblyFixtu
         ]);
 
         var (rsp, body) = await session.Client
-            .GETAsync<GetGuildStickers.Endpoint, GetGuildStickers.Request, JsonElement>(new() { GuildId = guildId });
+            .GETAsync<GetGuildStickers, GuildRequest, JsonElement>(new() { GuildId = guildId });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         body.GetProperty("total").GetInt32().ShouldBe(1);

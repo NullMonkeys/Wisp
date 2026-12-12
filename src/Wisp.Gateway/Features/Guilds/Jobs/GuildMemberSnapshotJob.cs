@@ -4,7 +4,7 @@ using NetCord.Gateway;
 
 using Quartz;
 
-using Wisp.Discord.Features.Guilds;
+using Wisp.Features.Guilds;
 
 namespace Wisp.Gateway.Features.Guilds.Jobs;
 

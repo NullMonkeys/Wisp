@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 using Wisp.API.Tests.Infrastructure;
-using Wisp.Discord.Features.JoinRoles;
+using Wisp.Features.JoinRoles;
 using Wisp.Testing;
 
 using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;

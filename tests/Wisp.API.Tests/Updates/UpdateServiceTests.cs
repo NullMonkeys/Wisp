@@ -25,7 +25,10 @@ public sealed class UpdateServiceTests
 
         version.ShouldBe(new VersionDto
         {
-            Current = "1.4.2", Latest = "1.5.0", UpdateAvailable = true, ReleaseUrl = ReleaseUrl,
+            Current = "1.4.2",
+            Latest = "1.5.0",
+            UpdateAvailable = true,
+            ReleaseUrl = ReleaseUrl,
         });
         github.Paths.ShouldBe(["/repos/NullMonkeys/Wisp/releases/latest"]);
     }
@@ -144,7 +147,10 @@ public sealed class UpdateServiceTests
 
     private static VersionDto RunningOnly(string current) => new()
     {
-        Current = current, Latest = null, UpdateAvailable = false, ReleaseUrl = null,
+        Current = current,
+        Latest = null,
+        UpdateAvailable = false,
+        ReleaseUrl = null,
     };
 
     private static UpdateService Service(FakeGitHub github, string current, bool check = true)

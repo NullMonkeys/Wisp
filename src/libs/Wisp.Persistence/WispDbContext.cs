@@ -45,12 +45,6 @@ public sealed class WispDbContext(DbContextOptions<WispDbContext> options)
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = new())
-    {
-        TouchModifiedEntities();
-        return base.SaveChangesAsync(cancellationToken);
-    }
-
     private void TouchModifiedEntities()
     {
         foreach (var entry in ChangeTracker.Entries<Entity>())

@@ -1,10 +1,8 @@
 using System.Net;
-using System.Net.Http.Json;
 
 using Wisp.API.Discord.DTOs;
 using Wisp.API.Tests.Infrastructure;
-using Wisp.Discord.Features.JoinRoles;
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.TempVoice;
 using Wisp.Testing;
 
 using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;

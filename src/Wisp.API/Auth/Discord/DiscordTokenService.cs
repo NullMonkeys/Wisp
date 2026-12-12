@@ -42,7 +42,7 @@ internal sealed class DiscordTokenService(
         if (user?.AccessToken is null) return null;
         if (!NeedsRefresh(user)) return Unprotect(user.AccessToken);
 
-        await using var _ = await locks.AcquireLockOrThrowAsync($"users:{userId}:discord-tokens", LockTimeout, ct);
+        await using var _ = await locks.AcquireLockOrThrowAsync($"lock:{userId}:discord-tokens", LockTimeout, ct);
 
         user = await db.Users.FirstOrDefaultAsync(x => x.Id == userId, ct);
         if (user?.AccessToken is null) return null;

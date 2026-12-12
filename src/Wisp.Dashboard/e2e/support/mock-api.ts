@@ -60,7 +60,7 @@ export class MockApi {
 	]);
 	tempVoice = new Map<string, GetTempVoiceConfigResponse>([
 		['1', tempVoiceConfig()],
-		['2', tempVoiceConfig({ enabled: false, channelId: null, categoryId: null })]
+		['2', tempVoiceConfig({ guildId: '2', enabled: false, channelId: null, categoryId: null })]
 	]);
 	roles = new Map<string, RoleDto[]>([
 		['1', guildRoles('1')],
@@ -283,7 +283,7 @@ export class MockApi {
 					updatedAt: new Date().toISOString()
 				};
 				this.joinRoles.set(id, config);
-				return { status: 200, body: { enabled, roleIds, updatedAt: config.updatedAt } };
+				return { status: 200, body: config };
 			}
 			case 'GET guilds/:id/temp-voice': {
 				const config = this.tempVoice.get(id);
@@ -293,8 +293,9 @@ export class MockApi {
 				// like the real API: enabling creates the hub and its category, disabling deletes them
 				const { enabled } = body as { enabled: boolean };
 				const config = enabled
-					? tempVoiceConfig({ updatedAt: new Date().toISOString() })
+					? tempVoiceConfig({ guildId: id, updatedAt: new Date().toISOString() })
 					: tempVoiceConfig({
+							guildId: id,
 							enabled: false,
 							channelId: null,
 							categoryId: null,

@@ -1,6 +1,6 @@
 namespace Wisp.API.Discord.DTOs;
 
-internal class UserDto
+internal sealed record UserDto
 {
     public required ulong Id { get; init; }
 

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 using Microsoft.AspNetCore.Hosting;
@@ -12,8 +11,8 @@ using Wisp.API.Auth.Discord;
 using Wisp.API.Discord;
 using Wisp.API.Discord.DTOs;
 using Wisp.API.Updates;
-using Wisp.Discord.Features.JoinRoles;
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.JoinRoles;
+using Wisp.Features.TempVoice;
 using Wisp.Persistence;
 using Wisp.Testing;
 
@@ -91,8 +90,8 @@ public sealed class WispApp : AppFixture<Program>
         var userId = user.Id.ToString(CultureInfo.InvariantCulture);
         var token = $"access-token-{userId}";
 
-        Users.GetCurrentUserAsync(userId, token, Arg.Any<CancellationToken>()).Returns(user);
-        Users.GetCurrentUserGuildsAsync(userId, token, Arg.Any<CancellationToken>()).Returns(guilds ?? []);
+        Users.GetCurrentUserAsync(user.Id, token, Arg.Any<CancellationToken>()).Returns(user);
+        Users.GetCurrentUserGuildsAsync(user.Id, token, Arg.Any<CancellationToken>()).Returns(guilds ?? []);
 
         var cookie = await Sessions.CreateCookieAsync(
             Services, userId, user.Username, withAccessToken ? token : null);

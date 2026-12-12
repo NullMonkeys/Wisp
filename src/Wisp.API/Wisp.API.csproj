@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net11.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
-
     <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
@@ -26,7 +20,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\libs\Wisp.Discord\Wisp.Discord.csproj" />
+        <ProjectReference Include="..\libs\Wisp.Features\Wisp.Features.csproj" />
         <ProjectReference Include="..\libs\Wisp.Persistence\Wisp.Persistence.csproj" />
         <ProjectReference Include="..\libs\Wisp.Redis\Wisp.Redis.csproj" />
     </ItemGroup>

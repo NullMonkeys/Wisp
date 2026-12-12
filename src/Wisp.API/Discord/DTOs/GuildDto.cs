@@ -1,6 +1,6 @@
 namespace Wisp.API.Discord.DTOs;
 
-internal record GuildDto
+internal sealed record GuildDto
 {
     public required ulong Id { get; init; }
     public required ulong OwnerId { get; init; }

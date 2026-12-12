@@ -6,8 +6,6 @@ using NetCord.Rest;
 
 using Wisp.API.Discord.DTOs;
 
-// ReSharper disable InconsistentNaming
-
 namespace Wisp.API.Discord;
 
 internal sealed class GuildDataService(
@@ -16,23 +14,16 @@ internal sealed class GuildDataService(
 {
     private static readonly HybridCacheEntryOptions CacheOptions = new()
     {
-        Expiration = TimeSpan.FromMinutes(2), LocalCacheExpiration = TimeSpan.FromSeconds(30),
+        Expiration = TimeSpan.FromMinutes(2),
+        LocalCacheExpiration = TimeSpan.FromSeconds(30),
     };
 
-    public ValueTask<GuildDto> GetGuildAsync(
-        ulong guildId,
-        CancellationToken ct = default)
-    {
-        return cache.GetOrCreateAsync(
-            $"guilds:{guildId}",
-            FetchGuildAsync,
-            CacheOptions,
-            tags: [$"guilds:{guildId}"],
-            cancellationToken: ct);
+    private static string GuildTag(ulong guildId) => $"guilds:{guildId}";
 
-        async ValueTask<GuildDto> FetchGuildAsync(CancellationToken _ct)
+    public ValueTask<GuildDto> GetGuildAsync(ulong guildId, CancellationToken ct = default) =>
+        GetCachedAsync(GuildTag(guildId), guildId, async token =>
         {
-            var guild = await restClient.GetGuildAsync(guildId, cancellationToken: _ct);
+            var guild = await restClient.GetGuildAsync(guildId, cancellationToken: token);
             return new GuildDto
             {
                 Id = guild.Id,
@@ -42,125 +33,66 @@ internal sealed class GuildDataService(
                 IconUrl = guild.GetIconUrl()?.ToString(),
                 BannerUrl = guild.GetBannerUrl()?.ToString(),
                 PreferredLocale = guild.PreferredLocale,
-                CreatedAt = guild.CreatedAt
+                CreatedAt = guild.CreatedAt,
             };
-        }
-    }
+        }, ct);
 
-    public ValueTask<IReadOnlyList<ChannelDto>> GetGuildChannelsAsync(
-        ulong guildId,
-        CancellationToken ct = default)
-    {
-        return cache.GetOrCreateAsync(
-            $"guilds:{guildId}:channels",
-            FetchChannelsAsync,
-            CacheOptions,
-            tags: [$"guilds:{guildId}"],
-            cancellationToken: ct);
-
-        async ValueTask<IReadOnlyList<ChannelDto>> FetchChannelsAsync(CancellationToken _ct)
-        {
-            var channels = await restClient.GetGuildChannelsAsync(guildId, cancellationToken: _ct);
-            return
-            [
-                .. channels
-                    .Select(x => ((IJsonModel<JsonChannel>)x).JsonModel)
-                    .OrderByDescending(x => x.Position)
-                    .Select(x => new ChannelDto
-                    {
-                        Id = x.Id,
-                        Name = x.Name,
-                        Type = x.Type,
-                        Position = x.Position,
-                        ParentId = x.ParentId,
-                        Nsfw = x.Nsfw ?? false
-                    })
-            ];
-        }
-    }
-
-    public ValueTask<IReadOnlyList<RoleDto>> GetGuildRolesAsync(
-        ulong guildId,
-        CancellationToken ct = default)
-    {
-        return cache.GetOrCreateAsync(
-            $"guilds:{guildId}:roles",
-            FetchRolesAsync,
-            CacheOptions,
-            tags: [$"guilds:{guildId}"],
-            cancellationToken: ct);
-
-        async ValueTask<IReadOnlyList<RoleDto>> FetchRolesAsync(CancellationToken _ct)
-        {
-            var roles = await restClient.GetGuildRolesAsync(guildId, cancellationToken: _ct);
-            return
-            [
-                .. roles
-                    .OrderByDescending(x => x.Position)
-                    .Select(x => new RoleDto
-                    {
-                        Id = x.Id,
-                        Name = x.Name,
-                        Color = x.Colors.PrimaryColor.RawValue,
-                        Position = x.RawPosition,
-                        IconUrl = x.GetIconUrl(ImageFormat.Png)?.ToString(),
-                        UnicodeEmoji = x.UnicodeEmoji,
-                        Hoist = x.Hoist,
-                        Managed = x.Managed,
-                        Mentionable = x.Mentionable
-                    })
-            ];
-        }
-    }
-
-    public ValueTask<IReadOnlyList<EmojiDto>> GetGuildEmojisAsync(
-        ulong guildId,
-        CancellationToken ct = default)
-    {
-        return cache.GetOrCreateAsync(
-            $"guilds:{guildId}:emojis",
-            FetchEmojisAsync,
-            CacheOptions,
-            tags: [$"guilds:{guildId}"],
-            cancellationToken: ct);
-
-        async ValueTask<IReadOnlyList<EmojiDto>> FetchEmojisAsync(CancellationToken _ct)
-        {
-            var emojis = await restClient.GetGuildEmojisAsync(guildId, cancellationToken: _ct);
-            return
-            [
-                .. emojis.Select(x => new EmojiDto
+    public ValueTask<IReadOnlyList<ChannelDto>> GetGuildChannelsAsync(ulong guildId, CancellationToken ct = default) =>
+        GetCachedAsync<IReadOnlyList<ChannelDto>>($"{GuildTag(guildId)}:channels", guildId, async token =>
+        [
+            .. (await restClient.GetGuildChannelsAsync(guildId, cancellationToken: token))
+                .Select(x => ((IJsonModel<JsonChannel>)x).JsonModel)
+                .OrderByDescending(x => x.Position)
+                .Select(x => new ChannelDto
                 {
                     Id = x.Id,
                     Name = x.Name,
-                    ImageUrl = x.GetImageUrl(x.Animated
-                        ? ImageFormat.Gif
-                        : ImageFormat.Png).ToString(),
+                    Type = x.Type,
+                    Position = x.Position,
+                    ParentId = x.ParentId,
+                    Nsfw = x.Nsfw ?? false,
+                }),
+        ], ct);
+
+    public ValueTask<IReadOnlyList<RoleDto>> GetGuildRolesAsync(ulong guildId, CancellationToken ct = default) =>
+        GetCachedAsync<IReadOnlyList<RoleDto>>($"{GuildTag(guildId)}:roles", guildId, async token =>
+        [
+            .. (await restClient.GetGuildRolesAsync(guildId, cancellationToken: token))
+                .OrderByDescending(x => x.Position)
+                .Select(x => new RoleDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Color = x.Colors.PrimaryColor.RawValue,
+                    Position = x.RawPosition,
+                    IconUrl = x.GetIconUrl(ImageFormat.Png)?.ToString(),
+                    UnicodeEmoji = x.UnicodeEmoji,
+                    Hoist = x.Hoist,
+                    Managed = x.Managed,
+                    Mentionable = x.Mentionable,
+                }),
+        ], ct);
+
+    public ValueTask<IReadOnlyList<EmojiDto>> GetGuildEmojisAsync(ulong guildId, CancellationToken ct = default) =>
+        GetCachedAsync<IReadOnlyList<EmojiDto>>($"{GuildTag(guildId)}:emojis", guildId, async token =>
+        [
+            .. (await restClient.GetGuildEmojisAsync(guildId, cancellationToken: token))
+                .Select(x => new EmojiDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    ImageUrl = x.GetImageUrl(x.Animated ? ImageFormat.Gif : ImageFormat.Png).ToString(),
                     Animated = x.Animated,
                     Available = x.Available ?? true,
-                    Managed = x.Managed ?? false
-                })
-            ];
-        }
-    }
+                    Managed = x.Managed ?? false,
+                }),
+        ], ct);
 
-    public ValueTask<IReadOnlyList<StickerDto>> GetGuildStickersAsync(
-        ulong guildId,
-        CancellationToken ct = default)
-    {
-        return cache.GetOrCreateAsync(
-            $"guilds:{guildId}:stickers",
-            FetchStickersAsync,
-            CacheOptions,
-            tags: [$"guilds:{guildId}"],
-            cancellationToken: ct);
-
-        async ValueTask<IReadOnlyList<StickerDto>> FetchStickersAsync(CancellationToken _ct)
-        {
-            var stickers = await restClient.GetGuildStickersAsync(guildId, cancellationToken: _ct);
-            return
-            [
-                .. stickers.Select(x => new StickerDto
+    public ValueTask<IReadOnlyList<StickerDto>> GetGuildStickersAsync(ulong guildId, CancellationToken ct = default) =>
+        GetCachedAsync<IReadOnlyList<StickerDto>>($"{GuildTag(guildId)}:stickers", guildId, async token =>
+        [
+            .. (await restClient.GetGuildStickersAsync(guildId, cancellationToken: token))
+                .Select(x => new StickerDto
                 {
                     Id = x.Id,
                     Name = x.Name,
@@ -170,18 +102,19 @@ internal sealed class GuildDataService(
                     {
                         StickerFormat.Lottie => ImageFormat.Lottie,
                         StickerFormat.Gif => ImageFormat.Gif,
-                        _ => ImageFormat.Png
+                        _ => ImageFormat.Png,
                     }).ToString(),
-                    Available = x.Available ?? true
-                })
-            ];
-        }
-    }
+                    Available = x.Available ?? true,
+                }),
+        ], ct);
 
-    public async Task InvalidateAsync(
+    public async Task InvalidateAsync(ulong guildId, CancellationToken ct = default) =>
+        await cache.RemoveByTagAsync(GuildTag(guildId), ct);
+
+    private ValueTask<T> GetCachedAsync<T>(
+        string key,
         ulong guildId,
-        CancellationToken ct = default)
-    {
-        await cache.RemoveByTagAsync($"guilds:{guildId}", ct);
-    }
+        Func<CancellationToken, ValueTask<T>> fetch,
+        CancellationToken ct) =>
+        cache.GetOrCreateAsync(key, fetch, CacheOptions, tags: [GuildTag(guildId)], cancellationToken: ct);
 }

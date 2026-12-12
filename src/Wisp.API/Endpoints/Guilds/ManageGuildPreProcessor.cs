@@ -3,13 +3,9 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 
-using NetCord;
-using NetCord.Gateway;
-
 using Wisp.API.Auth;
 using Wisp.API.Common;
 using Wisp.API.Discord;
-using Wisp.API.Endpoints.Users;
 
 namespace Wisp.API.Endpoints.Guilds;
 

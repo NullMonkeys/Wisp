@@ -5,7 +5,6 @@ using NetCord.Gateway;
 using NetCord.Rest;
 
 using Wisp.API.Discord.DTOs;
-using Wisp.API.Endpoints.Users.GetCurrentUserGuilds;
 
 namespace Wisp.API.Discord;
 
@@ -13,20 +12,22 @@ internal sealed class UserService(HybridCache cache, GatewayClient gatewayClient
 {
     private static readonly HybridCacheEntryOptions UserCacheOptions = new()
     {
-        Expiration = TimeSpan.FromMinutes(10), LocalCacheExpiration = TimeSpan.FromMinutes(1)
+        Expiration = TimeSpan.FromMinutes(10),
+        LocalCacheExpiration = TimeSpan.FromMinutes(1)
     };
 
     private static readonly HybridCacheEntryOptions GuildsCacheOptions = new()
     {
-        Expiration = TimeSpan.FromSeconds(10), LocalCacheExpiration = TimeSpan.FromSeconds(1)
+        Expiration = TimeSpan.FromSeconds(10),
+        LocalCacheExpiration = TimeSpan.FromSeconds(1)
     };
 
-    private static string UserTag(string userId) => $"users:{userId}";
-    private static string UserKey(string userId) => $"users:{userId}:current";
-    private static string GuildsKey(string userId) => $"users:{userId}:guilds";
+    private static string UserTag(ulong userId) => $"users:{userId}";
+    private static string UserKey(ulong userId) => $"users:{userId}:current";
+    private static string GuildsKey(ulong userId) => $"users:{userId}:guilds";
 
     public ValueTask<UserDto> GetCurrentUserAsync(
-        string userId,
+        ulong userId,
         string token,
         CancellationToken ct = default)
     {
@@ -55,7 +56,7 @@ internal sealed class UserService(HybridCache cache, GatewayClient gatewayClient
     }
 
     public async ValueTask<IReadOnlyCollection<UserGuildDto>> GetCurrentUserGuildsAsync(
-        string userId,
+        ulong userId,
         string token,
         CancellationToken ct = default)
     {
@@ -98,7 +99,7 @@ internal sealed class UserService(HybridCache cache, GatewayClient gatewayClient
     }
 
     public async ValueTask InvalidateCacheAsync(
-        string userId,
+        ulong userId,
         CancellationToken ct = default)
     {
         await cache.RemoveByTagAsync(UserTag(userId), ct);

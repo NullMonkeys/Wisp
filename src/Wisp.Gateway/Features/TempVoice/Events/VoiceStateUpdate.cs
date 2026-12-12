@@ -3,7 +3,7 @@ using JetBrains.Annotations;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.TempVoice;
 
 namespace Wisp.Gateway.Features.TempVoice.Events;
 

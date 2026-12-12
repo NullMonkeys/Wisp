@@ -1,8 +1,6 @@
-using System.Globalization;
 using System.Net;
 
 using Wisp.API.Auth.Discord;
-using Wisp.API.Discord.DTOs;
 using Wisp.API.Tests.Infrastructure;
 
 namespace Wisp.API.Tests.ApiKeys;
@@ -15,7 +13,7 @@ public sealed class DiscordTokenTests(WispApp app) : TestBaseWithAssemblyFixture
     public async Task Refreshes_the_discord_token_before_it_expires()
     {
         var session = await app.LoginAsync();
-        var userId = session.User.Id.ToString(CultureInfo.InvariantCulture);
+        var userId = session.User.Id;
         await app.SaveDiscordTokensAsync(
             session.User.Id, new DiscordTokens("old-access", "old-refresh", DateTimeOffset.UtcNow.AddHours(2)));
         app.DiscordOAuth.RefreshAsync("old-refresh", Arg.Any<CancellationToken>())
@@ -58,7 +56,7 @@ public sealed class DiscordTokenTests(WispApp app) : TestBaseWithAssemblyFixture
     public async Task Keeps_using_the_old_token_while_discord_is_down()
     {
         var session = await app.LoginAsync();
-        var userId = session.User.Id.ToString(CultureInfo.InvariantCulture);
+        var userId = session.User.Id;
         await app.SaveDiscordTokensAsync(
             session.User.Id, new DiscordTokens("still-valid", "some-refresh", DateTimeOffset.UtcNow.AddHours(2)));
         app.DiscordOAuth.RefreshAsync("some-refresh", Arg.Any<CancellationToken>())

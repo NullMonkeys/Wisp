@@ -45,12 +45,12 @@ traces of everything, is at [localhost:10000](http://localhost:10000).
 | `src/Wisp`                  | The app: one process running the bot and the API   |
 | `src/Wisp.API`              | The HTTP API, built with FastEndpoints             |
 | `src/Wisp.Gateway`          | Handling Discord gateway events and scheduled jobs |
-| `src/libs/Wisp.Discord`     | The features themselves: Temp Voice, member counts |
+| `src/libs/Wisp.Features`    | The features themselves: Temp Voice, member counts |
 | `src/libs/Wisp.Persistence` | The database: EF Core entities and migrations      |
 | `src/libs/Wisp.Redis`       | Redis setup and locks                              |
 | `src/Wisp.Dashboard`        | The dashboard, a SvelteKit app                     |
 | `src/Wisp.AppHost`          | The Aspire setup for local development             |
-| `tests`                     | Tests for the API and for `Wisp.Discord`           |
+| `tests`                     | Tests for the API and for `Wisp.Features`          |
 | `docs`                      | This site, built with Starlight                    |
 
 ## Tests
@@ -61,7 +61,7 @@ dotnet test
 
 The .NET tests start their own Postgres and Redis in Docker, so Docker has to be running. They
 don't talk to Discord: the API tests replace the Discord-facing services with mocks, and the
-`Wisp.Discord` tests use an in-memory stand-in for Discord's API.
+`Wisp.Features` tests use an in-memory stand-in for Discord's API.
 
 The dashboard has unit tests and browser tests against a mocked API:
 

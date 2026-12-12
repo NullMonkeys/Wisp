@@ -8,7 +8,7 @@ using Wisp.API.Auth.Discord;
 
 namespace Wisp.API.Auth;
 
-internal sealed record DiscordSession(string UserId, string AccessToken);
+internal sealed record DiscordSession(ulong UserId, string AccessToken);
 
 internal static class CurrentUserExtensions
 {
@@ -29,9 +29,7 @@ internal static class CurrentUserExtensions
             var tokens = http.RequestServices.GetRequiredService<IDiscordTokenService>();
             var accessToken = await tokens.GetAccessTokenAsync(userId, ct);
 
-            return accessToken is null
-                ? null
-                : new DiscordSession(userId.ToString(CultureInfo.InvariantCulture), accessToken);
+            return accessToken is null ? null : new DiscordSession(userId, accessToken);
         }
     }
 }

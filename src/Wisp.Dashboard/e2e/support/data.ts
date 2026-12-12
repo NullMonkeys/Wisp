@@ -57,6 +57,7 @@ export const guild = (id: string, name: string, overrides: Partial<GetGuildRespo
 		name,
 		ownerId: '100',
 		iconUrl: null,
+		preferredLocale: 'en-US',
 		createdAt: '2021-03-14T12:00:00Z',
 		// a week of member counts, oldest first
 		memberStats: [120, 121, 121, 125, 130, 128, 131].map((memberCount, i) => ({
@@ -72,6 +73,7 @@ export const CATEGORY_ID = '901';
 export const tempVoiceConfig = (
 	overrides: Partial<GetTempVoiceConfigResponse> = {}
 ): GetTempVoiceConfigResponse => ({
+	guildId: '1',
 	enabled: true,
 	channelId: HUB_ID,
 	categoryId: CATEGORY_ID,

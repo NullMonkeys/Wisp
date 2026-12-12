@@ -2,11 +2,9 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 
+using Wisp.API.Endpoints.Users;
 using Wisp.API.Tests.Infrastructure;
 using Wisp.Testing;
-
-using GetCurrentUser = Wisp.API.Endpoints.Users.GetCurrentUser;
-using GetCurrentUserGuilds = Wisp.API.Endpoints.Users.GetCurrentUserGuilds;
 
 // ReSharper disable SuggestVarOrType_DeconstructionDeclarations
 
@@ -20,7 +18,7 @@ public sealed class CurrentUserTests(WispApp app) : TestBaseWithAssemblyFixture<
         var session = await app.LoginAsync(globalName: "Alex");
 
         var (rsp, user) =
-            await session.Client.GETAsync<GetCurrentUser.Endpoint, JsonElement>();
+            await session.Client.GETAsync<GetCurrentUser, JsonElement>();
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
@@ -35,7 +33,7 @@ public sealed class CurrentUserTests(WispApp app) : TestBaseWithAssemblyFixture<
     {
         var session = await app.LoginAsync(globalName: null);
 
-        var (_, user) = await session.Client.GETAsync<GetCurrentUser.Endpoint, JsonElement>();
+        var (_, user) = await session.Client.GETAsync<GetCurrentUser, JsonElement>();
 
         user.GetProperty("globalName").ValueKind.ShouldBe(JsonValueKind.Null);
     }
@@ -53,7 +51,7 @@ public sealed class CurrentUserTests(WispApp app) : TestBaseWithAssemblyFixture<
     {
         var session = await app.LoginAsync(withAccessToken: false);
 
-        var (rsp, _) = await session.Client.GETAsync<GetCurrentUser.Endpoint, JsonElement>();
+        var (rsp, _) = await session.Client.GETAsync<GetCurrentUser, JsonElement>();
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
@@ -70,7 +68,7 @@ public sealed class CurrentUserTests(WispApp app) : TestBaseWithAssemblyFixture<
         var session = await app.LoginAsync(guilds);
 
         var (rsp, body) =
-            await session.Client.GETAsync<GetCurrentUserGuilds.Endpoint, JsonElement>();
+            await session.Client.GETAsync<GetCurrentUserGuilds, JsonElement>();
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         body.GetProperty("total").GetInt32().ShouldBe(3);

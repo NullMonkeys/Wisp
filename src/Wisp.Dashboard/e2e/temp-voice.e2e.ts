@@ -60,7 +60,7 @@ test.describe('enabled', () => {
 
 		await api.sendEvent('1', {
 			type: 'snapshot',
-			config: { guildId: '1', ...tempVoiceConfig() },
+			config: tempVoiceConfig(),
 			channels: []
 		});
 
@@ -218,7 +218,7 @@ test.describe('enabled', () => {
 
 		await api.sendEvent('1', {
 			type: 'config.updated',
-			config: { guildId: '1', ...tempVoiceConfig() }
+			config: tempVoiceConfig()
 		});
 		await expect.poll(() => api.count('GET', CONFIG)).toBe(configLoads + 1);
 		await page.waitForTimeout(500);

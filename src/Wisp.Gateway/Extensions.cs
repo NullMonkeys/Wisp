@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,10 +15,8 @@ using NetCord.Services.ComponentInteractions;
 
 using Quartz;
 
-using Wisp.Discord;
-using Wisp.Discord.HealthChecks;
+using Wisp.Features;
 using Wisp.Gateway.Common;
-using Wisp.Gateway.Features.Guilds;
 
 namespace Wisp.Gateway;
 
@@ -26,7 +24,7 @@ public static class Extensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        public TBuilder AddDiscord()
+        public TBuilder AddGateway()
         {
             builder.AddQuartzPersistentStore("database", settings =>
             {
@@ -37,7 +35,7 @@ public static class Extensions
             builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
             builder.AddDiscordHealthChecks();
-            builder.AddDiscordServices();
+            builder.AddFeatures();
 
             builder.Services.AddDiscordGateway(options =>
             {
@@ -55,15 +53,13 @@ public static class Extensions
             builder.Services.AddComponentInteractions<ButtonInteraction, ButtonInteractionContext>(options =>
                 options.ResultHandler = new WispComponentInteractionResultHandler<ButtonInteractionContext>());
 
-            builder.Services.AddGuilds();
-
             return builder;
         }
     }
 
     extension<THost>(THost host) where THost : IHost
     {
-        public THost UseDiscord()
+        public THost UseGateway()
         {
             host.AddModules(Assembly.GetExecutingAssembly());
             return host;

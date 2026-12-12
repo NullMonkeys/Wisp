@@ -4,7 +4,7 @@ using NetCord;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 
-using Wisp.Discord.Features.JoinRoles;
+using Wisp.Features.JoinRoles;
 
 namespace Wisp.Gateway.Features.JoinRoles.Events;
 

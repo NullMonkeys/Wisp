@@ -2,7 +2,7 @@ using Wisp.Persistence.Common;
 
 namespace Wisp.Persistence.Entities;
 
-public class GuildMemberSnapshot : Entity
+public sealed class GuildMemberSnapshot : Entity
 {
     public required ulong GuildId { get; init; }
     public required DateOnly Date { get; init; }
