@@ -46,7 +46,7 @@
 						Login
 					</Button>
 				{/if}
-				<Button href={repo} size="lg" variant="outline">
+				<Button href={repo} target="_blank" rel="external noopener" size="lg" variant="outline">
 					<IconBrandGithub />
 					GitHub
 				</Button>

@@ -34,7 +34,8 @@
 				{#if version.updateAvailable && version.latest && version.releaseUrl}
 					<a
 						href={version.releaseUrl}
-						rel="external"
+						target="_blank"
+						rel="external noopener"
 						class="inline-flex items-center gap-0.5 font-medium text-foreground underline-offset-4 hover:underline"
 					>
 						v{version.latest} available
@@ -45,7 +46,9 @@
 		</div>
 		<nav class="flex gap-4">
 			{#each links as link (link.href)}
-				<a href={link.href} rel="external" class="hover:text-foreground">{link.text}</a>
+				<a href={link.href} target="_blank" rel="external noopener" class="hover:text-foreground">
+					{link.text}
+				</a>
 			{/each}
 		</nav>
 	</div>

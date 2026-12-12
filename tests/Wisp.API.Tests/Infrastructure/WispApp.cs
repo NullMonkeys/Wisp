@@ -1,10 +1,14 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
+using Wisp.API.Auth.Discord;
 using Wisp.API.Discord;
 using Wisp.API.Discord.DTOs;
 using Wisp.API.Updates;
@@ -26,6 +30,7 @@ public sealed class WispApp : AppFixture<Program>
     internal IUserService Users { get; } = Substitute.For<IUserService>();
     internal IGuildDataService GuildData { get; } = Substitute.For<IGuildDataService>();
     internal IUpdateService Updates { get; } = Substitute.For<IUpdateService>();
+    internal IDiscordOAuthClient DiscordOAuth { get; } = Substitute.For<IDiscordOAuthClient>();
 
     public ITempVoiceService TempVoice { get; } = Substitute.For<ITempVoiceService>();
     public ITempVoiceSnapshotService Snapshots { get; } = Substitute.For<ITempVoiceSnapshotService>();
@@ -52,6 +57,7 @@ public sealed class WispApp : AppFixture<Program>
         s.Replace(ServiceDescriptor.Singleton(Users));
         s.Replace(ServiceDescriptor.Singleton(GuildData));
         s.Replace(ServiceDescriptor.Singleton(Updates));
+        s.Replace(ServiceDescriptor.Singleton(DiscordOAuth));
         s.Replace(ServiceDescriptor.Scoped(_ => TempVoice));
         s.Replace(ServiceDescriptor.Scoped(_ => Snapshots));
         s.Replace(ServiceDescriptor.Scoped(_ => JoinRoles));
@@ -64,6 +70,10 @@ public sealed class WispApp : AppFixture<Program>
 
     public HttpClient ClientWith(string cookie) => CreateClient(
         c => c.DefaultRequestHeaders.Add("Cookie", cookie),
+        new ClientOptions { AllowAutoRedirect = false, HandleCookies = false });
+
+    public HttpClient ClientWithApiKey(string key) => CreateClient(
+        c => c.DefaultRequestHeaders.Authorization = new("Bearer", key),
         new ClientOptions { AllowAutoRedirect = false, HandleCookies = false });
 
     internal async Task<Session> LoginAsync(
@@ -106,6 +116,28 @@ public sealed class WispApp : AppFixture<Program>
         BotJoined = botJoined,
     };
 
+    internal async Task<CreatedKey> CreateApiKeyAsync(
+        Session session,
+        string name = "Script",
+        int? expiresInDays = null)
+    {
+        var rsp = await session.Client.PostAsJsonAsync(
+            "/api/v1/users/@me/api-keys",
+            new { name, expiresInDays },
+            TestContext.Current.CancellationToken);
+        rsp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var body = await rsp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var key = body.GetProperty("key").GetString()!;
+        return new CreatedKey(body.GetProperty("apiKey").GetProperty("id").GetGuid(), key, ClientWithApiKey(key));
+    }
+
+    internal async Task SaveDiscordTokensAsync(ulong userId, DiscordTokens tokens)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IDiscordTokenService>().SaveAsync(userId, tokens);
+    }
+
     public async Task SeedAsync(Func<WispDbContext, Task> seed)
     {
         await using var scope = Services.CreateAsyncScope();
@@ -116,3 +148,5 @@ public sealed class WispApp : AppFixture<Program>
 }
 
 internal sealed record Session(UserDto User, string Cookie, HttpClient Client);
+
+internal sealed record CreatedKey(Guid Id, string Key, HttpClient Client);

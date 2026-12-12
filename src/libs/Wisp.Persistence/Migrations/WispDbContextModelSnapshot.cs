@@ -17,7 +17,7 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210220941_AddJoinRoles";
+    public override string LastMigrationId => "20261211220918_AddApiKeys";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,87 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("FriendlyName")
+                    .HasColumnType("text")
+                    .HasColumnName("friendly_name");
+
+                b.Property<string>("Xml")
+                    .HasColumnType("text")
+                    .HasColumnName("xml");
+
+                b.HasKey("Id")
+                    .HasName("pk_data_protection_keys");
+
+                b.ToTable("data_protection_keys");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.ApiKey", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<byte[]>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("bytea")
+                    .HasColumnName("hash");
+
+                b.Property<DateTimeOffset?>("LastUsedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_used_at");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("name");
+
+                b.Property<string>("Prefix")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasColumnName("prefix");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<long>("UserId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_api_keys");
+
+                b.HasIndex("Hash")
+                    .IsUnique()
+                    .HasDatabaseName("ix_api_keys_hash");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("ix_api_keys_user_id");
+
+                b.ToTable("api_keys");
+            });
 
         modelBuilder.Entity("Wisp.Persistence.Entities.Guild", b =>
             {
@@ -259,6 +340,50 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("temp_voice_preferences");
             });
 
+        modelBuilder.Entity("Wisp.Persistence.Entities.User", b =>
+            {
+                b.Property<long>("Id")
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                b.Property<string>("AccessToken")
+                    .HasColumnType("text")
+                    .HasColumnName("access_token");
+
+                b.Property<DateTimeOffset?>("AccessTokenExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("access_token_expires_at");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("RefreshToken")
+                    .HasColumnType("text")
+                    .HasColumnName("refresh_token");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.HasKey("Id")
+                    .HasName("pk_users");
+
+                b.ToTable("users");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.ApiKey", b =>
+            {
+                b.HasOne("Wisp.Persistence.Entities.User", "User")
+                    .WithMany("ApiKeys")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_api_keys_users_user_id");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Wisp.Persistence.Entities.GuildMemberSnapshot", b =>
             {
                 b.HasOne("Wisp.Persistence.Entities.Guild", "Guild")
@@ -315,6 +440,11 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_temp_voice_preferences_guilds_guild_id");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.User", b =>
+            {
+                b.Navigation("ApiKeys");
             });
 #pragma warning restore 612, 618
     }

@@ -75,7 +75,6 @@
 					</div>
 				</div>
 			</div>
-			<figcaption class="text-center text-muted-foreground">What new members get</figcaption>
 		</figure>
 	</Card.Content>
 </Card.Root>

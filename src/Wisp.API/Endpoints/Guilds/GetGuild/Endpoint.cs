@@ -1,7 +1,9 @@
 using FastEndpoints;
+using FastEndpoints.Mcp;
 
 using Microsoft.AspNetCore.Builder;
 
+using Wisp.API.Auth.ApiKeys;
 using Wisp.API.Discord;
 using Wisp.Discord.Features.Guilds;
 
@@ -14,6 +16,12 @@ internal sealed class Endpoint(IGuildDataService guildDataService, IGuildMemberS
     {
         Get("/");
         Group<Guilds>();
+        this.AllowApiKeys();
+        this.McpTool(
+            "get_guild",
+            "Get a server's name, description, icon, banner, owner and creation date, with its member count for "
+            + "each of the last 7 days.",
+            t => t.Hints = new() { ReadOnly = true, Idempotent = true });
         Summary(s => s.Summary = "Get guild");
         Description(d => d.WithName("Get guild"));
     }

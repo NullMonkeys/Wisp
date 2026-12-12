@@ -19,7 +19,6 @@
 		enabled: boolean;
 		create: Member[];
 		temp: Member[] | null;
-		caption: string;
 		ms: number;
 	};
 
@@ -30,44 +29,15 @@
 	const on = { enabled: true, create: [], temp: null };
 
 	const steps: Step[] = [
-		{ target: 'rest', ...off, caption: 'Every feature has its own page', ms: 1600 },
-		{ target: 'switch', ...off, caption: 'Turn on Temp Voice', ms: 1000 },
-		{
-			target: 'switch',
-			click: true,
-			...on,
-			caption: 'Wisp adds [+] Create channel to your server',
-			ms: 2400
-		},
-		{ target: 'rest', ...on, create: [alex], caption: 'Alex joins [+] Create channel', ms: 1600 },
-		{
-			target: 'rest',
-			...on,
-			temp: [alex],
-			caption: "Alex's channel shows up in the dashboard live",
-			ms: 2400
-		},
-		{
-			target: 'rest',
-			...on,
-			temp: [alex, sam],
-			caption: 'So does everyone who joins it',
-			ms: 2200
-		},
-		{
-			target: 'rest',
-			...on,
-			caption: 'Once the last person leaves, the channel is deleted',
-			ms: 2400
-		},
-		{ target: 'switch', ...on, caption: 'Turn it off any time', ms: 1000 },
-		{
-			target: 'switch',
-			click: true,
-			...off,
-			caption: 'and Wisp removes what it added',
-			ms: 2400
-		}
+		{ target: 'rest', ...off, ms: 1600 },
+		{ target: 'switch', ...off, ms: 1000 },
+		{ target: 'switch', click: true, ...on, ms: 2400 },
+		{ target: 'rest', ...on, create: [alex], ms: 1600 },
+		{ target: 'rest', ...on, temp: [alex], ms: 2400 },
+		{ target: 'rest', ...on, temp: [alex, sam], ms: 2200 },
+		{ target: 'rest', ...on, ms: 2400 },
+		{ target: 'switch', ...on, ms: 1000 },
+		{ target: 'switch', click: true, ...off, ms: 2400 }
 	];
 
 	let index = $state(0);
@@ -179,7 +149,7 @@
 	</ul>
 {/snippet}
 
-<figure class="flex w-full flex-col gap-3 select-none">
+<div class="flex w-full flex-col select-none">
 	<div
 		class="grid gap-3 text-sm lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-0"
 		role="img"
@@ -363,19 +333,7 @@
 			</div>
 		</div>
 	</div>
-
-	<figcaption class="grid h-6 text-sm text-muted-foreground" aria-hidden="true">
-		{#key step.caption}
-			<span
-				class="[grid-area:1/1]"
-				in:fade={{ duration: 200, delay: 150 }}
-				out:fade={{ duration: 150 }}
-			>
-				{step.caption}
-			</span>
-		{/key}
-	</figcaption>
-</figure>
+</div>
 
 <style>
 	.pointer {

@@ -1,9 +1,11 @@
 using FastEndpoints;
+using FastEndpoints.Mcp;
 
 using Microsoft.AspNetCore.Builder;
 
 using NetCord;
 
+using Wisp.API.Auth.ApiKeys;
 using Wisp.API.Discord;
 
 namespace Wisp.API.Endpoints.Guilds.GetGuildChannels;
@@ -15,6 +17,11 @@ internal sealed class Endpoint(IGuildDataService guildDataService)
     {
         Get("channels");
         Group<Guilds>();
+        this.AllowApiKeys();
+        this.McpTool(
+            "list_guild_channels",
+            "List a server's channels, grouped by type: categories, text, voice, announcement, stage, forum and media.",
+            t => t.Hints = new() { ReadOnly = true, Idempotent = true });
         Summary(s => s.Summary = "Get guild channels");
         Description(d => d.WithName("Get guild channels"));
     }

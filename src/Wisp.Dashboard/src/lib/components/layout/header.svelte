@@ -38,13 +38,15 @@
 
 <svelte:window bind:scrollY />
 
-<header
-	class={[
-		'sticky top-0 z-40 flex h-12 w-full items-center justify-center transition-colors duration-200',
-		scrolled ? 'bg-background/80 backdrop-blur' : 'bg-transparent'
-	]}
->
-	<div class="mx-auto flex w-full max-w-250 items-center justify-between px-4">
+<header class="sticky top-0 z-40 flex h-12 w-full items-center justify-center px-2">
+	<div
+		class={[
+			'mx-auto flex h-12 w-full max-w-250 items-center justify-between rounded-xl border px-4 transition-all duration-200',
+			scrolled
+				? 'translate-y-2 border-border bg-background/80 backdrop-blur'
+				: 'border-transparent bg-transparent'
+		]}
+	>
 		<div class="flex items-center gap-6">
 			<a href={resolve('/(site)')} class="flex items-center gap-2 font-semibold">
 				<Logo class="size-8" sizes="32px" />
@@ -52,7 +54,12 @@
 			</a>
 			<nav class="hidden items-center gap-4 text-sm text-muted-foreground sm:flex">
 				{#each links as link (link.href)}
-					<a href={link.href} rel="external" class="transition-colors hover:text-foreground">
+					<a
+						href={link.href}
+						target="_blank"
+						rel="external noopener"
+						class="transition-colors hover:text-foreground"
+					>
 						{link.text}
 					</a>
 				{/each}
@@ -110,11 +117,4 @@
 			</DropdownMenu.Root>
 		{/if}
 	</div>
-	<div
-		aria-hidden="true"
-		class={[
-			'pointer-events-none absolute inset-x-0 top-full h-[5px] transition-opacity duration-200 pixel-edge',
-			scrolled ? 'opacity-100' : 'opacity-0'
-		]}
-	></div>
 </header>

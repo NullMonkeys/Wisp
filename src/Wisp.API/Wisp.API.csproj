@@ -13,10 +13,10 @@
     <ItemGroup>
         <PackageReference Include="AspNet.Security.OAuth.Discord" />
         <PackageReference Include="FastEndpoints" />
+        <PackageReference Include="FastEndpoints.Mcp" />
         <PackageReference Include="FastEndpoints.OpenApi" />
         <PackageReference Include="JetBrains.Annotations" />
         <PackageReference Include="Scalar.AspNetCore" />
-
     </ItemGroup>
 
     <ItemGroup>

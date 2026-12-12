@@ -7,6 +7,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
+using Wisp.API.Auth.ApiKeys;
 using Wisp.Discord.Features.TempVoice;
 
 namespace Wisp.API.Endpoints.Guilds.Features.TempVoice.StreamTempVoice;
@@ -23,6 +24,7 @@ internal sealed class Endpoint(
     {
         Get("/events");
         Group<TempVoice>();
+        this.AllowApiKeys();
         Summary(s => s.Summary = "Stream temp voice events");
         Description(d => d
             .WithName("Stream temp voice events")

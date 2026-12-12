@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type {
+	ApiKeyDto,
 	GetCurrentUserResponse,
 	GetGuildChannelsResponse,
 	GetGuildResponse,
@@ -13,6 +14,7 @@ import type {
 	UserGuildDto
 } from '../../src/lib/api/v1/types.gen';
 import {
+	apiKey,
 	CATEGORY_ID,
 	guild,
 	guildChannels,
@@ -72,6 +74,10 @@ export class MockApi {
 	liveChannels = new Map<string, TempChannelInfo[]>();
 	/** HTTP status the event stream answers with, per guild (default 200) */
 	streamStatus = new Map<string, number>();
+	apiKeys: ApiKeyDto[] = [];
+	apiKeyLimit = 10;
+	/** the full key the next created API key gets */
+	nextApiKey = 'wisp_3f9a1c7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a';
 
 	readonly log: RecordedRequest[] = [];
 	readonly streamConnections: string[] = [];
@@ -217,7 +223,39 @@ export class MockApi {
 
 		if (!this.user && route !== 'GET guilds/:id/invite') return unauthorized();
 
+		const deleteKey = /^DELETE users\/@me\/api-keys\/([^/]+)$/.exec(route);
+		if (deleteKey) {
+			const before = this.apiKeys.length;
+			this.apiKeys = this.apiKeys.filter((k) => k.id !== deleteKey[1]);
+			return this.apiKeys.length < before ? { status: 204 } : notFound();
+		}
+
 		switch (route) {
+			case 'GET users/@me/api-keys':
+				return { status: 200, body: { keys: this.apiKeys, limit: this.apiKeyLimit } };
+			case 'POST users/@me/api-keys': {
+				const request = body as {
+					name?: string;
+					expiresInDays?: number | null;
+				};
+				const name = request.name?.trim() ?? '';
+				if (!name) {
+					return {
+						status: 400,
+						body: { ...problem(400), errors: [{ name: 'name', reason: 'Give the key a name.' }] }
+					};
+				}
+				const key = this.nextApiKey;
+				const created = apiKey(`k${this.apiKeys.length + 1}`, name, {
+					prefix: key.slice(0, 13),
+					createdAt: new Date().toISOString(),
+					expiresAt: request.expiresInDays
+						? new Date(Date.now() + request.expiresInDays * 86_400_000).toISOString()
+						: null
+				});
+				this.apiKeys = [created, ...this.apiKeys];
+				return { status: 201, body: { key, apiKey: created } };
+			}
 			case 'GET guilds/:id/invite':
 				return page(`Add Wisp to server ${id} (mock)`);
 			case 'GET guilds/:id': {

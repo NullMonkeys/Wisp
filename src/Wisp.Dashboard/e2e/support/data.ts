@@ -1,4 +1,5 @@
 import type {
+	ApiKeyDto,
 	GetCurrentUserResponse,
 	GetGuildChannelsResponse,
 	GetGuildResponse,
@@ -153,4 +154,18 @@ export const tempChannel = (
 	ownerId,
 	createdAt: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
 	members
+});
+
+export const apiKey = (
+	id: string,
+	name: string,
+	overrides: Partial<ApiKeyDto> = {}
+): ApiKeyDto => ({
+	id,
+	name,
+	prefix: `wisp_${id.padEnd(8, '0').slice(0, 8)}`,
+	createdAt: '2026-01-05T09:00:00Z',
+	expiresAt: null,
+	lastUsedAt: null,
+	...overrides
 });
