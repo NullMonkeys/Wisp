@@ -14,7 +14,10 @@ public sealed class TempVoiceEventBusTests(DiscordFixture fixture)
     {
         Id = 7,
         Name = "Alex",
-        AvatarUrl = "https://cdn.discordapp.com/a.png"
+        AvatarUrl = "https://cdn.discordapp.com/a.png",
+        Muted = false,
+        Deafened = false,
+        Streaming = false,
     };
 
     public static TheoryData<TempVoiceEvent> Events => new()
@@ -36,6 +39,7 @@ public sealed class TempVoiceEventBusTests(DiscordFixture fixture)
         new TempVoiceEvent.ChannelDeleted(4),
         new TempVoiceEvent.MemberJoined(4, Alex),
         new TempVoiceEvent.MemberLeft(4, 7),
+        new TempVoiceEvent.MemberUpdated(4, Alex with { Muted = true, Deafened = true, Streaming = true }),
     };
 
     [Theory]

@@ -139,10 +139,18 @@ export const joinRolesConfig = (
 	...overrides
 });
 
-export const member = (id: string, name: string): VoiceMember => ({
+export const member = (
+	id: string,
+	name: string,
+	status: Partial<Pick<VoiceMember, 'muted' | 'deafened' | 'streaming'>> = {}
+): VoiceMember => ({
 	id,
 	name,
-	avatarUrl: `https://cdn.wisp.test/avatars/${id}.png`
+	avatarUrl: `https://cdn.wisp.test/avatars/${id}.png`,
+	muted: false,
+	deafened: false,
+	streaming: false,
+	...status
 });
 
 export const tempChannel = (

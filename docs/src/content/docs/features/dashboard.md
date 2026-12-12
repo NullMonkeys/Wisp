@@ -27,7 +27,8 @@ The sidebar switches between servers and features.
 
 - **Overview**: the server's member count over the last 7 days. Wisp counts members once a
   day, just after midnight UTC, so the chart fills in over the first week.
-- **[Temp Voice](/features/temp-voice/)**: turn it on or off, and see the temp channels live.
+- **[Temp Voice](/features/temp-voice/)**: turn it on or off, and see the temp channels live:
+  who's in them, and who's muted, deafened or streaming.
 - **[Join Roles](/features/join-roles/)**: pick the roles new members get, and turn it on or off.
 - **Component Builder** is coming soon.
 

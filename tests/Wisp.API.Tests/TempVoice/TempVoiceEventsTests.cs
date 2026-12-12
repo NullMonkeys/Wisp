@@ -23,7 +23,7 @@ public sealed class TempVoiceEventsTests(WispApp app) : TestBaseWithAssemblyFixt
     {
         var (session, guildId) = await app.LoginAsManagerAsync();
         var hubId = RandomId.Next();
-        var channel = Channel(RandomId.Next(), "Gaming", Member(RandomId.Next(), "Alex"));
+        var channel = Channel(RandomId.Next(), "Gaming", Member(RandomId.Next(), "Alex", muted: true, streaming: true));
         app.Snapshots.GetAsync(guildId, Arg.Any<CancellationToken>()).Returns(new TempVoiceEvent.Snapshot(
             new TempVoiceConfig { GuildId = guildId, Enabled = true, ChannelId = hubId },
             [channel]));
@@ -46,6 +46,9 @@ public sealed class TempVoiceEventsTests(WispApp app) : TestBaseWithAssemblyFixt
         member.GetProperty("id").GetString().ShouldBe(Id(channel.Members[0].Id));
         member.GetProperty("name").GetString().ShouldBe("Alex");
         member.GetProperty("avatarUrl").GetString().ShouldBe(channel.Members[0].AvatarUrl);
+        member.GetProperty("muted").GetBoolean().ShouldBeTrue();
+        member.GetProperty("deafened").GetBoolean().ShouldBeFalse();
+        member.GetProperty("streaming").GetBoolean().ShouldBeTrue();
     }
 
     [Fact]
@@ -62,6 +65,7 @@ public sealed class TempVoiceEventsTests(WispApp app) : TestBaseWithAssemblyFixt
         // stream subscribes before it sends the snapshot, so these can't get lost
         await Bus.PublishAsync(guildId, new TempVoiceEvent.ChannelCreated(Channel(channelId, "Gaming")), Ct);
         await Bus.PublishAsync(guildId, new TempVoiceEvent.MemberJoined(channelId, alex), Ct);
+        await Bus.PublishAsync(guildId, new TempVoiceEvent.MemberUpdated(channelId, alex with { Muted = true }), Ct);
         await Bus.PublishAsync(guildId, new TempVoiceEvent.ChannelUpdated(channelId, "Ranked"), Ct);
         await Bus.PublishAsync(guildId, new TempVoiceEvent.MemberLeft(channelId, alex.Id), Ct);
         await Bus.PublishAsync(guildId, new TempVoiceEvent.ChannelDeleted(channelId), Ct);
@@ -69,20 +73,22 @@ public sealed class TempVoiceEventsTests(WispApp app) : TestBaseWithAssemblyFixt
             new TempVoiceEvent.ConfigUpdated(new TempVoiceConfig { GuildId = guildId, Enabled = false }), Ct);
 
         var events = new List<JsonElement>();
-        for (var i = 0; i < 6; i++) events.Add((await stream.NextAsync(Ct)).Json);
+        for (var i = 0; i < 7; i++) events.Add((await stream.NextAsync(Ct)).Json);
 
         events.Select(e => e.GetProperty("type").GetString()).ShouldBe(
         [
-            "channel.created", "member.joined", "channel.updated", "member.left", "channel.deleted", "config.updated"
+            "channel.created", "member.joined", "member.updated", "channel.updated", "member.left", "channel.deleted",
+            "config.updated"
         ]);
 
         events[0].GetProperty("channel").GetProperty("id").GetString().ShouldBe(Id(channelId));
         events[1].GetProperty("channelId").GetString().ShouldBe(Id(channelId));
         events[1].GetProperty("member").GetProperty("id").GetString().ShouldBe(Id(alex.Id));
-        events[2].GetProperty("name").GetString().ShouldBe("Ranked");
-        events[3].GetProperty("userId").GetString().ShouldBe(Id(alex.Id));
-        events[4].GetProperty("channelId").GetString().ShouldBe(Id(channelId));
-        events[5].GetProperty("config").GetProperty("enabled").GetBoolean().ShouldBeFalse();
+        events[2].GetProperty("member").GetProperty("muted").GetBoolean().ShouldBeTrue();
+        events[3].GetProperty("name").GetString().ShouldBe("Ranked");
+        events[4].GetProperty("userId").GetString().ShouldBe(Id(alex.Id));
+        events[5].GetProperty("channelId").GetString().ShouldBe(Id(channelId));
+        events[6].GetProperty("config").GetProperty("enabled").GetBoolean().ShouldBeFalse();
     }
 
     [Fact]
@@ -125,11 +131,14 @@ public sealed class TempVoiceEventsTests(WispApp app) : TestBaseWithAssemblyFixt
         Members = members,
     };
 
-    private static VoiceMember Member(ulong id, string name) => new()
+    private static VoiceMember Member(ulong id, string name, bool muted = false, bool streaming = false) => new()
     {
         Id = id,
         Name = name,
         AvatarUrl = $"https://cdn.discordapp.com/avatars/{id}/a.png",
+        Muted = muted,
+        Deafened = false,
+        Streaming = streaming,
     };
 
     private static string Id(ulong id) => id.ToString(CultureInfo.InvariantCulture);

@@ -38,6 +38,31 @@ public sealed class TempVoiceSnapshotTests(DiscordFixture fixture)
     }
 
     [Fact]
+    public async Task Shows_who_is_muted_deafened_or_streaming()
+    {
+        var guild = await fixture.CreateTempVoiceGuildAsync();
+        var alex = guild.AddMember("alex");
+        var mia = guild.AddMember("mia");
+        var sam = guild.AddMember("sam");
+        var room = await guild.AddTempChannelAsync(alex, "Alex's room");
+        guild.Connect(alex, room, s => s.SelfStreamExists = true);
+        guild.Connect(mia, room, s => (s.IsSelfMuted, s.IsSelfDeafened) = (true, true));
+        guild.Connect(sam, room, s => s.IsMuted = true);
+
+        var snapshot = await SnapshotAsync(guild.Id);
+
+        snapshot.Channels.ShouldHaveSingleItem().Members
+            .Select(m => (m.Id, m.Muted, m.Deafened, m.Streaming))
+            .ShouldBe(
+            [
+                (alex.Id, false, false, true),
+                (mia.Id, true, true, false),
+                (sam.Id, true, false, false),
+            ],
+            ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Uses_the_channel_names_discord_has_now()
     {
         var guild = await fixture.CreateTempVoiceGuildAsync();

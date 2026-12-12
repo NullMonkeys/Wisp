@@ -65,7 +65,10 @@ const { TempVoiceStream } = await import('./temp-voice.svelte');
 const member = (id: string, name = `Member ${id}`): VoiceMember => ({
 	id,
 	name,
-	avatarUrl: `https://cdn/${id}.png`
+	avatarUrl: `https://cdn/${id}.png`,
+	muted: false,
+	deafened: false,
+	streaming: false
 });
 
 const channel = (id: string, members: VoiceMember[] = []): TempChannelInfo => ({
@@ -234,6 +237,18 @@ describe('events', () => {
 		expect(live.channels?.[0].members.map((m) => m.id)).toEqual(['u2']);
 	});
 
+	it('updates the status of a member in the channel, and no one else', async () => {
+		const connection = await connectWith([channel('c1', [member('u1'), member('u2')])]);
+
+		connection.send(
+			{ type: 'member.updated', channelId: 'c1', member: { ...member('u2'), muted: true } },
+			{ type: 'member.updated', channelId: 'c1', member: { ...member('u3'), streaming: true } }
+		);
+		await flush();
+
+		expect(live.channels?.[0].members).toEqual([member('u1'), { ...member('u2'), muted: true }]);
+	});
+
 	it('ignores events for channels it does not know', async () => {
 		const connection = await connectWith([channel('c1', [member('u1')])]);
 
@@ -241,7 +256,8 @@ describe('events', () => {
 			{ type: 'channel.updated', channelId: 'nope', name: 'x' },
 			{ type: 'channel.deleted', channelId: 'nope' },
 			{ type: 'member.joined', channelId: 'nope', member: member('u2') },
-			{ type: 'member.left', channelId: 'nope', userId: 'u1' }
+			{ type: 'member.left', channelId: 'nope', userId: 'u1' },
+			{ type: 'member.updated', channelId: 'nope', member: { ...member('u1'), muted: true } }
 		);
 		await flush();
 

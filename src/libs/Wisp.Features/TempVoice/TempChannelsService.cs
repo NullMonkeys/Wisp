@@ -100,6 +100,25 @@ internal sealed partial class TempChannelsService(
         LogDeleted(channelId, oldState.GuildId);
     }
 
+    public async Task UserUpdatedAsync(
+        VoiceState oldState,
+        VoiceState state,
+        CancellationToken ct = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(state.GuildId);
+        ArgumentOutOfRangeException.ThrowIfZero(state.UserId);
+
+        if (state.ChannelId is not { } channelId) return;
+
+        var guild = gatewayClient.Cache.Guilds.GetValueOrDefault(state.GuildId);
+        var member = state.ToVoiceMember(guild);
+        if (member == oldState.ToVoiceMember(guild)) return;
+
+        if (!await IsTempChannelAsync(channelId, ct)) return;
+
+        await eventBus.PublishAsync(state.GuildId, new TempVoiceEvent.MemberUpdated(channelId, member), ct);
+    }
+
     public async Task ChannelUpdatedAsync(
         IGuildChannel channel,
         CancellationToken ct = default)

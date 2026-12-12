@@ -127,6 +127,12 @@ export class TempVoiceStream {
 				if (channel) channel.members = channel.members.filter((m) => m.id !== event.userId);
 				break;
 			}
+			case 'member.updated': {
+				const channel = channels.find((c) => c.id === event.channelId);
+				const index = channel?.members.findIndex((m) => m.id === event.member.id) ?? -1;
+				if (channel && index !== -1) channel.members[index] = event.member;
+				break;
+			}
 		}
 	}
 }

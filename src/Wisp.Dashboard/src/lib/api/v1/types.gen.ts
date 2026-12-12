@@ -209,7 +209,9 @@ export type TempVoiceEvent = ({
     type: 'member.joined';
 } & TempVoiceEventTempVoiceEventMemberJoined) | ({
     type: 'member.left';
-} & TempVoiceEventTempVoiceEventMemberLeft);
+} & TempVoiceEventTempVoiceEventMemberLeft) | ({
+    type: 'member.updated';
+} & TempVoiceEventTempVoiceEventMemberUpdated);
 
 export type TempVoiceEventTempVoiceEventChannelCreated = {
     type?: 'channel.created';
@@ -246,6 +248,12 @@ export type TempVoiceEventTempVoiceEventMemberLeft = {
     type?: 'member.left';
     channelId: string;
     userId: string;
+};
+
+export type TempVoiceEventTempVoiceEventMemberUpdated = {
+    type?: 'member.updated';
+    channelId: string;
+    member: VoiceMember;
 };
 
 export type TempVoiceEventTempVoiceEventSnapshot = {
@@ -294,6 +302,9 @@ export type VoiceMember = {
     id: string;
     name: string;
     avatarUrl: string;
+    muted: boolean;
+    deafened: boolean;
+    streaming: boolean;
 };
 
 export type LoginData = {

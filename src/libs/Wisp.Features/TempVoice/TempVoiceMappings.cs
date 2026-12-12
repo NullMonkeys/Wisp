@@ -8,13 +8,6 @@ internal static class TempVoiceMappings
     extension(GuildUser user)
     {
         public string GetDisplayName() => user.Nickname ?? user.GlobalName ?? user.Username;
-
-        private VoiceMember ToVoiceMember() => new()
-        {
-            Id = user.Id,
-            Name = user.GetDisplayName(),
-            AvatarUrl = (user.GetGuildAvatarUrl() ?? user.GetAvatarUrl() ?? user.DefaultAvatarUrl).ToString(),
-        };
     }
 
     extension(VoiceState state)
@@ -23,11 +16,17 @@ internal static class TempVoiceMappings
         {
             var user = state.User ?? guild?.Users.GetValueOrDefault(state.UserId);
 
-            return user?.ToVoiceMember() ?? new VoiceMember
+            return new VoiceMember
             {
                 Id = state.UserId,
-                Name = state.UserId.ToString(),
-                AvatarUrl = ImageUrl.DefaultUserAvatar(state.UserId).ToString(),
+                Name = user?.GetDisplayName() ?? state.UserId.ToString(),
+                AvatarUrl = (user?.GetGuildAvatarUrl()
+                             ?? user?.GetAvatarUrl()
+                             ?? user?.DefaultAvatarUrl
+                             ?? ImageUrl.DefaultUserAvatar(state.UserId)).ToString(),
+                Muted = state.IsMuted || state.IsSelfMuted,
+                Deafened = state.IsDeafened || state.IsSelfDeafened,
+                Streaming = state.SelfStreamExists is true,
             };
         }
     }
