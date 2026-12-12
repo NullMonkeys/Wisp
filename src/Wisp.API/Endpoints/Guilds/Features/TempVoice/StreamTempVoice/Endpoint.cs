@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
 using Wisp.API.Auth.ApiKeys;
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.TempVoice;
 
 namespace Wisp.API.Endpoints.Guilds.Features.TempVoice.StreamTempVoice;
 

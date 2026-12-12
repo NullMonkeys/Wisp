@@ -15,7 +15,7 @@ using NetCord.Services.ComponentInteractions;
 
 using Quartz;
 
-using Wisp.Discord;
+using Wisp.Features;
 using Wisp.Gateway.Common;
 using Wisp.Gateway.Features.Guilds;
 
@@ -36,7 +36,7 @@ public static class Extensions
             builder.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
             builder.AddDiscordHealthChecks();
-            builder.AddDiscordServices();
+            builder.AddFeatures();
 
             builder.Services.AddDiscordGateway(options =>
             {

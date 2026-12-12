@@ -20,7 +20,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\libs\Wisp.Discord\Wisp.Discord.csproj" />
+        <ProjectReference Include="..\libs\Wisp.Features\Wisp.Features.csproj" />
         <ProjectReference Include="..\libs\Wisp.Persistence\Wisp.Persistence.csproj" />
         <ProjectReference Include="..\libs\Wisp.Redis\Wisp.Redis.csproj" />
     </ItemGroup>

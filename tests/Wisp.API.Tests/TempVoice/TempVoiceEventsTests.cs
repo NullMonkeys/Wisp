@@ -5,7 +5,7 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 
 using Wisp.API.Tests.Infrastructure;
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.TempVoice;
 using Wisp.Testing;
 
 // ReSharper disable SuggestVarOrType_DeconstructionDeclarations

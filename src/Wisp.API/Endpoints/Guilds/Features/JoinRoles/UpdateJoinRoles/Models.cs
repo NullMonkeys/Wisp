@@ -5,7 +5,7 @@ using FluentValidation;
 using JetBrains.Annotations;
 
 using Wisp.API.Common;
-using Wisp.Discord.Features.JoinRoles;
+using Wisp.Features.JoinRoles;
 
 namespace Wisp.API.Endpoints.Guilds.Features.JoinRoles.UpdateJoinRoles;
 

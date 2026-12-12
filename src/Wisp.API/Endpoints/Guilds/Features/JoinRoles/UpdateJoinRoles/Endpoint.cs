@@ -6,7 +6,7 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Builder;
 
 using Wisp.API.Auth.ApiKeys;
-using Wisp.Discord.Features.JoinRoles;
+using Wisp.Features.JoinRoles;
 
 namespace Wisp.API.Endpoints.Guilds.Features.JoinRoles.UpdateJoinRoles;
 

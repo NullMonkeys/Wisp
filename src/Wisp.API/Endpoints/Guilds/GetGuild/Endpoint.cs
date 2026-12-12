@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Builder;
 
 using Wisp.API.Auth.ApiKeys;
 using Wisp.API.Discord;
-using Wisp.Discord.Features.Guilds;
+using Wisp.Features.Guilds;
 
 namespace Wisp.API.Endpoints.Guilds.GetGuild;
 

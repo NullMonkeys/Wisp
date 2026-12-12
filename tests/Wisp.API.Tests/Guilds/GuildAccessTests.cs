@@ -2,7 +2,7 @@ using System.Net;
 
 using Wisp.API.Discord.DTOs;
 using Wisp.API.Tests.Infrastructure;
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.TempVoice;
 using Wisp.Testing;
 
 using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;

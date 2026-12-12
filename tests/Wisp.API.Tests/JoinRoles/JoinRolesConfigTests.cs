@@ -3,7 +3,7 @@ using System.Net;
 using System.Text.Json;
 
 using Wisp.API.Tests.Infrastructure;
-using Wisp.Discord.Features.JoinRoles;
+using Wisp.Features.JoinRoles;
 using Wisp.Testing;
 
 using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;

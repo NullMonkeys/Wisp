@@ -11,8 +11,8 @@ using Wisp.API.Auth.Discord;
 using Wisp.API.Discord;
 using Wisp.API.Discord.DTOs;
 using Wisp.API.Updates;
-using Wisp.Discord.Features.JoinRoles;
-using Wisp.Discord.Features.TempVoice;
+using Wisp.Features.JoinRoles;
+using Wisp.Features.TempVoice;
 using Wisp.Persistence;
 using Wisp.Testing;
 
