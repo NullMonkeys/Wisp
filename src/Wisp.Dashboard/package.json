@@ -34,7 +34,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tabler/icons-svelte": "^3.55.0",
 		"@tailwindcss/vite": "^4.3.5",
-		"@tanstack/table-core": "^8.21.3",
+		"@tanstack/table-core": "^9.0.0",
 		"@types/node": "^26",
 		"bits-ui": "^2.24.0",
 		"cn": "^0.5.2",
