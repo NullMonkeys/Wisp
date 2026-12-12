@@ -3,12 +3,12 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 
+using Wisp.API.Common;
+using Wisp.API.Endpoints.Guilds.Features.TempVoice;
 using Wisp.API.Tests.Infrastructure;
 using Wisp.Testing;
 
-using GetTempVoice = Wisp.API.Endpoints.Guilds.Features.TempVoice.GetTempVoice;
 using TempVoiceEntity = Wisp.Persistence.Entities.TempVoice;
-using ToggleTempVoice = Wisp.API.Endpoints.Guilds.Features.TempVoice.ToggleTempVoice;
 
 // ReSharper disable SuggestVarOrType_DeconstructionDeclarations
 
@@ -32,8 +32,8 @@ public sealed class TempVoiceConfigTests(WispApp app) : TestBaseWithAssemblyFixt
         });
 
         var (rsp, config) = await session.Client
-            .GETAsync<GetTempVoice.Endpoint, GetTempVoice.Request, JsonElement>(
-                new GetTempVoice.Request { GuildId = guildId });
+            .GETAsync<GetTempVoice, GuildRequest, JsonElement>(
+                new GuildRequest { GuildId = guildId });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         config.GetProperty("enabled").GetBoolean().ShouldBeTrue();
@@ -51,8 +51,8 @@ public sealed class TempVoiceConfigTests(WispApp app) : TestBaseWithAssemblyFixt
             .Returns(new TempVoiceEntity { GuildId = guildId });
 
         var (_, config) = await session.Client
-            .GETAsync<GetTempVoice.Endpoint, GetTempVoice.Request, JsonElement>(
-                new GetTempVoice.Request { GuildId = guildId });
+            .GETAsync<GetTempVoice, GuildRequest, JsonElement>(
+                new GuildRequest { GuildId = guildId });
 
         config.GetProperty("enabled").GetBoolean().ShouldBeFalse();
         config.GetProperty("categoryId").ValueKind.ShouldBe(JsonValueKind.Null);
@@ -73,8 +73,8 @@ public sealed class TempVoiceConfigTests(WispApp app) : TestBaseWithAssemblyFixt
         });
 
         var (rsp, config) = await session.Client
-            .PUTAsync<ToggleTempVoice.Endpoint, ToggleTempVoice.Request, JsonElement>(
-                new ToggleTempVoice.Request { GuildId = guildId, Enabled = true });
+            .PUTAsync<ToggleTempVoice, ToggleTempVoiceRequest, JsonElement>(
+                new ToggleTempVoiceRequest { GuildId = guildId, Enabled = true });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         config.GetProperty("enabled").GetBoolean().ShouldBeTrue();
@@ -91,8 +91,8 @@ public sealed class TempVoiceConfigTests(WispApp app) : TestBaseWithAssemblyFixt
             .Returns(new TempVoiceEntity { GuildId = guildId, Enabled = false });
 
         var (rsp, config) = await session.Client
-            .PUTAsync<ToggleTempVoice.Endpoint, ToggleTempVoice.Request, JsonElement>(
-                new ToggleTempVoice.Request { GuildId = guildId, Enabled = false });
+            .PUTAsync<ToggleTempVoice, ToggleTempVoiceRequest, JsonElement>(
+                new ToggleTempVoiceRequest { GuildId = guildId, Enabled = false });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         config.GetProperty("enabled").GetBoolean().ShouldBeFalse();

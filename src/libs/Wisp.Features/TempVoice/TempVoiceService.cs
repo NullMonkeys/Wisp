@@ -75,7 +75,7 @@ internal sealed partial class TempVoiceService(
         await dbContext.SaveChangesAsync(ct);
         LogEnabled(guildId, categoryId, tempVoice.ChannelId);
 
-        await eventBus.PublishAsync(guildId, new TempVoiceEvent.ConfigUpdated(tempVoice.ToConfig()), ct);
+        await eventBus.PublishAsync(guildId, new TempVoiceEvent.ConfigUpdated(TempVoiceConfig.From(tempVoice)), ct);
 
         return tempVoice;
     }
@@ -109,7 +109,7 @@ internal sealed partial class TempVoiceService(
         await dbContext.SaveChangesAsync(ct);
         LogDisabled(guildId);
 
-        await eventBus.PublishAsync(guildId, new TempVoiceEvent.ConfigUpdated(tempVoice.ToConfig()), ct);
+        await eventBus.PublishAsync(guildId, new TempVoiceEvent.ConfigUpdated(TempVoiceConfig.From(tempVoice)), ct);
 
         return tempVoice;
     }

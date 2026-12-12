@@ -25,7 +25,7 @@ internal sealed class TempVoiceSnapshotService(
             .Where(x => x.GuildId == guildId)
             .ToListAsync(ct);
 
-        var configInfo = config?.ToConfig() ?? new TempVoiceConfig { GuildId = guildId };
+        var configInfo = config is null ? new TempVoiceConfig { GuildId = guildId } : TempVoiceConfig.From(config);
 
         if (!gatewayClient.Cache.Guilds.TryGetValue(guildId, out var guild))
         {

@@ -7,9 +7,9 @@ using NetCord;
 using NetCord.Rest;
 
 using Wisp.Features.Guilds;
+using Wisp.Features.HealthChecks;
 using Wisp.Features.JoinRoles;
 using Wisp.Features.TempVoice;
-using Wisp.Features.HealthChecks;
 
 namespace Wisp.Features;
 

@@ -27,6 +27,17 @@ export type ChannelDto = {
     nsfw?: boolean;
 };
 
+export type ChannelListResponse = {
+    total: number;
+    categories: IReadOnlyListOfChannelDto;
+    text: IReadOnlyListOfChannelDto;
+    voice: IReadOnlyListOfChannelDto;
+    announcement: IReadOnlyListOfChannelDto;
+    stage: IReadOnlyListOfChannelDto;
+    forum: IReadOnlyListOfChannelDto;
+    media: IReadOnlyListOfChannelDto;
+};
+
 export type ChannelType = 'TextGuildChannel' | 'DMChannel' | 'VoiceGuildChannel' | 'GroupDMChannel' | 'CategoryChannel' | 'AnnouncementGuildChannel' | 'AnnouncementGuildThread' | 'PublicGuildThread' | 'PrivateGuildThread' | 'StageGuildChannel' | 'DirectoryGuildChannel' | 'ForumGuildChannel' | 'MediaForumGuildChannel' | 'ApplicationGuildChannel';
 
 export type CreateApiKeyRequest = {
@@ -50,9 +61,21 @@ export type EmojiDto = {
     managed: boolean;
 };
 
-export type GetCurrentUserGuildsResponse = {
+export type EmojiListResponse = {
     total: number;
-    guilds: IReadOnlyCollectionOfUserGuildDto;
+    emojis: IReadOnlyListOfEmojiDto;
+};
+
+export type GuildResponse = {
+    id: string;
+    ownerId: string;
+    name: string;
+    description?: null | string;
+    iconUrl?: null | string;
+    bannerUrl?: null | string;
+    preferredLocale: string;
+    createdAt?: string;
+    memberStats: IReadOnlyListOfMemberStat;
 };
 
 export type IReadOnlyCollectionOfUserGuildDto = Array<UserGuildDto>;
@@ -74,6 +97,13 @@ export type IReadOnlyListOfTempChannelInfo = Array<TempChannelInfo>;
 export type IReadOnlyListOfUInt64 = Array<string>;
 
 export type IReadOnlyListOfVoiceMember = Array<VoiceMember>;
+
+export type JoinRolesDto = {
+    enabled?: boolean;
+    roleIds: IReadOnlyListOfUInt64;
+    botRoleId?: null | string;
+    updatedAt?: string;
+};
 
 export type MemberStat = {
     date: DateOnly;
@@ -114,94 +144,6 @@ export type ProblemDetails = {
     }>;
 };
 
-export type Request10 = {
-    enabled?: boolean;
-    roleIds: IReadOnlyListOfUInt64;
-};
-
-export type Request7 = {
-    enabled?: boolean;
-};
-
-export type Response = {
-    id: string;
-    username: string;
-    globalName?: null | string;
-    avatarUrl: string;
-};
-
-export type Response10 = {
-    enabled?: boolean;
-    roleIds: IReadOnlyListOfUInt64;
-    updatedAt?: string;
-};
-
-export type Response11 = {
-    enabled?: boolean;
-    roleIds: IReadOnlyListOfUInt64;
-    botRoleId?: null | string;
-    updatedAt?: string;
-};
-
-export type Response2 = {
-    current: string;
-    latest: null | string;
-    updateAvailable: boolean;
-    releaseUrl: null | string;
-};
-
-export type Response3 = {
-    total: number;
-    stickers: IReadOnlyListOfStickerDto;
-};
-
-export type Response4 = {
-    total: number;
-    roles: IReadOnlyListOfRoleDto;
-};
-
-export type Response5 = {
-    total: number;
-    emojis: IReadOnlyListOfEmojiDto;
-};
-
-export type Response6 = {
-    total: number;
-    categories: IReadOnlyListOfChannelDto;
-    text: IReadOnlyListOfChannelDto;
-    voice: IReadOnlyListOfChannelDto;
-    announcement: IReadOnlyListOfChannelDto;
-    stage: IReadOnlyListOfChannelDto;
-    forum: IReadOnlyListOfChannelDto;
-    media: IReadOnlyListOfChannelDto;
-};
-
-export type Response7 = {
-    memberStats: IReadOnlyListOfMemberStat;
-    id?: string;
-    ownerId?: string;
-    name?: string;
-    description?: null | string;
-    iconUrl?: null | string;
-    bannerUrl?: null | string;
-    preferredLocale?: string;
-    createdAt?: string;
-};
-
-export type Response8 = {
-    enabled?: boolean;
-    categoryId?: null | string;
-    channelId?: null | string;
-    updatedAt?: string;
-};
-
-export type Response9 = {
-    enabled?: boolean;
-    categoryId?: null | string;
-    channelId?: null | string;
-    updatedAt?: string;
-};
-
 export type RoleDto = {
     id: string;
     name: string;
@@ -214,6 +156,11 @@ export type RoleDto = {
     mentionable: boolean;
 };
 
+export type RoleListResponse = {
+    total: number;
+    roles: IReadOnlyListOfRoleDto;
+};
+
 export type StickerDto = {
     id: string;
     name: string;
@@ -224,6 +171,11 @@ export type StickerDto = {
 };
 
 export type StickerFormat = 'Png' | 'APng' | 'Lottie' | 'Gif';
+
+export type StickerListResponse = {
+    total: number;
+    stickers: IReadOnlyListOfStickerDto;
+};
 
 export type TempChannelInfo = {
     id: string;
@@ -302,12 +254,40 @@ export type TempVoiceEventTempVoiceEventSnapshot = {
     channels: IReadOnlyListOfTempChannelInfo;
 };
 
+export type ToggleTempVoiceRequest = {
+    enabled?: boolean;
+};
+
+export type UpdateJoinRolesRequest = {
+    enabled?: boolean;
+    roleIds: IReadOnlyListOfUInt64;
+};
+
+export type UserDto = {
+    id: string;
+    username: string;
+    globalName?: null | string;
+    avatarUrl: string;
+};
+
 export type UserGuildDto = {
     id: string;
     name: string;
     iconUrl?: null | string;
     canManage: boolean;
     botJoined?: boolean;
+};
+
+export type UserGuildListResponse = {
+    total: number;
+    guilds: IReadOnlyCollectionOfUserGuildDto;
+};
+
+export type VersionDto = {
+    current: string;
+    latest: null | string;
+    updateAvailable: boolean;
+    releaseUrl: null | string;
 };
 
 export type VoiceMember = {
@@ -401,7 +381,7 @@ export type GetGuildResponses = {
     /**
      * Success
      */
-    200: Response7;
+    200: GuildResponse;
 };
 
 export type GetGuildResponse = GetGuildResponses[keyof GetGuildResponses];
@@ -440,7 +420,7 @@ export type GetGuildChannelsResponses = {
     /**
      * Success
      */
-    200: Response6;
+    200: ChannelListResponse;
 };
 
 export type GetGuildChannelsResponse = GetGuildChannelsResponses[keyof GetGuildChannelsResponses];
@@ -479,7 +459,7 @@ export type GetGuildEmojisResponses = {
     /**
      * Success
      */
-    200: Response5;
+    200: EmojiListResponse;
 };
 
 export type GetGuildEmojisResponse = GetGuildEmojisResponses[keyof GetGuildEmojisResponses];
@@ -540,13 +520,13 @@ export type GetJoinRolesConfigResponses = {
     /**
      * Success
      */
-    200: Response11;
+    200: JoinRolesDto;
 };
 
 export type GetJoinRolesConfigResponse = GetJoinRolesConfigResponses[keyof GetJoinRolesConfigResponses];
 
 export type UpdateJoinRolesData = {
-    body: Request10;
+    body: UpdateJoinRolesRequest;
     path: {
         id: string;
     };
@@ -579,7 +559,7 @@ export type UpdateJoinRolesResponses = {
     /**
      * Success
      */
-    200: Response10;
+    200: JoinRolesDto;
 };
 
 export type UpdateJoinRolesResponse = UpdateJoinRolesResponses[keyof UpdateJoinRolesResponses];
@@ -618,7 +598,7 @@ export type GetGuildRolesResponses = {
     /**
      * Success
      */
-    200: Response4;
+    200: RoleListResponse;
 };
 
 export type GetGuildRolesResponse = GetGuildRolesResponses[keyof GetGuildRolesResponses];
@@ -657,7 +637,7 @@ export type GetGuildStickersResponses = {
     /**
      * Success
      */
-    200: Response3;
+    200: StickerListResponse;
 };
 
 export type GetGuildStickersResponse = GetGuildStickersResponses[keyof GetGuildStickersResponses];
@@ -696,13 +676,13 @@ export type GetTempVoiceConfigResponses = {
     /**
      * Success
      */
-    200: Response9;
+    200: TempVoiceConfig;
 };
 
 export type GetTempVoiceConfigResponse = GetTempVoiceConfigResponses[keyof GetTempVoiceConfigResponses];
 
 export type ToggleTempVoiceData = {
-    body: Request7;
+    body: ToggleTempVoiceRequest;
     path: {
         id: string;
     };
@@ -735,7 +715,7 @@ export type ToggleTempVoiceResponses = {
     /**
      * Success
      */
-    200: Response8;
+    200: TempVoiceConfig;
 };
 
 export type ToggleTempVoiceResponse = ToggleTempVoiceResponses[keyof ToggleTempVoiceResponses];
@@ -811,7 +791,7 @@ export type GetCurrentUserResponses = {
     /**
      * Success
      */
-    200: Response;
+    200: UserDto;
 };
 
 export type GetCurrentUserResponse = GetCurrentUserResponses[keyof GetCurrentUserResponses];
@@ -966,10 +946,10 @@ export type GetCurrentUserGuildsResponses = {
     /**
      * Success
      */
-    200: GetCurrentUserGuildsResponse;
+    200: UserGuildListResponse;
 };
 
-export type GetCurrentUserGuildsResponse2 = GetCurrentUserGuildsResponses[keyof GetCurrentUserGuildsResponses];
+export type GetCurrentUserGuildsResponse = GetCurrentUserGuildsResponses[keyof GetCurrentUserGuildsResponses];
 
 export type GetVersionData = {
     body?: never;
@@ -995,7 +975,7 @@ export type GetVersionResponses = {
     /**
      * Success
      */
-    200: Response2;
+    200: VersionDto;
 };
 
 export type GetVersionResponse = GetVersionResponses[keyof GetVersionResponses];

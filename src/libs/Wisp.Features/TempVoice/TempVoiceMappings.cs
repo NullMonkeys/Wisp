@@ -1,8 +1,6 @@
 using NetCord;
 using NetCord.Gateway;
 
-using TempVoiceEntity = Wisp.Persistence.Entities.TempVoice;
-
 namespace Wisp.Features.TempVoice;
 
 internal static class TempVoiceMappings
@@ -32,17 +30,5 @@ internal static class TempVoiceMappings
                 AvatarUrl = ImageUrl.DefaultUserAvatar(state.UserId).ToString(),
             };
         }
-    }
-
-    extension(TempVoiceEntity entity)
-    {
-        public TempVoiceConfig ToConfig() => new()
-        {
-            GuildId = entity.GuildId,
-            Enabled = entity.Enabled,
-            CategoryId = entity.CategoryId,
-            ChannelId = entity.ChannelId,
-            UpdatedAt = entity.UpdatedAt,
-        };
     }
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 
 using Wisp.API.Tests.Infrastructure;
@@ -39,7 +38,7 @@ public sealed class LogoutTests(WispApp app) : TestBaseWithAssemblyFixture<WispA
     public async Task Forgets_the_cached_discord_data_of_the_user()
     {
         var session = await app.LoginAsync();
-        var userId = session.User.Id.ToString(CultureInfo.InvariantCulture);
+        var userId = session.User.Id;
 
         await session.Client.PostAsync("/api/v1/auth/logout", null, Ct);
 

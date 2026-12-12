@@ -90,8 +90,8 @@ public sealed class WispApp : AppFixture<Program>
         var userId = user.Id.ToString(CultureInfo.InvariantCulture);
         var token = $"access-token-{userId}";
 
-        Users.GetCurrentUserAsync(userId, token, Arg.Any<CancellationToken>()).Returns(user);
-        Users.GetCurrentUserGuildsAsync(userId, token, Arg.Any<CancellationToken>()).Returns(guilds ?? []);
+        Users.GetCurrentUserAsync(user.Id, token, Arg.Any<CancellationToken>()).Returns(user);
+        Users.GetCurrentUserGuildsAsync(user.Id, token, Arg.Any<CancellationToken>()).Returns(guilds ?? []);
 
         var cookie = await Sessions.CreateCookieAsync(
             Services, userId, user.Username, withAccessToken ? token : null);

@@ -1,5 +1,3 @@
-using System.Security.Claims;
-
 using FastEndpoints;
 
 using Microsoft.AspNetCore.Authentication;
@@ -7,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
+using Wisp.API.Auth;
 using Wisp.API.Discord;
 
 namespace Wisp.API.Endpoints.Auth;
@@ -27,8 +26,7 @@ internal sealed class Logout(IUserService userService) : EndpointWithoutRequest
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (userId is not null)
+        if (User.DiscordUserId is { } userId)
         {
             await userService.InvalidateCacheAsync(userId, ct);
         }

@@ -22,12 +22,12 @@ internal sealed class UserService(HybridCache cache, GatewayClient gatewayClient
         LocalCacheExpiration = TimeSpan.FromSeconds(1)
     };
 
-    private static string UserTag(string userId) => $"users:{userId}";
-    private static string UserKey(string userId) => $"users:{userId}:current";
-    private static string GuildsKey(string userId) => $"users:{userId}:guilds";
+    private static string UserTag(ulong userId) => $"users:{userId}";
+    private static string UserKey(ulong userId) => $"users:{userId}:current";
+    private static string GuildsKey(ulong userId) => $"users:{userId}:guilds";
 
     public ValueTask<UserDto> GetCurrentUserAsync(
-        string userId,
+        ulong userId,
         string token,
         CancellationToken ct = default)
     {
@@ -56,7 +56,7 @@ internal sealed class UserService(HybridCache cache, GatewayClient gatewayClient
     }
 
     public async ValueTask<IReadOnlyCollection<UserGuildDto>> GetCurrentUserGuildsAsync(
-        string userId,
+        ulong userId,
         string token,
         CancellationToken ct = default)
     {
@@ -99,7 +99,7 @@ internal sealed class UserService(HybridCache cache, GatewayClient gatewayClient
     }
 
     public async ValueTask InvalidateCacheAsync(
-        string userId,
+        ulong userId,
         CancellationToken ct = default)
     {
         await cache.RemoveByTagAsync(UserTag(userId), ct);

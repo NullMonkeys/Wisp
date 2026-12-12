@@ -2,12 +2,12 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 
+using Wisp.API.Common;
 using Wisp.API.Discord.DTOs;
+using Wisp.API.Endpoints.Guilds;
 using Wisp.API.Tests.Infrastructure;
 using Wisp.Persistence.Entities;
 using Wisp.Testing;
-
-using GetGuild = Wisp.API.Endpoints.Guilds.GetGuild;
 
 // ReSharper disable SuggestVarOrType_DeconstructionDeclarations
 
@@ -34,8 +34,8 @@ public sealed class GetGuildTests(WispApp app) : TestBaseWithAssemblyFixture<Wis
         });
 
         var (rsp, guild) =
-            await session.Client.GETAsync<GetGuild.Endpoint, GetGuild.Request, JsonElement>(
-                new GetGuild.Request { GuildId = guildId });
+            await session.Client.GETAsync<GetGuild, GuildRequest, JsonElement>(
+                new GuildRequest { GuildId = guildId });
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         guild.GetProperty("id").GetString().ShouldBe(guildId.ToString(CultureInfo.InvariantCulture));
@@ -64,8 +64,8 @@ public sealed class GetGuildTests(WispApp app) : TestBaseWithAssemblyFixture<Wis
             return Task.CompletedTask;
         });
 
-        var (_, guild) = await session.Client.GETAsync<GetGuild.Endpoint, GetGuild.Request, JsonElement>(
-            new GetGuild.Request { GuildId = guildId });
+        var (_, guild) = await session.Client.GETAsync<GetGuild, GuildRequest, JsonElement>(
+            new GuildRequest { GuildId = guildId });
 
         var stats = guild.GetProperty("memberStats").EnumerateArray()
             .Select(s => (s.GetProperty("date").GetString(), s.GetProperty("memberCount").GetInt32()))
@@ -83,8 +83,8 @@ public sealed class GetGuildTests(WispApp app) : TestBaseWithAssemblyFixture<Wis
         var (session, guildId) = await app.LoginAsManagerAsync();
         StubGuild(guildId);
 
-        var (_, guild) = await session.Client.GETAsync<GetGuild.Endpoint, GetGuild.Request, JsonElement>(
-            new GetGuild.Request { GuildId = guildId });
+        var (_, guild) = await session.Client.GETAsync<GetGuild, GuildRequest, JsonElement>(
+            new GuildRequest { GuildId = guildId });
 
         var stats = guild.GetProperty("memberStats").EnumerateArray().ToList();
         stats.Count.ShouldBe(7);
@@ -104,8 +104,8 @@ public sealed class GetGuildTests(WispApp app) : TestBaseWithAssemblyFixture<Wis
             return Task.CompletedTask;
         });
 
-        var (_, guild) = await session.Client.GETAsync<GetGuild.Endpoint, GetGuild.Request, JsonElement>(
-            new GetGuild.Request { GuildId = guildId });
+        var (_, guild) = await session.Client.GETAsync<GetGuild, GuildRequest, JsonElement>(
+            new GuildRequest { GuildId = guildId });
 
         guild.GetProperty("memberStats").EnumerateArray()
             .ShouldAllBe(s => s.GetProperty("memberCount").GetInt32() == 0);

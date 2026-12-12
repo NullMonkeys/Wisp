@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 
+using TempVoiceEntity = Wisp.Persistence.Entities.TempVoice;
+
 namespace Wisp.Features.TempVoice;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
@@ -39,6 +41,15 @@ public sealed record TempVoiceConfig
     public ulong? ChannelId { get; set; }
 
     public DateTimeOffset UpdatedAt { get; init; }
+
+    public static TempVoiceConfig From(TempVoiceEntity tempVoice) => new()
+    {
+        GuildId = tempVoice.GuildId,
+        Enabled = tempVoice.Enabled,
+        CategoryId = tempVoice.CategoryId,
+        ChannelId = tempVoice.ChannelId,
+        UpdatedAt = tempVoice.UpdatedAt,
+    };
 }
 
 public sealed record TempChannelInfo
