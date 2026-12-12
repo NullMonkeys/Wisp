@@ -17,7 +17,6 @@ using Quartz;
 
 using Wisp.Features;
 using Wisp.Gateway.Common;
-using Wisp.Gateway.Features.Guilds;
 
 namespace Wisp.Gateway;
 
@@ -53,8 +52,6 @@ public static class Extensions
                 options.ResultHandler = new WispApplicationCommandResultHandler<ApplicationCommandContext>());
             builder.Services.AddComponentInteractions<ButtonInteraction, ButtonInteractionContext>(options =>
                 options.ResultHandler = new WispComponentInteractionResultHandler<ButtonInteractionContext>());
-
-            builder.Services.AddGuilds();
 
             return builder;
         }

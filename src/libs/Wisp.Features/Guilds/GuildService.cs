@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 using Wisp.Persistence;
 
-namespace Wisp.Gateway.Features.Guilds;
+namespace Wisp.Features.Guilds;
 
 internal sealed partial class GuildService(
     ILogger<GuildService> logger,

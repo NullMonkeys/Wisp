@@ -5,7 +5,7 @@ using Wisp.Persistence.Entities;
 
 namespace Wisp.Persistence.Configurations;
 
-internal sealed class TempVoicePreferencesConfiguration : IEntityTypeConfiguration<TempVoicePreference>
+internal sealed class TempVoicePreferenceConfiguration : IEntityTypeConfiguration<TempVoicePreference>
 {
     public void Configure(EntityTypeBuilder<TempVoicePreference> builder)
     {

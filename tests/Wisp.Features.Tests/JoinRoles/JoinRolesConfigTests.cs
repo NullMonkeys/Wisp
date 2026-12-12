@@ -48,6 +48,20 @@ public sealed class JoinRolesConfigTests(DiscordFixture fixture)
     }
 
     [Fact]
+    public async Task Remembers_when_it_was_last_changed()
+    {
+        var guild = await CreateGuildAsync();
+        await UpdateAsync(guild, false, []);
+        await fixture.QueryAsync(db => db.Database.ExecuteSqlAsync(
+            $"UPDATE join_roles SET updated_at = now() - interval '1 day' WHERE guild_id = {(long)guild.Id}"));
+
+        await UpdateAsync(guild, true, []);
+
+        var saved = await LoadAsync(guild);
+        saved!.UpdatedAt.ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(-1));
+    }
+
+    [Fact]
     public async Task Can_switch_off_and_clear_the_roles_without_asking_discord()
     {
         var guild = await CreateGuildAsync();

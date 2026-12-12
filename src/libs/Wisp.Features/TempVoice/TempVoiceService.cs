@@ -34,12 +34,18 @@ internal sealed partial class TempVoiceService(
             return tempVoice;
         }
 
-        tempVoice = new TempVoiceEntity { GuildId = guildId };
-        dbContext.TempVoice.Add(tempVoice);
-        await dbContext.SaveChangesAsync(ct);
-        LogConfigCreated(guildId);
+        var created = await dbContext
+            .Database
+            .ExecuteSqlAsync($"""
+                              INSERT INTO temp_voice (guild_id, enabled, created_at, updated_at)
+                              VALUES ({(long)guildId}, false, now(), now())
+                              ON CONFLICT (guild_id) DO NOTHING
+                              """, ct);
 
-        return tempVoice;
+        if (created > 0)
+            LogConfigCreated(guildId);
+
+        return await dbContext.TempVoice.FirstAsync(x => x.GuildId == guildId, ct);
     }
 
     public async ValueTask<TempVoiceEntity> EnableAsync(ulong guildId, CancellationToken ct = default)
@@ -56,7 +62,7 @@ internal sealed partial class TempVoiceService(
         }
 
         var channel = tempVoice.ChannelId is { } channelId
-            ? await restClient.GetChannelAsync(channelId, ct) as IVoiceGuildChannel
+            ? await restClient.GetChannelOrDefaultAsync(channelId, ct) as IVoiceGuildChannel
             : null;
 
         if (channel is null)

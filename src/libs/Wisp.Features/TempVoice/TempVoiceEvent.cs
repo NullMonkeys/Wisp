@@ -35,10 +35,10 @@ public abstract record TempVoiceEvent
 public sealed record TempVoiceConfig
 {
     public required ulong GuildId { get; init; }
-    public bool Enabled { get; set; }
+    public bool Enabled { get; init; }
 
-    public ulong? CategoryId { get; set; }
-    public ulong? ChannelId { get; set; }
+    public ulong? CategoryId { get; init; }
+    public ulong? ChannelId { get; init; }
 
     public DateTimeOffset UpdatedAt { get; init; }
 

@@ -19,7 +19,6 @@ internal sealed partial class JoinRolesService(
     RestClient restClient,
     WispDbContext dbContext) : IJoinRolesService
 {
-    private const int UnknownMemberCode = 10007;
     private const string AuditLogReason = "Join roles";
 
     public async ValueTask<JoinRolesEntity> GetAsync(ulong guildId, CancellationToken ct = default)
@@ -165,7 +164,7 @@ internal sealed partial class JoinRolesService(
                 ct);
             LogAssigned(missing.Count, user.Id, user.GuildId);
         }
-        catch (RestException e) when (e.Error?.Code == UnknownMemberCode)
+        catch (RestException e) when (e.Error?.Code == DiscordErrorCodes.UnknownMember)
         {
             LogMemberLeft(user.Id, user.GuildId);
         }

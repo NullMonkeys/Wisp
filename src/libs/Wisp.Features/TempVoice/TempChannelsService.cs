@@ -168,7 +168,7 @@ internal sealed partial class TempChannelsService(
         if (nameChanged)
         {
             var owner = guild?.Users.GetValueOrDefault(ownerId) ??
-                        await GetGuildUserAsync(channel.GuildId, ownerId, ct);
+                        await restClient.GetGuildUserOrDefaultAsync(channel.GuildId, ownerId, ct);
             preference.Name = after.Name == GetChannelName(owner) ? null : after.Name;
         }
 
@@ -322,21 +322,9 @@ internal sealed partial class TempChannelsService(
     {
         if (guild?.Channels.GetValueOrDefault(channelId) is { } cached) return cached.PermissionOverwrites.Values;
 
-        return await restClient.GetChannelAsync(channelId, ct) is IGuildChannel channel
+        return await restClient.GetChannelOrDefaultAsync(channelId, ct) is IGuildChannel channel
             ? channel.PermissionOverwrites.Values
             : [];
-    }
-
-    private async Task<GuildUser?> GetGuildUserAsync(ulong guildId, ulong userId, CancellationToken ct)
-    {
-        try
-        {
-            return await restClient.GetGuildUserAsync(guildId, userId, cancellationToken: ct);
-        }
-        catch (RestException e) when (e.StatusCode == HttpStatusCode.NotFound)
-        {
-            return null;
-        }
     }
 
     private Task<bool> IsTempChannelAsync(ulong channelId, CancellationToken ct) =>

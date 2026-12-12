@@ -27,6 +27,18 @@ public sealed class TempVoiceServiceTests(DiscordFixture fixture)
     }
 
     [Fact]
+    public async Task Creates_one_config_when_first_asked_for_it_at_the_same_time()
+    {
+        var guild = await fixture.CreateGuildAsync();
+
+        var configs = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ =>
+            fixture.RunAsync<ITempVoiceService, TempVoiceEntity>(s => s.GetAsync(guild.Id).AsTask())));
+
+        configs.ShouldAllBe(c => c.GuildId == guild.Id && !c.Enabled);
+        (await fixture.QueryAsync(db => db.TempVoice.CountAsync(t => t.GuildId == guild.Id))).ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Turning_on_creates_the_category_and_the_hub_inside_it()
     {
         var guild = await fixture.CreateGuildAsync();

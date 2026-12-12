@@ -1,4 +1,4 @@
-namespace Wisp.Gateway.Features.Guilds;
+namespace Wisp.Features.Guilds;
 
 public interface IGuildService
 {
