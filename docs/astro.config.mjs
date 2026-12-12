@@ -54,6 +54,7 @@ export default defineConfig({
             { label: "Dashboard", slug: "features/dashboard" },
             { label: "Temp Voice", slug: "features/temp-voice" },
             { label: "Join Roles", slug: "features/join-roles" },
+            { label: "Workflows", slug: "features/workflows" },
             { label: "API keys", slug: "features/api-keys" },
           ],
         },

@@ -36,6 +36,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@tanstack/table-core": "^8.21.3",
 		"@types/node": "^26",
+		"@xyflow/svelte": "^2.1.0",
 		"bits-ui": "^2.24.0",
 		"cn": "^0.5.2",
 		"eslint": "^10.15.0",

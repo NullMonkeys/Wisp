@@ -1,0 +1,417 @@
+.wf-canvas {
+	--wf-trigger: oklch(0.769 0.188 70.08);
+	--wf-dot: color-mix(in oklch, var(--foreground) 16%, transparent);
+	--wf-canvas: color-mix(in oklch, var(--background) 96%, var(--foreground));
+	background-color: var(--wf-canvas);
+}
+
+.dark .wf-canvas {
+	--wf-trigger: oklch(0.828 0.189 84.429);
+	--wf-canvas: var(--background);
+}
+
+.wf-canvas .svelte-flow {
+	--xy-background-color: transparent;
+	background-color: var(--wf-canvas);
+	background-image:
+		linear-gradient(90deg, var(--wf-canvas) calc(100% - 2px), transparent 0),
+		linear-gradient(var(--wf-canvas) calc(100% - 2px), var(--wf-dot) 0);
+	background-size: 24px 24px;
+}
+
+.wf-canvas .svelte-flow__node {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.wf-node {
+	position: relative;
+	width: 216px;
+	border-radius: 7px;
+	background: var(--card);
+	color: var(--card-foreground);
+	font-size: 0.75rem;
+	line-height: 1.625;
+	box-shadow:
+		0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent),
+		0 8px 20px -12px rgb(0 0 0 / 0.35);
+	transition:
+		opacity 0.25s,
+		box-shadow 0.15s;
+}
+
+.wf-node.is-selected {
+	box-shadow:
+		0 0 0 1.5px var(--foreground),
+		0 12px 28px -12px rgb(0 0 0 / 0.45);
+}
+
+.wf-node.k-trigger {
+	box-shadow:
+		0 0 0 1.5px var(--wf-trigger),
+		0 8px 20px -12px rgb(0 0 0 / 0.35);
+}
+
+.wf-node.k-trigger.is-selected {
+	box-shadow:
+		0 0 0 2.5px var(--wf-trigger),
+		0 12px 28px -12px rgb(0 0 0 / 0.45);
+}
+
+.wf-node.is-problem,
+.wf-node.is-failed {
+	box-shadow:
+		0 0 0 1.5px var(--destructive),
+		0 8px 20px -12px rgb(0 0 0 / 0.35);
+}
+
+.wf-node.is-skipped {
+	opacity: 0.36;
+}
+
+.wf-head {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 10px 0 8px;
+	border-bottom: 1px solid var(--border);
+	border-radius: 7px 7px 0 0;
+}
+
+.k-condition .wf-head {
+	border-bottom-color: transparent;
+}
+
+.k-condition .wf-head::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	height: 2px;
+	background: repeating-linear-gradient(
+		90deg,
+		color-mix(in oklch, var(--foreground) 35%, transparent) 0 2px,
+		transparent 2px 4px
+	);
+}
+
+.wf-icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	border-radius: 5px;
+	background: var(--muted);
+}
+
+.wf-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.k-trigger .wf-icon {
+	background: color-mix(in oklch, var(--wf-trigger) 15%, transparent);
+	color: color-mix(in oklch, var(--wf-trigger) 70%, var(--foreground));
+	box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--wf-trigger) 55%, transparent);
+}
+
+.k-trigger .wf-kind {
+	color: color-mix(in oklch, var(--wf-trigger) 70%, var(--foreground));
+	opacity: 1;
+}
+
+.wf-name {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.wf-kind {
+	font-size: 0.59rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	opacity: 0.65;
+}
+
+.wf-title {
+	overflow: hidden;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.wf-rows {
+	padding: 6px 0;
+}
+
+.wf-row {
+	display: flex;
+	align-items: center;
+	height: 26px;
+}
+
+.wf-side {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 26px;
+	min-width: 0;
+}
+
+.wf-in {
+	flex: 1 1 auto;
+	padding-left: 12px;
+}
+
+.wf-out {
+	flex: none;
+	justify-content: flex-end;
+	padding: 0 12px 0 6px;
+}
+
+.wf-canvas .svelte-flow__handle.wf-pin {
+	display: grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	min-width: 0;
+	min-height: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--foreground);
+	transition: transform 0.15s;
+}
+
+.wf-canvas .svelte-flow__handle.wf-pin:hover {
+	transform: translate(var(--wf-shift, -50%), -50%) scale(1.25);
+}
+
+.wf-canvas .svelte-flow__handle-left.wf-pin {
+	--wf-shift: -50%;
+	left: 0;
+}
+
+.wf-canvas .svelte-flow__handle-right.wf-pin {
+	--wf-shift: 50%;
+	right: 0;
+}
+
+.wf-canvas .svelte-flow__handle.wf-pin.connectingto.valid {
+	transform: translate(var(--wf-shift), -50%) scale(1.4);
+}
+
+.wf-glyph {
+	display: block;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.wf-glyph path {
+	fill: var(--card);
+	stroke: currentColor;
+	stroke-width: 1.25;
+	stroke-linejoin: round;
+}
+
+.wf-glyph.is-on path {
+	fill: currentColor;
+}
+
+.wf-glyph.is-any:not(.is-on) path {
+	stroke-dasharray: 2 1.6;
+}
+
+.wf-label {
+	color: var(--muted-foreground);
+	font-size: 0.6875rem;
+	white-space: nowrap;
+}
+
+.wf-label.is-tpl {
+	color: var(--foreground);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.65rem;
+}
+
+.wf-chip {
+	min-width: 0;
+	max-width: 112px;
+	height: 18px;
+	padding: 0 6px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--muted);
+	font-size: 0.6875rem;
+	font-weight: 500;
+	line-height: 18px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.wf-chip.is-empty {
+	background: transparent;
+	color: var(--muted-foreground);
+	font-weight: 400;
+	box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.wf-foot {
+	height: 30px;
+	padding: 6px 10px 0;
+	overflow: hidden;
+	border-top: 1px dashed var(--border);
+	color: var(--muted-foreground);
+	font-size: 0.6875rem;
+	line-height: 16px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.wf-foot .is-tpl {
+	color: var(--foreground);
+	font-weight: 500;
+}
+
+.wf-foot .is-empty {
+	font-style: italic;
+}
+
+.wf-badge,
+.wf-flag {
+	position: absolute;
+	top: -9px;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	height: 18px;
+	border-radius: 999px;
+	font-size: 0.625rem;
+	font-weight: 600;
+	box-shadow: 0 0 0 2px var(--wf-canvas);
+}
+
+.wf-badge {
+	right: 10px;
+	padding: 0 6px;
+	background: var(--foreground);
+	color: var(--background);
+	font-variant-numeric: tabular-nums;
+}
+
+.wf-badge.is-fail,
+.wf-flag {
+	background: var(--destructive);
+	color: white;
+}
+
+.wf-flag {
+	left: -8px;
+	justify-content: center;
+	width: 18px;
+}
+
+.wf-badge svg,
+.wf-flag svg {
+	width: 11px;
+	height: 11px;
+}
+
+.wf-canvas .svelte-flow__edge-path,
+.wf-canvas .svelte-flow__connection-path {
+	fill: none;
+	stroke: color-mix(in oklch, var(--foreground) 42%, transparent);
+	stroke-width: 1.5;
+	stroke-dasharray: 2 2;
+}
+
+.wf-canvas .svelte-flow__edge.wf-exec .svelte-flow__edge-path {
+	stroke: color-mix(in oklch, var(--foreground) 78%, transparent);
+	stroke-width: 2;
+	stroke-dasharray: none;
+}
+
+.wf-canvas .svelte-flow__edge.selected .svelte-flow__edge-path {
+	stroke: var(--foreground);
+	stroke-width: 2.5;
+	stroke-dasharray: none;
+}
+
+.wf-canvas .svelte-flow__edge.wf-dim .svelte-flow__edge-path {
+	opacity: 0.25;
+}
+
+.wf-canvas .svelte-flow__edge.wf-path .svelte-flow__edge-path {
+	stroke: var(--foreground);
+	opacity: 1;
+}
+
+.wf-canvas .svelte-flow__controls {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 7px;
+	background: var(--background);
+	box-shadow:
+		0 0 0 1px var(--border),
+		0 6px 16px -8px rgb(0 0 0 / 0.3);
+}
+
+.wf-canvas .svelte-flow__controls-button {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 6px;
+	border: 0;
+	background: transparent;
+	color: var(--foreground);
+	cursor: pointer;
+}
+
+.wf-canvas .svelte-flow__controls-button:hover {
+	background: var(--muted);
+}
+
+.wf-canvas .svelte-flow__controls-button svg {
+	fill: currentColor;
+	max-width: 12px;
+	max-height: 12px;
+}
+
+.wf-canvas .svelte-flow__minimap {
+	overflow: hidden;
+	border-radius: 7px;
+	background: var(--background);
+	box-shadow:
+		0 0 0 1px var(--border),
+		0 6px 16px -8px rgb(0 0 0 / 0.3);
+}
+
+.wf-canvas .svelte-flow__minimap-node {
+	fill: color-mix(in oklch, var(--foreground) 26%, transparent);
+	stroke: none;
+}
+
+.wf-canvas .svelte-flow__minimap-node.wf-mini-trigger {
+	fill: var(--wf-trigger);
+}
+
+.wf-canvas .svelte-flow__minimap-mask {
+	fill: color-mix(in oklch, var(--foreground) 6%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wf-node,
+	.wf-canvas .svelte-flow__handle.wf-pin {
+		transition: none;
+	}
+}

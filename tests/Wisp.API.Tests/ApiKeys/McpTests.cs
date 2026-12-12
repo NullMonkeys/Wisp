@@ -17,12 +17,16 @@ public sealed class McpTests(WispApp app) : TestBaseWithAssemblyFixture<WispApp>
         "get_guild",
         "get_join_roles",
         "get_temp_voice",
+        "get_workflow",
         "list_guild_channels",
         "list_guild_emojis",
         "list_guild_roles",
         "list_guild_stickers",
         "list_guilds",
+        "list_workflow_runs",
+        "list_workflows",
         "toggle_temp_voice",
+        "toggle_workflow",
         "update_join_roles",
     ];
 

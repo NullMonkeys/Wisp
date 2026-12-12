@@ -17,13 +17,13 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211220918_AddApiKeys";
+    public override string LastMigrationId => "20261212183033_AddWorkflows";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -372,6 +372,143 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("users");
             });
 
+        modelBuilder.Entity("Wisp.Persistence.Entities.Workflow", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("description");
+
+                b.Property<string>("Draft")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
+                    .HasColumnName("draft");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean")
+                    .HasColumnName("enabled");
+
+                b.Property<long>("GuildId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("guild_id");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("name");
+
+                b.Property<string>("Published")
+                    .HasColumnType("jsonb")
+                    .HasColumnName("published");
+
+                b.Property<DateTimeOffset?>("PublishedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("published_at");
+
+                b.Property<string>("TriggerType")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("trigger_type");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_workflows");
+
+                b.HasIndex("GuildId", "TriggerType")
+                    .HasDatabaseName("ix_workflows_guild_id_trigger_type");
+
+                b.ToTable("workflows");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.WorkflowRun", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<TimeSpan>("Duration")
+                    .HasColumnType("interval")
+                    .HasColumnName("duration");
+
+                b.Property<long>("GuildId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("guild_id");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer")
+                    .HasColumnName("status");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("summary");
+
+                b.Property<bool>("Test")
+                    .HasColumnType("boolean")
+                    .HasColumnName("test");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid>("WorkflowId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("workflow_id");
+
+                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Steps", "Wisp.Persistence.Entities.WorkflowRun.Steps#WorkflowRunStep", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<bool>("Failed");
+
+                        b1.Property<int>("Milliseconds");
+
+                        b1.Property<string>("NodeId")
+                            .IsRequired();
+
+                        b1.Property<string>("Note");
+
+                        b1.Property<string>("Output");
+
+                        b1
+                            .ToJson("steps")
+                            .HasColumnType("jsonb");
+                    });
+
+                b.HasKey("Id")
+                    .HasName("pk_workflow_runs");
+
+                b.HasIndex("WorkflowId", "CreatedAt")
+                    .HasDatabaseName("ix_workflow_runs_workflow_id_created_at");
+
+                b.ToTable("workflow_runs");
+            });
+
         modelBuilder.Entity("Wisp.Persistence.Entities.ApiKey", b =>
             {
                 b.HasOne("Wisp.Persistence.Entities.User", "User")
@@ -440,6 +577,30 @@ partial class WispDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_temp_voice_preferences_guilds_guild_id");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.Workflow", b =>
+            {
+                b.HasOne("Wisp.Persistence.Entities.Guild", "Guild")
+                    .WithMany()
+                    .HasForeignKey("GuildId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_workflows_guilds_guild_id");
+
+                b.Navigation("Guild");
+            });
+
+        modelBuilder.Entity("Wisp.Persistence.Entities.WorkflowRun", b =>
+            {
+                b.HasOne("Wisp.Persistence.Entities.Workflow", "Workflow")
+                    .WithMany()
+                    .HasForeignKey("WorkflowId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_workflow_runs_workflows_workflow_id");
+
+                b.Navigation("Workflow");
             });
 
         modelBuilder.Entity("Wisp.Persistence.Entities.User", b =>

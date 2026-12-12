@@ -14,7 +14,7 @@
 	const sections: Record<string, string> = {
 		'/guilds/[id]/temp-voice': 'Temp Voice',
 		'/guilds/[id]/join-roles': 'Join Roles',
-		'/guilds/[id]/component-builder': 'Component Builder'
+		'/guilds/[id]/workflows': 'Workflows'
 	};
 
 	let scrollY = $state(0);

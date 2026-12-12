@@ -20,6 +20,9 @@ public sealed class WispDbContext(DbContextOptions<WispDbContext> options)
 
     public DbSet<JoinRoles> JoinRoles => Set<JoinRoles>();
 
+    public DbSet<Workflow> Workflows => Set<Workflow>();
+    public DbSet<WorkflowRun> WorkflowRuns => Set<WorkflowRun>();
+
     public DbSet<User> Users => Set<User>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
 

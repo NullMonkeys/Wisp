@@ -30,7 +30,7 @@ The sidebar switches between servers and features.
 - **[Temp Voice](/features/temp-voice/)**: turn it on or off, and see the temp channels live:
   who's in them, and who's muted, deafened or streaming.
 - **[Join Roles](/features/join-roles/)**: pick the roles new members get, and turn it on or off.
-- **Component Builder** is coming soon.
+- **[Workflows](/features/workflows/)**: build automations from triggers, conditions and actions.
 
 ## Settings
 

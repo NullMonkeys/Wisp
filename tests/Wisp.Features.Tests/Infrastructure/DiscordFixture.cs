@@ -10,6 +10,7 @@ using NetCord.Gateway;
 using NetCord.Rest;
 
 using Wisp.Features.TempVoice;
+using Wisp.Features.Workflows;
 using Wisp.Persistence;
 using Wisp.Redis;
 using Wisp.Testing;
@@ -29,6 +30,7 @@ public sealed class DiscordFixture : IAsyncLifetime
     private IHost _host = null!;
 
     public FakeDiscord Discord { get; } = new();
+    public RecordingScheduler Scheduler { get; } = new();
     public RestClient Rest { get; private set; } = null!;
     public GatewayClient Gateway { get; private set; } = null!;
     public IServiceProvider Services => _host.Services;
@@ -62,6 +64,7 @@ public sealed class DiscordFixture : IAsyncLifetime
             });
         builder.Services.AddSingleton(Rest);
         builder.Services.AddSingleton(Gateway);
+        builder.Services.AddSingleton<IWorkflowScheduler>(Scheduler);
 
         _host = builder.Build();
         await _host.MigrateDatabaseAsync();

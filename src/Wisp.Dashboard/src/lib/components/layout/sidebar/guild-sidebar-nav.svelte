@@ -1,12 +1,7 @@
 <script lang="ts">
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 
-	import {
-		IconComponents,
-		IconLayoutDashboard,
-		IconUserPlus,
-		IconVolume
-	} from '@tabler/icons-svelte';
+	import { IconLayoutDashboard, IconRoute, IconUserPlus, IconVolume } from '@tabler/icons-svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
@@ -19,7 +14,7 @@
 			| '/guilds/[id]'
 			| '/guilds/[id]/temp-voice'
 			| '/guilds/[id]/join-roles'
-			| '/guilds/[id]/component-builder';
+			| '/guilds/[id]/workflows';
 	};
 
 	const overview: NavItem = {
@@ -31,11 +26,7 @@
 	const features: NavItem[] = [
 		{ label: 'Temp Voice', icon: IconVolume, route: '/guilds/[id]/temp-voice' },
 		{ label: 'Join Roles', icon: IconUserPlus, route: '/guilds/[id]/join-roles' },
-		{
-			label: 'Component Builder',
-			icon: IconComponents,
-			route: '/guilds/[id]/component-builder'
-		}
+		{ label: 'Workflows', icon: IconRoute, route: '/guilds/[id]/workflows' }
 	];
 
 	// a feature's sub-pages keep its button highlighted; Overview only matches itself

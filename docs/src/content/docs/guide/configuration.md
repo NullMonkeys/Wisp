@@ -27,7 +27,7 @@ Wisp stops at startup if a required setting is missing.
 The setup is in [Getting started](/guide/getting-started/#1-create-the-discord-application).
 To recap what Wisp needs from it:
 
-- **Server Members Intent** turned on, on the **Bot** page
+- **Server Members Intent** and **Message Content Intent** turned on, on the **Bot** page
 - a redirect URL on the **OAuth2** page: your domain followed by `/api/v1/auth/callback`
 - **Administrator** permission in each server, which the invite link asks for. Wisp creates,
   moves and deletes channels and moves members between them.
