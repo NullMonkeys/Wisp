@@ -44,9 +44,23 @@ public abstract record WorkflowEvent(ulong GuildId, string TriggerType)
         : WorkflowEvent(GuildId, ScheduleType);
 }
 
-public sealed record WorkflowEmoji(ulong? Id, string Name)
+public sealed partial record WorkflowEmoji(ulong? Id, string Name, bool Animated = false)
 {
-    public string Text => Id is { } id ? $"<:{Name}:{id}>" : Name;
+    public string Text => Id is { } id ? $"<{(Animated ? "a" : "")}:{Name}:{id}>" : Name;
+
+    public static WorkflowEmoji? Parse(string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return null;
+        var custom = Custom().Match(text);
+        return custom.Success
+            ? new WorkflowEmoji(ulong.Parse(custom.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture),
+                custom.Groups[2].Value, custom.Groups[1].Length > 0)
+            : new WorkflowEmoji(null, text);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^<?(?:(a)?:)?(\w+):(\d+)>?$")]
+    private static partial System.Text.RegularExpressions.Regex Custom();
 
     public bool Matches(string picked)
     {

@@ -428,10 +428,11 @@ export type WorkflowPin = {
     label: string;
     required?: boolean;
     literal?: boolean;
+    picker?: null | WorkflowFieldKind;
     description?: null | string;
 };
 
-export type WorkflowPinType = 'Exec' | 'Member' | 'Channel' | 'Role' | 'Text' | 'Time' | 'Message' | 'Number' | 'Any';
+export type WorkflowPinType = 'Exec' | 'Member' | 'Channel' | 'Role' | 'Text' | 'Time' | 'Message' | 'Number' | 'Emoji' | 'Any';
 
 export type WorkflowRunDto = {
     id: string;

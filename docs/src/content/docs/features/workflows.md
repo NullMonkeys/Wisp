@@ -42,9 +42,13 @@ off, and Wisp never reacts to its own messages.
 | Condition | Asks |
 | --- | --- |
 | Has role | does the member have a role? |
+| User is | is the member one of the users you list by ID? |
 | Is a bot | is the member a bot? |
 | Time in server | did the member join more than a number of days ago? |
 | Account age | is the member's Discord account older than a number of days? |
+| Channel type | is the channel a text, voice, stage, announcement, forum, thread or category channel? |
+| People in voice | are at least, exactly or at most a number of people in a voice channel? |
+| Is in voice channel | is the member in a voice channel right now? |
 | Compare text | does the text contain, equal or start with a value? Case doesn't matter. |
 | Compare numbers | is one number bigger, smaller or equal to another, like the member count or the people in a voice channel? |
 | Random chance | Yes some percent of the time |
@@ -55,6 +59,8 @@ off, and Wisp never reacts to its own messages.
 - **Send message** in a channel
 - **Create channel**, text or voice, optionally private
 - **Add role** and **Remove role**
+- **Add reaction** to a message, with an emoji you type or one from a reaction trigger
+- **Remove all reactions** from a message
 
 Reaction added with Add role, and Reaction removed with Remove role, make reaction roles.
 
@@ -66,7 +72,7 @@ shape.
 
 Text fields can use placeholders. Writing `{member}` in a message adds a `{member}` input to the
 node; connect a member to it and Wisp mentions them. `{member.name}` writes their name instead,
-and `{channel}` links a channel. When an earlier step already gives a value with that name, Wisp
+`{channel}` links a channel, and `{emoji}` shows an emoji. When an earlier step already gives a value with that name, Wisp
 connects it for you.
 
 ## Drafts and publishing

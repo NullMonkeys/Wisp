@@ -15,7 +15,7 @@ public sealed class MessageReactionRemove(IWorkflowQueue queue, GatewayClient cl
         if (arg.GuildId is { } guildId && arg.UserId != client.Id)
         {
             queue.Enqueue(new WorkflowEvent.ReactionRemoved(
-                guildId, arg.ChannelId, arg.MessageId, arg.UserId, new WorkflowEmoji(arg.Emoji.Id, arg.Emoji.Name ?? "")));
+                guildId, arg.ChannelId, arg.MessageId, arg.UserId, new WorkflowEmoji(arg.Emoji.Id, arg.Emoji.Name ?? "", arg.Emoji.Animated)));
         }
 
         return ValueTask.CompletedTask;

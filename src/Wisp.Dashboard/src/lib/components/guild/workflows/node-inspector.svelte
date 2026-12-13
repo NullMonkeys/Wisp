@@ -79,13 +79,16 @@
 		return { id: edge.id, label: `${title} › ${edge.sourceHandle}` };
 	}
 
-	function pickerFor(kind: string) {
+	function pickerFor(kind: string, required = false) {
 		switch (kind) {
 			case 'Channel':
 			case 'TextChannel':
 				return { options: options.text, placeholder: 'Pick a channel' };
 			case 'VoiceChannel':
-				return { options: options.voice, placeholder: 'Any voice channel' };
+				return {
+					options: options.voice,
+					placeholder: required ? 'Pick a voice channel' : 'Any voice channel'
+				};
 			case 'Category':
 				return { options: options.categories, placeholder: 'No category' };
 			default:
@@ -144,8 +147,19 @@
 				}}
 			/>
 			<p class="text-[0.6875rem] text-muted-foreground">Or connect a number pin.</p>
+		{:else if pin.literal && pin.type === 'Emoji'}
+			<Input
+				id={dom(pin.id)}
+				class="w-28"
+				placeholder="👍"
+				value={text(pin.id)}
+				oninput={(e: Event) => set(pin.id, (e.currentTarget as HTMLInputElement).value)}
+			/>
+			<p class="text-[0.6875rem] text-muted-foreground">
+				Paste an emoji, or type a custom emoji’s name. Or connect an emoji pin.
+			</p>
 		{:else if pin.literal}
-			{@const picker = pickerFor(pin.type)}
+			{@const picker = pickerFor(pin.picker ?? pin.type, true)}
 			<FieldPicker
 				id={dom(pin.id)}
 				value={text(pin.id)}

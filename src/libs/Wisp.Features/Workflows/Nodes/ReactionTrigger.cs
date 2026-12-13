@@ -17,7 +17,7 @@ internal sealed class ReactionTrigger(bool added) : IWorkflowNode
             new("member", WorkflowPinType.Member, "member") { Description = "Who reacted" },
             new("channel", WorkflowPinType.Channel, "channel") { Description = "Where the message is" },
             new("message", WorkflowPinType.Message, "message") { Description = "The message" },
-            new("emoji", WorkflowPinType.Text, "emoji") { Description = "The emoji" },
+            new("emoji", WorkflowPinType.Emoji, "emoji") { Description = "The emoji" },
         ],
         Fields =
         [
@@ -47,7 +47,7 @@ internal sealed class ReactionTrigger(bool added) : IWorkflowNode
         ctx.Output("member", new WorkflowValue.Member(userId));
         ctx.Output("channel", new WorkflowValue.Channel(channelId));
         ctx.Output("message", new WorkflowValue.Message(channelId, messageId));
-        ctx.Output("emoji", new WorkflowValue.Text(emoji.Text));
+        ctx.Output("emoji", new WorkflowValue.Emoji(emoji));
         return ValueTask.FromResult(new NodeResult("then"));
     }
 

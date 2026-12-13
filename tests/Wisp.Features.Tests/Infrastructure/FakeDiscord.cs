@@ -109,6 +109,8 @@ public sealed class FakeDiscord : IRestRequestHandler
                 _members.TryGetValue(Id(u), out var m) ? Member(Id(u), m, RolesOf(Id(g), Id(u))) : UnknownMemberError(),
             ("GET", ["guilds", var g, "roles"]) => Roles(Id(g)),
             ("POST", ["channels", var c, "messages"]) => SendMessage(Id(c), body!.Value),
+            ("PUT", ["channels", _, "messages", _, "reactions", _, "@me"]) or ("DELETE", ["channels", _, "messages", _, "reactions"]) =>
+                new HttpResponseMessage(HttpStatusCode.NoContent),
             ("PUT", ["guilds", var g, "members", var u, "roles", var r]) =>
                 SetRole(Id(g), Id(u), roles => [.. roles.Append(Id(r)).Distinct()]),
             ("DELETE", ["guilds", var g, "members", var u, "roles", var r]) =>

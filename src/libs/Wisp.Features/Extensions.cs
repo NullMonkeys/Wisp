@@ -63,10 +63,16 @@ public static class Extensions
             builder.Services.AddScoped<IWorkflowNode, CompareNumbersCondition>();
             builder.Services.AddScoped<IWorkflowNode, ChanceCondition>();
             builder.Services.AddScoped<IWorkflowNode, CooldownCondition>();
+            builder.Services.AddScoped<IWorkflowNode, UserIdCondition>();
+            builder.Services.AddScoped<IWorkflowNode, ChannelTypeCondition>();
+            builder.Services.AddScoped<IWorkflowNode, VoiceCountCondition>();
+            builder.Services.AddScoped<IWorkflowNode, InVoiceCondition>();
             builder.Services.AddScoped<IWorkflowNode, SendMessageAction>();
             builder.Services.AddScoped<IWorkflowNode, CreateChannelAction>();
             builder.Services.AddScoped<IWorkflowNode, AddRoleAction>();
             builder.Services.AddScoped<IWorkflowNode, RemoveRoleAction>();
+            builder.Services.AddScoped<IWorkflowNode, AddReactionAction>();
+            builder.Services.AddScoped<IWorkflowNode, ClearReactionsAction>();
             return builder;
         }
     }

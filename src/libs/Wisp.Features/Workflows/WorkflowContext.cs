@@ -63,6 +63,10 @@ public sealed class WorkflowContext
         {
             value = new WorkflowValue.Number(raw.GetDouble());
         }
+        else if (value is null && typeof(T) == typeof(WorkflowValue.Emoji) && WorkflowEmoji.Parse(Field(pin, "")) is { } emoji)
+        {
+            value = new WorkflowValue.Emoji(emoji.Id is null && GuildEmoji(emoji.Name) is { } custom ? custom : emoji);
+        }
         else if (value is null && IdField(pin) is { } id)
         {
             value = typeof(T) == typeof(WorkflowValue.Channel) ? new WorkflowValue.Channel(id)
@@ -121,6 +125,15 @@ public sealed class WorkflowContext
         Guild?.Users.GetValueOrDefault(userId)
         ?? await _rest.GetGuildUserAsync(GuildId, userId, cancellationToken: ct);
 
+    public ulong? VoiceChannelOf(ulong userId) => Guild?.VoiceStates.GetValueOrDefault(userId)?.ChannelId;
+
+    public async ValueTask<IGuildChannel?> ChannelAsync(ulong channelId, CancellationToken ct)
+    {
+        if (Guild?.Channels.GetValueOrDefault(channelId) is { } cached) return cached;
+        if (Guild?.ActiveThreads.GetValueOrDefault(channelId) is { } thread) return thread;
+        return await _rest.GetChannelAsync(channelId, cancellationToken: ct) as IGuildChannel;
+    }
+
     public int PeopleIn(ulong channelId) =>
         Guild?.VoiceStates.Values.Count(x => x.ChannelId == channelId) ?? 0;
 
@@ -148,6 +161,7 @@ public sealed class WorkflowContext
             (WorkflowValue.Time t, _) => $"<t:{t.Value.ToUnixTimeSeconds()}:f>",
             (WorkflowValue.Message msg, _) => $"https://discord.com/channels/{GuildId}/{msg.ChannelId}/{msg.Id}",
             (WorkflowValue.Text text, _) => text.Value,
+            (WorkflowValue.Emoji emoji, _) => emoji.Value.Text,
             (WorkflowValue.Number number, _) => number.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
             _ => "",
         };
@@ -166,6 +180,14 @@ public sealed class WorkflowContext
         {
             return "channel";
         }
+    }
+
+    private WorkflowEmoji? GuildEmoji(string name)
+    {
+        name = name.Trim(':');
+        return Guild?.Emojis.Values.FirstOrDefault(x => x.Name == name) is { } e
+            ? new WorkflowEmoji(e.Id, e.Name, e.Animated)
+            : null;
     }
 
     private static string DisplayName(GuildUser user) => user.Nickname ?? user.GlobalName ?? user.Username;
