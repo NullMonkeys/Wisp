@@ -313,7 +313,7 @@
 				},
 				{
 					"id": "emoji",
-					"type": "Text",
+					"type": "Emoji",
 					"label": "emoji",
 					"required": false,
 					"literal": false,
@@ -388,7 +388,7 @@
 				},
 				{
 					"id": "emoji",
-					"type": "Text",
+					"type": "Emoji",
 					"label": "emoji",
 					"required": false,
 					"literal": false,
@@ -1154,6 +1154,252 @@
 			]
 		},
 		{
+			"type": "condition.user_id",
+			"kind": "Condition",
+			"title": "User is",
+			"description": "Checks whether a member is one of the users you list.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "ids",
+					"kind": "Text",
+					"label": "User IDs",
+					"help": "Separate several with commas. Turn on Developer Mode in Discord, then right-click someone and Copy User ID.",
+					"required": true,
+					"maxLength": 500,
+					"choices": []
+				}
+			]
+		},
+		{
+			"type": "condition.channel_type",
+			"kind": "Condition",
+			"title": "Channel type",
+			"description": "Checks what kind of channel a channel is.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": true,
+					"literal": false
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "type",
+					"kind": "Choice",
+					"label": "Is a",
+					"required": false,
+					"choices": [
+						{
+							"value": "text",
+							"label": "Text"
+						},
+						{
+							"value": "voice",
+							"label": "Voice"
+						},
+						{
+							"value": "stage",
+							"label": "Stage"
+						},
+						{
+							"value": "announcement",
+							"label": "Announcement"
+						},
+						{
+							"value": "forum",
+							"label": "Forum"
+						},
+						{
+							"value": "thread",
+							"label": "Thread"
+						},
+						{
+							"value": "category",
+							"label": "Category"
+						}
+					],
+					"default": "text"
+				}
+			]
+		},
+		{
+			"type": "condition.voice_count",
+			"kind": "Condition",
+			"title": "People in voice",
+			"description": "Checks how many people are in a voice channel.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": true,
+					"literal": true,
+					"picker": "VoiceChannel"
+				},
+				{
+					"id": "count",
+					"type": "Number",
+					"label": "people",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": [
+				{
+					"id": "op",
+					"kind": "Choice",
+					"label": "Is",
+					"required": false,
+					"choices": [
+						{
+							"value": "gte",
+							"label": "At least"
+						},
+						{
+							"value": "eq",
+							"label": "Exactly"
+						},
+						{
+							"value": "lte",
+							"label": "At most"
+						}
+					],
+					"default": "gte"
+				}
+			]
+		},
+		{
+			"type": "condition.in_voice",
+			"kind": "Condition",
+			"title": "Is in voice channel",
+			"description": "Checks whether a member is in a voice channel right now.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "member",
+					"type": "Member",
+					"label": "member",
+					"required": true,
+					"literal": false
+				},
+				{
+					"id": "channel",
+					"type": "Channel",
+					"label": "channel",
+					"required": true,
+					"literal": true,
+					"picker": "VoiceChannel"
+				}
+			],
+			"outputs": [
+				{
+					"id": "yes",
+					"type": "Exec",
+					"label": "Yes",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "no",
+					"type": "Exec",
+					"label": "No",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
 			"type": "action.send_message",
 			"kind": "Action",
 			"title": "Send message",
@@ -1369,6 +1615,79 @@
 					"label": "role",
 					"required": true,
 					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "action.add_reaction",
+			"kind": "Action",
+			"title": "Add reaction",
+			"description": "Reacts to a message with an emoji.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "message",
+					"type": "Message",
+					"label": "message",
+					"required": true,
+					"literal": false
+				},
+				{
+					"id": "emoji",
+					"type": "Emoji",
+					"label": "emoji",
+					"required": true,
+					"literal": true
+				}
+			],
+			"outputs": [
+				{
+					"id": "then",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				}
+			],
+			"fields": []
+		},
+		{
+			"type": "action.clear_reactions",
+			"kind": "Action",
+			"title": "Remove all reactions",
+			"description": "Takes every reaction off a message.",
+			"available": true,
+			"inputs": [
+				{
+					"id": "in",
+					"type": "Exec",
+					"label": "",
+					"required": false,
+					"literal": false
+				},
+				{
+					"id": "message",
+					"type": "Message",
+					"label": "message",
+					"required": true,
+					"literal": false
 				}
 			],
 			"outputs": [

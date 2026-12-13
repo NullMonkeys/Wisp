@@ -15,4 +15,6 @@ public abstract record WorkflowValue
     public sealed record Text(string Value) : WorkflowValue;
 
     public sealed record Number(double Value) : WorkflowValue;
+
+    public sealed record Emoji(WorkflowEmoji Value) : WorkflowValue;
 }

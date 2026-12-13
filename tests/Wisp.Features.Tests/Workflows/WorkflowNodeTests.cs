@@ -79,6 +79,117 @@ public sealed class WorkflowNodeTests(DiscordFixture fixture)
     }
 
     [Theory]
+    [InlineData("<:party:123>", 123ul, "party", false)]
+    [InlineData("<a:party:123>", 123ul, "party", true)]
+    [InlineData("party:123", 123ul, "party", false)]
+    [InlineData(" 🎮 ", null, "🎮", false)]
+    public void Parses_emojis(string text, ulong? id, string name, bool animated) =>
+        WorkflowEmoji.Parse(text).ShouldBe(new WorkflowEmoji(id, name, animated));
+
+    [Fact]
+    public async Task Reacts_back_and_clears_reactions()
+    {
+        var (guild, log) = await CreateGuildAsync();
+        var alex = guild.AddMember("alex");
+        await PublishAsync(guild.Id, new WorkflowGraph
+        {
+            Nodes =
+            [
+                Node("t", "trigger.reaction_add"),
+                Node("same", "action.add_reaction"),
+                Node("fixed", "action.add_reaction", ("emoji", "<:party:123>")),
+                Node("clear", "action.clear_reactions"),
+                Node("m", "action.send_message", ("channel", Id(log.Id)), ("content", "{emoji}")),
+            ],
+            Edges =
+            [
+                Wire("t", "then", "same", "in"),
+                Wire("same", "then", "fixed", "in"),
+                Wire("fixed", "then", "clear", "in"),
+                Wire("clear", "then", "m", "in"),
+                Wire("t", "message", "same", "message"),
+                Wire("t", "emoji", "same", "emoji"),
+                Wire("t", "message", "fixed", "message"),
+                Wire("t", "message", "clear", "message"),
+                Wire("t", "emoji", "m", "tpl:emoji"),
+            ],
+        });
+
+        await DispatchAsync(new WorkflowEvent.ReactionAdded(guild.Id, log.Id, 555, alex.Id, new WorkflowEmoji(9, "wave", true)));
+
+        fixture.Discord.RequestsFor(guild.Id).Where(r => r.Path.Contains("/reactions", StringComparison.Ordinal))
+            .Select(r => $"{r.Method} {Uri.UnescapeDataString(r.Path)}")
+            .ShouldBe([
+                $"PUT /channels/{log.Id}/messages/555/reactions/wave:9/@me",
+                $"PUT /channels/{log.Id}/messages/555/reactions/party:123/@me",
+                $"DELETE /channels/{log.Id}/messages/555/reactions",
+            ]);
+        fixture.Discord.MessagesIn(log.Id).ShouldHaveSingleItem().Content.ShouldBe("<a:wave:9>");
+    }
+
+    [Theory]
+    [InlineData(true, "yes")]
+    [InlineData(false, "no")]
+    public async Task Checks_user_ids(bool listed, string expected)
+    {
+        var (guild, log) = await CreateGuildAsync();
+        var alex = guild.AddMember("alex");
+        var ids = listed ? $"123, <@{alex.Id}>" : "123";
+        await PublishAsync(guild.Id, Branch(Node("c", "condition.user_id", ("ids", ids)), log.Id, wireMember: true));
+
+        await DispatchAsync(new WorkflowEvent.MemberJoined(guild.Id, alex.Id, false));
+
+        fixture.Discord.MessagesIn(log.Id).ShouldHaveSingleItem().Content.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(ChannelType.VoiceGuildChannel, "voice", "yes")]
+    [InlineData(ChannelType.TextGuildChannel, "voice", "no")]
+    [InlineData(ChannelType.CategoryChannel, "category", "yes")]
+    public async Task Checks_channel_types(ChannelType type, string wanted, string expected)
+    {
+        var (guild, log) = await CreateGuildAsync();
+        var created = fixture.Discord.AddChannel(guild.Id, "new", type);
+        await PublishAsync(guild.Id, new WorkflowGraph
+        {
+            Nodes =
+            [
+                Node("t", "trigger.channel_create"),
+                Node("c", "condition.channel_type", ("type", wanted)),
+                Node("yes", "action.send_message", ("channel", Id(log.Id)), ("content", "yes")),
+                Node("no", "action.send_message", ("channel", Id(log.Id)), ("content", "no")),
+            ],
+            Edges =
+            [
+                Wire("t", "then", "c", "in"),
+                Wire("t", "channel", "c", "channel"),
+                Wire("c", "yes", "yes", "in"),
+                Wire("c", "no", "no", "in"),
+            ],
+        });
+
+        await DispatchAsync(new WorkflowEvent.ChannelCreated(guild.Id, created.Id, "new"));
+
+        fixture.Discord.MessagesIn(log.Id).ShouldHaveSingleItem().Content.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("condition.voice_count", "lte", "yes")]
+    [InlineData("condition.voice_count", "gte", "no")]
+    [InlineData("condition.in_voice", "gte", "no")]
+    public async Task Checks_who_is_in_voice(string type, string op, string expected)
+    {
+        var (guild, log) = await CreateGuildAsync();
+        var voice = fixture.Discord.AddChannel(guild.Id, "voice", ChannelType.VoiceGuildChannel);
+        await PublishAsync(guild.Id, Branch(
+            Node("c", type, ("channel", Id(voice.Id)), ("count", 1), ("op", op)), log.Id, wireMember: type == "condition.in_voice"));
+
+        await DispatchAsync(new WorkflowEvent.MemberJoined(guild.Id, guild.AddMember("alex").Id, false));
+
+        fixture.Discord.MessagesIn(log.Id).ShouldHaveSingleItem().Content.ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData("trigger.role_create")]
     [InlineData("trigger.channel_delete")]
     public async Task Writes_the_name_of_created_and_deleted_things(string trigger)

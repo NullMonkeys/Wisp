@@ -225,9 +225,12 @@ public static partial class WorkflowValidator
         catalog[nodes[edge.From].Type].Outputs.Any(p => p.Id == edge.FromPin && p.Type == WorkflowPinType.Exec);
 
     private static bool HasLiteral(WorkflowNode node, WorkflowPin pin) =>
-        pin.Type == WorkflowPinType.Number
-            ? node.Values.TryGetValue(pin.Id, out var value) && value.ValueKind == JsonValueKind.Number
-            : IsId(node, pin.Id);
+        pin.Type switch
+        {
+            WorkflowPinType.Number => node.Values.TryGetValue(pin.Id, out var value) && value.ValueKind == JsonValueKind.Number,
+            WorkflowPinType.Emoji => !string.IsNullOrWhiteSpace(Text(node, pin.Id)),
+            _ => IsId(node, pin.Id),
+        };
 
     private static bool IsId(WorkflowNode node, string key) =>
         ulong.TryParse(Text(node, key), out var id) && id != 0;

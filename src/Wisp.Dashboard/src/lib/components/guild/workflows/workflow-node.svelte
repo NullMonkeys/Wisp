@@ -55,6 +55,8 @@
 				: { text: 'Set a number', empty: true };
 		}
 		const value = text(pin.id);
+		if (pin.type === 'Emoji')
+			return value ? { text: value, empty: false } : { text: 'Set an emoji', empty: true };
 		if (!value)
 			return { text: pin.type === 'Channel' ? 'Pick a channel' : 'Pick a role', empty: true };
 		return pin.type === 'Channel'

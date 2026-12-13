@@ -1,6 +1,7 @@
 import {
 	IconCalendar,
 	IconCalendarUser,
+	IconCategory,
 	IconClock,
 	IconDice5,
 	IconFolderPlus,
@@ -8,13 +9,17 @@ import {
 	IconHash,
 	IconHeadphones,
 	IconHeadphonesOff,
+	IconHeadset,
 	IconHourglass,
+	IconId,
 	IconMathSymbols,
 	IconMessage,
 	IconMessagePlus,
 	IconMessageX,
 	IconMoodMinus,
+	IconMoodOff,
 	IconMoodPlus,
+	IconMoodSmile,
 	IconPuzzle,
 	IconRepeat,
 	IconRobot,
@@ -25,7 +30,8 @@ import {
 	IconTerminal2,
 	IconTextSize,
 	IconUserMinus,
-	IconUserPlus
+	IconUserPlus,
+	IconUsers
 } from '@tabler/icons-svelte';
 
 const icons: Record<string, typeof IconTag> = {
@@ -52,10 +58,16 @@ const icons: Record<string, typeof IconTag> = {
 	'condition.compare': IconMathSymbols,
 	'condition.chance': IconDice5,
 	'condition.cooldown': IconHourglass,
+	'condition.user_id': IconId,
+	'condition.channel_type': IconCategory,
+	'condition.voice_count': IconUsers,
+	'condition.in_voice': IconHeadset,
 	'action.send_message': IconMessage,
 	'action.create_channel': IconHash,
 	'action.add_role': IconTag,
-	'action.remove_role': IconTagOff
+	'action.remove_role': IconTagOff,
+	'action.add_reaction': IconMoodSmile,
+	'action.clear_reactions': IconMoodOff
 };
 
 export const nodeIcon = (type: string) => icons[type] ?? IconPuzzle;

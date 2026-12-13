@@ -127,7 +127,7 @@
 					<span class="flex min-w-0 flex-col">
 						<span class="flex items-center gap-1.5 text-xs font-medium">
 							{item.title}
-							{#if item.available === false}<Badge variant="secondary">Later</Badge>{/if}
+							{#if item.available === false}<Badge variant="secondary">Coming soon</Badge>{/if}
 						</span>
 						<span class="text-[0.6875rem] leading-snug text-muted-foreground">
 							{item.kind === 'Trigger' && hasTrigger && item.available !== false
