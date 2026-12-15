@@ -24,6 +24,7 @@ internal sealed class RemoveRoleAction(RestClient rest) : IWorkflowNode
         if (ctx.DryRun) return new NodeResult("then", $"Would take <@&{role.Id}> from <@{member.Id}>.");
 
         await rest.RemoveGuildUserRoleAsync(ctx.GuildId, member.Id, role.Id, ctx.Audit, ct);
+        ctx.RoleChanged(member.Id, role.Id, false);
         return new NodeResult("then", $"Took <@&{role.Id}> from <@{member.Id}>.");
     }
 }

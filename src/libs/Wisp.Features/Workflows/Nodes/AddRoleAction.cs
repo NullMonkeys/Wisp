@@ -26,14 +26,16 @@ internal sealed class AddRoleAction(RestClient rest) : IWorkflowNode
         if (roles.Count == 1)
         {
             await rest.AddGuildUserRoleAsync(ctx.GuildId, member.Id, roles[0], ctx.Audit, ct);
+            ctx.RoleChanged(member.Id, roles[0], true);
             return new NodeResult("then", $"Gave <@{member.Id}> {Mentions(roles)}.");
         }
 
-        var current = (await ctx.MemberAsync(member.Id, ct)).RoleIds.ToList();
+        var current = await ctx.RolesAsync(member.Id, ct);
         List<ulong> missing = [.. roles.Except(current)];
         if (missing.Count == 0) return new NodeResult("then", $"<@{member.Id}> already has {Mentions(roles)}.");
 
         await rest.ModifyGuildUserAsync(ctx.GuildId, member.Id, x => x.RoleIds = [.. current, .. missing], ctx.Audit, ct);
+        foreach (var role in missing) ctx.RoleChanged(member.Id, role, true);
         return new NodeResult("then", $"Gave <@{member.Id}> {Mentions(missing)}.");
     }
 

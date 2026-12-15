@@ -46,6 +46,41 @@ public sealed class WorkflowNodeTests(DiscordFixture fixture)
     }
 
     [Fact]
+    public async Task Keeps_roles_given_earlier_in_the_same_run()
+    {
+        var (guild, _) = await CreateGuildAsync();
+        var old = guild.AddRole("Old");
+        var gone = guild.AddRole("Gone");
+        var red = guild.AddRole("Red");
+        var blue = guild.AddRole("Blue");
+        var alex = guild.AddMember("alex");
+        fixture.Discord.SetRoles(guild.Id, alex.Id, [gone]);
+        await PublishAsync(guild.Id, new WorkflowGraph
+        {
+            Nodes =
+            [
+                Node("t", "trigger.member_join"),
+                Node("a", "action.add_role", ("role", new[] { Id(old) })),
+                Node("r", "action.remove_role", ("role", Id(gone))),
+                Node("b", "action.add_role", ("role", new[] { Id(red), Id(blue) })),
+            ],
+            Edges =
+            [
+                Wire("t", "then", "a", "in"),
+                Wire("a", "then", "r", "in"),
+                Wire("r", "then", "b", "in"),
+                Wire("t", "member", "a", "member"),
+                Wire("t", "member", "r", "member"),
+                Wire("t", "member", "b", "member"),
+            ],
+        });
+
+        await DispatchAsync(new WorkflowEvent.MemberJoined(guild.Id, alex.Id, false));
+
+        fixture.Discord.RolesOf(guild.Id, alex.Id).ShouldBe([old, red, blue], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Answers_messages_that_contain_a_word()
     {
         var (guild, log) = await CreateGuildAsync();

@@ -15,6 +15,7 @@ public sealed class WorkflowContext
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly Dictionary<(string Node, string Pin), WorkflowValue> _values = [];
+    private readonly Dictionary<(ulong User, ulong Role), bool> _roleChanges = [];
     private readonly WorkflowGraph _graph;
     private readonly GatewayClient _gateway;
     private readonly RestClient _rest;
@@ -135,6 +136,21 @@ public sealed class WorkflowContext
     public async ValueTask<GuildUser> MemberAsync(ulong userId, CancellationToken ct) =>
         Guild?.Users.GetValueOrDefault(userId)
         ?? await _rest.GetGuildUserAsync(GuildId, userId, cancellationToken: ct);
+
+    public void RoleChanged(ulong userId, ulong roleId, bool has) => _roleChanges[(userId, roleId)] = has;
+
+    public async ValueTask<List<ulong>> RolesAsync(ulong userId, CancellationToken ct)
+    {
+        var roles = (await MemberAsync(userId, ct)).RoleIds.ToHashSet();
+        foreach (var ((user, role), has) in _roleChanges)
+        {
+            if (user != userId) continue;
+            if (has) roles.Add(role);
+            else roles.Remove(role);
+        }
+
+        return [.. roles];
+    }
 
     public ulong? VoiceChannelOf(ulong userId) => Guild?.VoiceStates.GetValueOrDefault(userId)?.ChannelId;
 
