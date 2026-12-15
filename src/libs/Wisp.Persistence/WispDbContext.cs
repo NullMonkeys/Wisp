@@ -18,8 +18,6 @@ public sealed class WispDbContext(DbContextOptions<WispDbContext> options)
     public DbSet<TempVoicePreference> TempVoicePreferences => Set<TempVoicePreference>();
     public DbSet<TempChannel> TempChannels => Set<TempChannel>();
 
-    public DbSet<JoinRoles> JoinRoles => Set<JoinRoles>();
-
     public DbSet<Workflow> Workflows => Set<Workflow>();
     public DbSet<WorkflowRun> WorkflowRuns => Set<WorkflowRun>();
 

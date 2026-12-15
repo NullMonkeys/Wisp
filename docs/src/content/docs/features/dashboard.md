@@ -29,7 +29,6 @@ The sidebar switches between servers and features.
   day, just after midnight UTC, so the chart fills in over the first week.
 - **[Temp Voice](/features/temp-voice/)**: turn it on or off, and see the temp channels live:
   who's in them, and who's muted, deafened or streaming.
-- **[Join Roles](/features/join-roles/)**: pick the roles new members get, and turn it on or off.
 - **[Workflows](/features/workflows/)**: build automations from triggers, conditions and actions.
 
 ## Settings

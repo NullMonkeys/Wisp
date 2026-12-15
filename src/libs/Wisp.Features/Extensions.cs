@@ -4,7 +4,6 @@ using Microsoft.Extensions.Hosting;
 
 using Wisp.Features.Guilds;
 using Wisp.Features.HealthChecks;
-using Wisp.Features.JoinRoles;
 using Wisp.Features.TempVoice;
 using Wisp.Features.Workflows;
 using Wisp.Features.Workflows.Nodes;
@@ -30,8 +29,6 @@ public static class Extensions
             builder.Services.AddScoped<ITempChannelsService, TempChannelsService>();
             builder.Services.AddScoped<ITempVoiceSnapshotService, TempVoiceSnapshotService>();
             builder.Services.AddSingleton<ITempVoiceEventBus, TempVoiceEventBus>();
-
-            builder.Services.AddScoped<IJoinRolesService, JoinRolesService>();
 
             builder.Services.TryAddSingleton(TimeProvider.System);
             builder.Services.AddScoped<IWorkflowService, WorkflowService>();

@@ -58,11 +58,12 @@ off, and Wisp never reacts to its own messages.
 
 - **Send message** in a channel
 - **Create channel**, text or voice, optionally private
-- **Add role** and **Remove role**
+- **Add roles**, one or more at once, and **Remove role**
 - **Add reaction** to a message, with an emoji you type or one from a reaction trigger
 - **Remove all reactions** from a message
 
-Reaction added with Add role, and Reaction removed with Remove role, make reaction roles.
+Member joins with Add roles gives new members their roles. Reaction added with Add roles, and
+Reaction removed with Remove role, make reaction roles.
 
 ## Pins and wires
 

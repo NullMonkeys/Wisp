@@ -13,6 +13,39 @@ public sealed class WorkflowNodeTests(DiscordFixture fixture)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task Gives_several_roles_in_one_request()
+    {
+        var (guild, _) = await CreateGuildAsync();
+        var red = guild.AddRole("Red");
+        var blue = guild.AddRole("Blue");
+        var alex = guild.AddMember("alex");
+        await PublishAsync(guild.Id, Roles(red, blue));
+
+        await DispatchAsync(new WorkflowEvent.MemberJoined(guild.Id, alex.Id, false));
+
+        fixture.Discord.RolesOf(guild.Id, alex.Id).ShouldBe([red, blue]);
+        fixture.Discord.RequestsFor(guild.Id).Where(r => r.Path.Contains("/members/", StringComparison.Ordinal))
+            .Select(r => r.ToString()).ShouldBe([$"PATCH /guilds/{guild.Id}/members/{alex.Id}"]);
+    }
+
+    [Fact]
+    public async Task Keeps_the_roles_a_member_already_has()
+    {
+        var (guild, _) = await CreateGuildAsync();
+        var old = guild.AddRole("Old");
+        var red = guild.AddRole("Red");
+        var blue = guild.AddRole("Blue");
+        var sam = RandomId();
+        fixture.Discord.AddMember(sam, "sam");
+        fixture.Discord.SetRoles(guild.Id, sam, [old, red]);
+        await PublishAsync(guild.Id, Roles(red, blue));
+
+        await DispatchAsync(new WorkflowEvent.MemberJoined(guild.Id, sam, false));
+
+        fixture.Discord.RolesOf(guild.Id, sam).ShouldBe([old, red, blue]);
+    }
+
+    [Fact]
     public async Task Answers_messages_that_contain_a_word()
     {
         var (guild, log) = await CreateGuildAsync();
@@ -283,6 +316,16 @@ public sealed class WorkflowNodeTests(DiscordFixture fixture)
         [
             Node("t", trigger, ("message", link), ("emoji", "🎮")),
             Node("a", action, ("role", Id(role))),
+        ],
+        Edges = [Wire("t", "then", "a", "in"), Wire("t", "member", "a", "member")],
+    };
+
+    private static WorkflowGraph Roles(params ulong[] roles) => new()
+    {
+        Nodes =
+        [
+            Node("t", "trigger.member_join"),
+            Node("a", "action.add_role", ("role", roles.Select(Id).ToArray())),
         ],
         Edges = [Wire("t", "then", "a", "in"), Wire("t", "member", "a", "member")],
     };

@@ -4,7 +4,6 @@ import type {
 	GetCurrentUserResponse,
 	GetGuildChannelsResponse,
 	GetGuildResponse,
-	GetJoinRolesConfigResponse,
 	GetTempVoiceConfigResponse,
 	GetVersionResponse,
 	ProblemDetails,
@@ -20,7 +19,6 @@ import {
 	guildChannels,
 	guildRoles,
 	HUB_ID,
-	joinRolesConfig,
 	tempVoiceConfig,
 	user,
 	userGuild,
@@ -65,10 +63,6 @@ export class MockApi {
 	roles = new Map<string, RoleDto[]>([
 		['1', guildRoles('1')],
 		['2', guildRoles('2')]
-	]);
-	joinRoles = new Map<string, GetJoinRolesConfigResponse>([
-		['1', joinRolesConfig()],
-		['2', joinRolesConfig({ enabled: false, roleIds: [] })]
 	]);
 	/** channels sent in the snapshot when the event stream connects; no entry = no snapshot */
 	liveChannels = new Map<string, TempChannelInfo[]>();
@@ -269,21 +263,6 @@ export class MockApi {
 			case 'GET guilds/:id/roles': {
 				const roles = this.roles.get(id);
 				return roles ? { status: 200, body: { total: roles.length, roles } } : notFound();
-			}
-			case 'GET guilds/:id/join-roles': {
-				const config = this.joinRoles.get(id);
-				return config ? { status: 200, body: config } : notFound();
-			}
-			case 'PUT guilds/:id/join-roles': {
-				const { enabled, roleIds } = body as { enabled: boolean; roleIds: string[] };
-				const config = {
-					...this.joinRoles.get(id),
-					enabled,
-					roleIds,
-					updatedAt: new Date().toISOString()
-				};
-				this.joinRoles.set(id, config);
-				return { status: 200, body: config };
 			}
 			case 'GET guilds/:id/temp-voice': {
 				const config = this.tempVoice.get(id);

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 
 using Wisp.API.Tests.Infrastructure;
 
@@ -24,17 +23,5 @@ public sealed class PlatformTests(WispApp app) : TestBaseWithAssemblyFixture<Wis
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
         var doc = await rsp.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         doc.ShouldContain("\"/api/v1/guilds/{id}/temp-voice\"");
-    }
-
-    [Fact]
-    public async Task Describes_lists_of_ids_as_lists_of_strings()
-    {
-        var rsp = await app.Client.GetAsync("/api/openapi/v1.json", TestContext.Current.CancellationToken);
-        using var doc = JsonDocument.Parse(await rsp.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-
-        var ids = doc.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("IReadOnlyListOfUInt64");
-
-        ids.GetProperty("type").GetString().ShouldBe("array");
-        ids.GetProperty("items").GetProperty("type").GetString().ShouldBe("string");
     }
 }

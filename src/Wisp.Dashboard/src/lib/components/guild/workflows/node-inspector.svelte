@@ -5,6 +5,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 
 	import FieldPicker from './field-picker.svelte';
+	import MultiPicker from './multi-picker.svelte';
 	import PinGlyph from './pin-glyph.svelte';
 
 	import type {
@@ -15,6 +16,7 @@
 	} from '#lib/api/v1/types.gen.ts';
 	import { nodeIcon, TRIGGER_TILE } from './icons.ts';
 	import {
+		ids,
 		inputsOf,
 		templateRoots,
 		TEMPLATE_PREFIX,
@@ -157,6 +159,17 @@
 			/>
 			<p class="text-[0.6875rem] text-muted-foreground">
 				Paste an emoji, or type a custom emoji’s name. Or connect an emoji pin.
+			</p>
+		{:else if pin.literal && pin.multiple}
+			<MultiPicker
+				id={dom(pin.id)}
+				value={ids(values[pin.id])}
+				options={pickerFor(pin.picker ?? pin.type).options}
+				placeholder="Pick {pin.label}"
+				onchange={(v) => set(pin.id, v)}
+			/>
+			<p class="text-[0.6875rem] text-muted-foreground">
+				Or connect a {pin.type.toLowerCase()} pin.
 			</p>
 		{:else if pin.literal}
 			{@const picker = pickerFor(pin.picker ?? pin.type, true)}

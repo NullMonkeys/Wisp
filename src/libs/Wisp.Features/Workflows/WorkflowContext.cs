@@ -77,6 +77,17 @@ public sealed class WorkflowContext
         return value as T ?? throw new WorkflowException($"Nothing is connected to {label}, and nothing is picked.");
     }
 
+    public IReadOnlyList<ulong> Ids(string pin, string label)
+    {
+        if (Find(pin, label) is WorkflowValue.Role role) return [role.Id];
+
+        List<ulong> ids = Node.Values.TryGetValue(pin, out var raw) && raw.ValueKind == JsonValueKind.Array
+            ? [.. raw.EnumerateArray().Select(x => ulong.TryParse(x.GetString(), out var id) ? id : 0).Where(x => x != 0).Distinct()]
+            : IdField(pin) is { } single ? [single] : [];
+
+        return ids.Count > 0 ? ids : throw new WorkflowException($"Nothing is connected to {label}, and nothing is picked.");
+    }
+
     public T Field<T>(string id, T fallback) =>
         Node.Values.TryGetValue(id, out var value) && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
             ? value.Deserialize<T>(Json) ?? fallback

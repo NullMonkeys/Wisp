@@ -45,7 +45,19 @@ public sealed class WorkflowValidatorTests(DiscordFixture fixture)
         var graph = Welcome(1, 2);
         graph = graph with { Nodes = [.. graph.Nodes.Select(n => n.Id == "role" ? Node("role", "action.add_role") : n)] };
 
-        Validate(graph).ShouldContain(p => p.NodeId == "role" && p.Message == "Add role needs a role.");
+        Validate(graph).ShouldContain(p => p.NodeId == "role" && p.Message == "Add roles needs at least one role.");
+    }
+
+    [Theory]
+    [InlineData(new[] { "2", "3" }, true)]
+    [InlineData(new string[0], false)]
+    [InlineData(new[] { "2", "nope" }, false)]
+    public void Accepts_a_list_of_picked_roles(string[] roles, bool valid)
+    {
+        var graph = Welcome(1, 2);
+        graph = graph with { Nodes = [.. graph.Nodes.Select(n => n.Id == "role" ? Node("role", "action.add_role", ("role", roles)) : n)] };
+
+        Validate(graph).Any(p => p.NodeId == "role").ShouldBe(!valid);
     }
 
     [Fact]

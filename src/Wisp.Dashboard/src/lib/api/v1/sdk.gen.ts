@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateWorkflowData, CreateWorkflowErrors, CreateWorkflowResponses, DeleteApiKeyData, DeleteApiKeyErrors, DeleteApiKeyResponses, DeleteWorkflowData, DeleteWorkflowErrors, DeleteWorkflowResponses, DiscardWorkflowChangesData, DiscardWorkflowChangesErrors, DiscardWorkflowChangesResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetJoinRolesConfigData, GetJoinRolesConfigErrors, GetJoinRolesConfigResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, GetWorkflowData, GetWorkflowErrors, GetWorkflowResponses, InviteBotData, InviteBotErrors, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListWorkflowNodesData, ListWorkflowNodesErrors, ListWorkflowNodesResponses, ListWorkflowRunsData, ListWorkflowRunsErrors, ListWorkflowRunsResponses, ListWorkflowsData, ListWorkflowsErrors, ListWorkflowsResponses, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, PublishWorkflowData, PublishWorkflowErrors, PublishWorkflowResponses, SaveWorkflowDraftData, SaveWorkflowDraftErrors, SaveWorkflowDraftResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, TestWorkflowData, TestWorkflowErrors, TestWorkflowResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, ToggleWorkflowData, ToggleWorkflowErrors, ToggleWorkflowResponses, UpdateJoinRolesData, UpdateJoinRolesErrors, UpdateJoinRolesResponses } from './types.gen';
+import type { CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateWorkflowData, CreateWorkflowErrors, CreateWorkflowResponses, DeleteApiKeyData, DeleteApiKeyErrors, DeleteApiKeyResponses, DeleteWorkflowData, DeleteWorkflowErrors, DeleteWorkflowResponses, DiscardWorkflowChangesData, DiscardWorkflowChangesErrors, DiscardWorkflowChangesResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserGuildsData, GetCurrentUserGuildsErrors, GetCurrentUserGuildsResponses, GetCurrentUserResponses, GetGuildChannelsData, GetGuildChannelsErrors, GetGuildChannelsResponses, GetGuildData, GetGuildEmojisData, GetGuildEmojisErrors, GetGuildEmojisResponses, GetGuildErrors, GetGuildResponses, GetGuildRolesData, GetGuildRolesErrors, GetGuildRolesResponses, GetGuildStickersData, GetGuildStickersErrors, GetGuildStickersResponses, GetTempVoiceConfigData, GetTempVoiceConfigErrors, GetTempVoiceConfigResponses, GetVersionData, GetVersionErrors, GetVersionResponses, GetWorkflowData, GetWorkflowErrors, GetWorkflowResponses, InviteBotData, InviteBotErrors, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListWorkflowNodesData, ListWorkflowNodesErrors, ListWorkflowNodesResponses, ListWorkflowRunsData, ListWorkflowRunsErrors, ListWorkflowRunsResponses, ListWorkflowsData, ListWorkflowsErrors, ListWorkflowsResponses, LoginData, LoginErrors, LogoutData, LogoutErrors, LogoutResponses, PublishWorkflowData, PublishWorkflowErrors, PublishWorkflowResponses, SaveWorkflowDraftData, SaveWorkflowDraftErrors, SaveWorkflowDraftResponses, StreamTempVoiceEventsData, StreamTempVoiceEventsErrors, StreamTempVoiceEventsResponse, StreamTempVoiceEventsResponses, TestWorkflowData, TestWorkflowErrors, TestWorkflowResponses, ToggleTempVoiceData, ToggleTempVoiceErrors, ToggleTempVoiceResponses, ToggleWorkflowData, ToggleWorkflowErrors, ToggleWorkflowResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -73,36 +73,6 @@ export const getGuildEmojis = <ThrowOnError extends boolean = false>(options: Op
  * Invite bot
  */
 export const inviteBot = <ThrowOnError extends boolean = false>(options: Options<InviteBotData, ThrowOnError>): RequestResult<unknown, InviteBotErrors, ThrowOnError> => (options.client ?? client).get<unknown, InviteBotErrors, ThrowOnError>({ url: '/api/v1/guilds/{id}/invite', ...options });
-
-/**
- * Get join roles config
- */
-export const getJoinRolesConfig = <ThrowOnError extends boolean = false>(options: Options<GetJoinRolesConfigData, ThrowOnError>): RequestResult<GetJoinRolesConfigResponses, GetJoinRolesConfigErrors, ThrowOnError> => (options.client ?? client).get<GetJoinRolesConfigResponses, GetJoinRolesConfigErrors, ThrowOnError>({
-    security: [{
-            in: 'cookie',
-            name: '__Host-wisp-auth',
-            type: 'apiKey'
-        }, { scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/guilds/{id}/join-roles',
-    ...options
-});
-
-/**
- * Update join roles
- */
-export const updateJoinRoles = <ThrowOnError extends boolean = false>(options: Options<UpdateJoinRolesData, ThrowOnError>): RequestResult<UpdateJoinRolesResponses, UpdateJoinRolesErrors, ThrowOnError> => (options.client ?? client).put<UpdateJoinRolesResponses, UpdateJoinRolesErrors, ThrowOnError>({
-    security: [{
-            in: 'cookie',
-            name: '__Host-wisp-auth',
-            type: 'apiKey'
-        }, { scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/guilds/{id}/join-roles',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
 
 /**
  * Get guild roles

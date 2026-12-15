@@ -65,15 +65,14 @@ test.describe('guild sidebar', () => {
 
 		await expect(link('Overview')).toHaveAttribute('href', '/guilds/1');
 		await expect(link('Temp Voice')).toHaveAttribute('href', '/guilds/1/temp-voice');
-		await expect(link('Join Roles')).toHaveAttribute('href', '/guilds/1/join-roles');
 		await expect(link('Workflows')).toHaveAttribute('href', '/guilds/1/workflows');
 
 		await expect(link('Overview')).toHaveAttribute('data-active', 'true');
 		await expect(link('Temp Voice')).not.toHaveAttribute('data-active', 'true');
 
-		await link('Join Roles').click();
-		await expect(page).toHaveURL('/guilds/1/join-roles');
-		await expect(link('Join Roles')).toHaveAttribute('data-active', 'true');
+		await link('Temp Voice').click();
+		await expect(page).toHaveURL('/guilds/1/temp-voice');
+		await expect(link('Temp Voice')).toHaveAttribute('data-active', 'true');
 		await expect(link('Overview')).not.toHaveAttribute('data-active', 'true');
 	});
 
@@ -152,8 +151,8 @@ test.describe('guild access', () => {
 	});
 
 	test('says the server is not found once Wisp was removed from it', async ({ page, api }) => {
-		await page.goto('/guilds/1/join-roles');
-		await expect(page.getByRole('heading', { name: 'Join Roles', level: 1 })).toBeVisible();
+		await page.goto('/guilds/1/temp-voice');
+		await expect(page.getByRole('heading', { name: 'Temp Voice', level: 1 })).toBeVisible();
 
 		api.override('GET', '/api/v1/guilds/1', { status: 404 });
 		await page.reload();

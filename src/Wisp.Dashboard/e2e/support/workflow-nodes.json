@@ -1551,8 +1551,8 @@
 		{
 			"type": "action.add_role",
 			"kind": "Action",
-			"title": "Add role",
-			"description": "Gives a member a role. Wisp can only give roles below its own highest role.",
+			"title": "Add roles",
+			"description": "Gives a member one or more roles. Wisp can only give roles below its own highest role.",
 			"available": true,
 			"inputs": [
 				{
@@ -1572,9 +1572,10 @@
 				{
 					"id": "role",
 					"type": "Role",
-					"label": "role",
+					"label": "roles",
 					"required": true,
-					"literal": true
+					"literal": true,
+					"multiple": true
 				}
 			],
 			"outputs": [

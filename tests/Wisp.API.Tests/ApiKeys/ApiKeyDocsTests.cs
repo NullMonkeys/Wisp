@@ -25,7 +25,6 @@ public sealed class ApiKeyDocsTests(WispApp app) : TestBaseWithAssemblyFixture<W
             "GET /api/v1/guilds/{id}",
             "GET /api/v1/guilds/{id}/channels",
             "GET /api/v1/guilds/{id}/emojis",
-            "GET /api/v1/guilds/{id}/join-roles",
             "GET /api/v1/guilds/{id}/roles",
             "GET /api/v1/guilds/{id}/stickers",
             "GET /api/v1/guilds/{id}/temp-voice",
@@ -35,7 +34,6 @@ public sealed class ApiKeyDocsTests(WispApp app) : TestBaseWithAssemblyFixture<W
             "GET /api/v1/guilds/{id}/workflows/{workflowId}/runs",
             "GET /api/v1/users/@me",
             "GET /api/v1/users/@me/guilds",
-            "PUT /api/v1/guilds/{id}/join-roles",
             "PUT /api/v1/guilds/{id}/temp-voice",
             "PUT /api/v1/guilds/{id}/workflows/{workflowId}/enabled",
         ]);
