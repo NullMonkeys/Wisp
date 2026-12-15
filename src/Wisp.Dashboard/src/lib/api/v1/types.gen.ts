@@ -102,8 +102,6 @@ export type IReadOnlyListOfStickerDto = Array<StickerDto>;
 
 export type IReadOnlyListOfTempChannelInfo = Array<TempChannelInfo>;
 
-export type IReadOnlyListOfUInt64 = Array<string>;
-
 export type IReadOnlyListOfVoiceMember = Array<VoiceMember>;
 
 export type IReadOnlyListOfWorkflowChoice = Array<WorkflowChoice>;
@@ -123,13 +121,6 @@ export type IReadOnlyListOfWorkflowRunDto = Array<WorkflowRunDto>;
 export type IReadOnlyListOfWorkflowRunStepDto = Array<WorkflowRunStepDto>;
 
 export type IReadOnlyListOfWorkflowSummaryDto = Array<WorkflowSummaryDto>;
-
-export type JoinRolesDto = {
-    enabled?: boolean;
-    roleIds: IReadOnlyListOfUInt64;
-    botRoleId?: null | string;
-    updatedAt?: string;
-};
 
 export type MemberStat = {
     date: DateOnly;
@@ -298,11 +289,6 @@ export type ToggleWorkflowRequest = {
     enabled?: boolean;
 };
 
-export type UpdateJoinRolesRequest = {
-    enabled?: boolean;
-    roleIds: IReadOnlyListOfUInt64;
-};
-
 export type UpdateWorkflowRequest = {
     name?: string;
     description?: null | string;
@@ -428,6 +414,7 @@ export type WorkflowPin = {
     label: string;
     required?: boolean;
     literal?: boolean;
+    multiple?: boolean;
     picker?: null | WorkflowFieldKind;
     description?: null | string;
 };
@@ -661,84 +648,6 @@ export type InviteBotErrors = {
 };
 
 export type InviteBotError = InviteBotErrors[keyof InviteBotErrors];
-
-export type GetJoinRolesConfigData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/guilds/{id}/join-roles';
-};
-
-export type GetJoinRolesConfigErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-    /**
-     * Unauthorized
-     */
-    401: ProblemDetails;
-    /**
-     * Forbidden
-     */
-    403: ProblemDetails;
-    /**
-     * Server Error
-     */
-    500: ProblemDetails;
-};
-
-export type GetJoinRolesConfigError = GetJoinRolesConfigErrors[keyof GetJoinRolesConfigErrors];
-
-export type GetJoinRolesConfigResponses = {
-    /**
-     * Success
-     */
-    200: JoinRolesDto;
-};
-
-export type GetJoinRolesConfigResponse = GetJoinRolesConfigResponses[keyof GetJoinRolesConfigResponses];
-
-export type UpdateJoinRolesData = {
-    body: UpdateJoinRolesRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/guilds/{id}/join-roles';
-};
-
-export type UpdateJoinRolesErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-    /**
-     * Unauthorized
-     */
-    401: ProblemDetails;
-    /**
-     * Forbidden
-     */
-    403: ProblemDetails;
-    /**
-     * Server Error
-     */
-    500: ProblemDetails;
-};
-
-export type UpdateJoinRolesError = UpdateJoinRolesErrors[keyof UpdateJoinRolesErrors];
-
-export type UpdateJoinRolesResponses = {
-    /**
-     * Success
-     */
-    200: JoinRolesDto;
-};
-
-export type UpdateJoinRolesResponse = UpdateJoinRolesResponses[keyof UpdateJoinRolesResponses];
 
 export type GetGuildRolesData = {
     body?: never;

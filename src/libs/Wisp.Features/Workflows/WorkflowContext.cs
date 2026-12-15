@@ -15,6 +15,7 @@ public sealed class WorkflowContext
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly Dictionary<(string Node, string Pin), WorkflowValue> _values = [];
+    private readonly Dictionary<(ulong User, ulong Role), bool> _roleChanges = [];
     private readonly WorkflowGraph _graph;
     private readonly GatewayClient _gateway;
     private readonly RestClient _rest;
@@ -77,6 +78,17 @@ public sealed class WorkflowContext
         return value as T ?? throw new WorkflowException($"Nothing is connected to {label}, and nothing is picked.");
     }
 
+    public IReadOnlyList<ulong> Ids(string pin, string label)
+    {
+        if (Find(pin, label) is WorkflowValue.Role role) return [role.Id];
+
+        List<ulong> ids = Node.Values.TryGetValue(pin, out var raw) && raw.ValueKind == JsonValueKind.Array
+            ? [.. raw.EnumerateArray().Select(x => ulong.TryParse(x.GetString(), out var id) ? id : 0).Where(x => x != 0).Distinct()]
+            : IdField(pin) is { } single ? [single] : [];
+
+        return ids.Count > 0 ? ids : throw new WorkflowException($"Nothing is connected to {label}, and nothing is picked.");
+    }
+
     public T Field<T>(string id, T fallback) =>
         Node.Values.TryGetValue(id, out var value) && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
             ? value.Deserialize<T>(Json) ?? fallback
@@ -124,6 +136,21 @@ public sealed class WorkflowContext
     public async ValueTask<GuildUser> MemberAsync(ulong userId, CancellationToken ct) =>
         Guild?.Users.GetValueOrDefault(userId)
         ?? await _rest.GetGuildUserAsync(GuildId, userId, cancellationToken: ct);
+
+    public void RoleChanged(ulong userId, ulong roleId, bool has) => _roleChanges[(userId, roleId)] = has;
+
+    public async ValueTask<List<ulong>> RolesAsync(ulong userId, CancellationToken ct)
+    {
+        var roles = (await MemberAsync(userId, ct)).RoleIds.ToHashSet();
+        foreach (var ((user, role), has) in _roleChanges)
+        {
+            if (user != userId) continue;
+            if (has) roles.Add(role);
+            else roles.Remove(role);
+        }
+
+        return [.. roles];
+    }
 
     public ulong? VoiceChannelOf(ulong userId) => Guild?.VoiceStates.GetValueOrDefault(userId)?.ChannelId;
 

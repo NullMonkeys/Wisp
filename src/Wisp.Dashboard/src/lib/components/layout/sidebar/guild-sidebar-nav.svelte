@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 
-	import { IconLayoutDashboard, IconRoute, IconUserPlus, IconVolume } from '@tabler/icons-svelte';
+	import { IconLayoutDashboard, IconRoute, IconVolume } from '@tabler/icons-svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
@@ -10,11 +10,7 @@
 	type NavItem = {
 		label: string;
 		icon: typeof IconVolume;
-		route:
-			| '/guilds/[id]'
-			| '/guilds/[id]/temp-voice'
-			| '/guilds/[id]/join-roles'
-			| '/guilds/[id]/workflows';
+		route: '/guilds/[id]' | '/guilds/[id]/temp-voice' | '/guilds/[id]/workflows';
 	};
 
 	const overview: NavItem = {
@@ -25,7 +21,6 @@
 
 	const features: NavItem[] = [
 		{ label: 'Temp Voice', icon: IconVolume, route: '/guilds/[id]/temp-voice' },
-		{ label: 'Join Roles', icon: IconUserPlus, route: '/guilds/[id]/join-roles' },
 		{ label: 'Workflows', icon: IconRoute, route: '/guilds/[id]/workflows' }
 	];
 

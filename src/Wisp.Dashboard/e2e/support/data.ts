@@ -3,7 +3,6 @@ import type {
 	GetCurrentUserResponse,
 	GetGuildChannelsResponse,
 	GetGuildResponse,
-	GetJoinRolesConfigResponse,
 	GetTempVoiceConfigResponse,
 	GetVersionResponse,
 	RoleDto,
@@ -117,7 +116,7 @@ export const role = (
 	...overrides
 });
 
-export const WISP_ROLE_ID = '800';
+const WISP_ROLE_ID = '800';
 
 /** a server's roles, highest first like the API sends them; `guildId` is @everyone's id */
 export const guildRoles = (guildId: string): RoleDto[] => [
@@ -128,16 +127,6 @@ export const guildRoles = (guildId: string): RoleDto[] => [
 	role('804', 'Server Booster', 1, { managed: true, color: 0xf47fff }),
 	role(guildId, '@everyone', 0)
 ];
-
-export const joinRolesConfig = (
-	overrides: Partial<GetJoinRolesConfigResponse> = {}
-): GetJoinRolesConfigResponse => ({
-	enabled: true,
-	roleIds: ['802'],
-	botRoleId: WISP_ROLE_ID,
-	updatedAt: '2026-01-05T09:00:00Z',
-	...overrides
-});
 
 export const member = (
 	id: string,

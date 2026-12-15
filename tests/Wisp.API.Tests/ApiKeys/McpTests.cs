@@ -5,7 +5,7 @@ using System.Text.Json;
 using Wisp.API.Tests.Infrastructure;
 using Wisp.Testing;
 
-using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;
+using TempVoiceEntity = Wisp.Persistence.Entities.TempVoice;
 
 namespace Wisp.API.Tests.ApiKeys;
 
@@ -15,7 +15,6 @@ public sealed class McpTests(WispApp app) : TestBaseWithAssemblyFixture<WispApp>
     [
         "get_current_user",
         "get_guild",
-        "get_join_roles",
         "get_temp_voice",
         "get_workflow",
         "list_guild_channels",
@@ -27,7 +26,6 @@ public sealed class McpTests(WispApp app) : TestBaseWithAssemblyFixture<WispApp>
         "list_workflows",
         "toggle_temp_voice",
         "toggle_workflow",
-        "update_join_roles",
     ];
 
     [Fact]
@@ -60,23 +58,17 @@ public sealed class McpTests(WispApp app) : TestBaseWithAssemblyFixture<WispApp>
     {
         var (session, guildId) = await app.LoginAsManagerAsync();
         var key = await app.CreateApiKeyAsync(session);
-        var role = RandomId.Next();
-        app.JoinRoles.UpdateAsync(guildId, true, Arg.Any<IReadOnlyCollection<ulong>>(), Arg.Any<CancellationToken>())
-            .Returns(new JoinRolesEntity { GuildId = guildId, Enabled = true, RoleIds = [role] });
+        app.TempVoice.EnableAsync(guildId, Arg.Any<CancellationToken>())
+            .Returns(new TempVoiceEntity { GuildId = guildId, Enabled = true });
 
-        var result = await Mcp.CallToolAsync(key.Client, "update_join_roles", new
+        var result = await Mcp.CallToolAsync(key.Client, "toggle_temp_voice", new
         {
             guildId = Str(guildId),
             enabled = true,
-            roleIds = new[] { Str(role) },
         });
 
         result.GetProperty("isError").GetBoolean().ShouldBeFalse();
-        await app.JoinRoles.Received(1).UpdateAsync(
-            guildId,
-            true,
-            Arg.Is<IReadOnlyCollection<ulong>>(ids => ids.SequenceEqual(new[] { role })),
-            Arg.Any<CancellationToken>());
+        await app.TempVoice.Received(1).EnableAsync(guildId, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -86,16 +78,14 @@ public sealed class McpTests(WispApp app) : TestBaseWithAssemblyFixture<WispApp>
         var session = await app.LoginAsync([WispApp.Guild(guildId, canManage: false)]);
         var key = await app.CreateApiKeyAsync(session);
 
-        var result = await Mcp.CallToolAsync(key.Client, "update_join_roles", new
+        var result = await Mcp.CallToolAsync(key.Client, "toggle_temp_voice", new
         {
             guildId = Str(guildId),
             enabled = true,
-            roleIds = Array.Empty<string>(),
         });
 
         result.GetProperty("isError").GetBoolean().ShouldBeTrue();
-        await app.JoinRoles.DidNotReceive().UpdateAsync(
-            guildId, Arg.Any<bool>(), Arg.Any<IReadOnlyCollection<ulong>>(), Arg.Any<CancellationToken>());
+        await app.TempVoice.DidNotReceive().EnableAsync(guildId, Arg.Any<CancellationToken>());
     }
 
     [Fact]

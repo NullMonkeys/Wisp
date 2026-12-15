@@ -57,6 +57,7 @@ public sealed record WorkflowPin(string Id, WorkflowPinType Type, string Label)
 
     public bool Required { get; init; }
     public bool Literal { get; init; }
+    public bool Multiple { get; init; }
     public WorkflowFieldKind? Picker { get; init; }
     public string? Description { get; init; }
 }

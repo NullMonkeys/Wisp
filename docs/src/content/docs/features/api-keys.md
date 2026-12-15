@@ -33,7 +33,6 @@ ones marked **ApiKey**:
 - `GET /api/v1/users/@me`
 - `GET /api/v1/users/@me/guilds`
 - `GET /api/v1/guilds/{id}` and its channels, roles, emojis and stickers
-- `GET` and `PUT /api/v1/guilds/{id}/join-roles`
 - `GET` and `PUT /api/v1/guilds/{id}/temp-voice`, and `GET /api/v1/guilds/{id}/temp-voice/events`
 
 A key can only reach the servers you can manage. It can't create, list or delete keys; do that
@@ -59,8 +58,6 @@ claude mcp add --transport http wisp https://wisp.example.com/api/mcp \
 | `list_guild_roles`    | A server's roles                                       |
 | `list_guild_emojis`   | A server's emojis                                      |
 | `list_guild_stickers` | A server's stickers                                    |
-| `get_join_roles`      | Join Roles settings                                    |
-| `update_join_roles`   | Turn Join Roles on or off and pick the roles           |
 | `get_temp_voice`      | Temp Voice settings                                    |
 | `toggle_temp_voice`   | Turn Temp Voice on or off                              |
 | `list_workflows`      | A server's workflows, their status and last run        |

@@ -18,6 +18,11 @@ export type FlowNode = Node<FlowNodeData, 'workflow'>;
 export type FlowEdge = Edge;
 export type Catalog = Map<string, WorkflowNodeDefinition>;
 
+export function ids(value: unknown): string[] {
+	if (typeof value === 'string') return value ? [value] : [];
+	return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
 const PLACEHOLDER = /\{([a-zA-Z][a-zA-Z0-9_]*)(?:\.[a-zA-Z_]+)?\}/g;
 
 export const PIN_GLYPHS: Record<WorkflowPinType, string> = {

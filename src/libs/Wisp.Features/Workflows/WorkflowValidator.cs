@@ -110,7 +110,9 @@ public static partial class WorkflowValidator
 
                 problems.Add(new(node.Id, pin.Id.StartsWith(WorkflowPin.TemplatePrefix, StringComparison.Ordinal)
                     ? $"{definition.Title}: connect {pin.Label}, or take it out of the text."
-                    : $"{definition.Title} needs a {pin.Label}."));
+                    : pin.Multiple
+                        ? $"{definition.Title} needs at least one {pin.Type.ToString().ToLowerInvariant()}."
+                        : $"{definition.Title} needs a {pin.Label}."));
             }
 
             foreach (var field in definition.Fields)
@@ -227,6 +229,9 @@ public static partial class WorkflowValidator
     private static bool HasLiteral(WorkflowNode node, WorkflowPin pin) =>
         pin.Type switch
         {
+            _ when pin.Multiple && node.Values.TryGetValue(pin.Id, out var list) && list.ValueKind == JsonValueKind.Array =>
+                list.GetArrayLength() > 0 && list.EnumerateArray().All(x =>
+                    x.ValueKind == JsonValueKind.String && ulong.TryParse(x.GetString(), out var id) && id != 0),
             WorkflowPinType.Number => node.Values.TryGetValue(pin.Id, out var value) && value.ValueKind == JsonValueKind.Number,
             WorkflowPinType.Emoji => !string.IsNullOrWhiteSpace(Text(node, pin.Id)),
             _ => IsId(node, pin.Id),

@@ -5,7 +5,7 @@
 
 	import { getEditor } from './context.ts';
 	import { nodeIcon } from './icons.ts';
-	import { inputsOf, templateParts, type FlowNode } from '#lib/workflows.ts';
+	import { ids, inputsOf, templateParts, type FlowNode } from '#lib/workflows.ts';
 	import { IconAlertTriangle, IconCheck, IconX } from '@tabler/icons-svelte';
 
 	let { id, data, selected }: NodeProps<FlowNode> = $props();
@@ -46,8 +46,17 @@
 		);
 	}
 
-	function chip(pin: { id: string; type: string; literal?: boolean }) {
+	function chip(pin: { id: string; type: string; literal?: boolean; multiple?: boolean }) {
 		if (!pin.literal || wired(pin.id, 'in')) return null;
+		if (pin.multiple) {
+			const picked = ids(data.values[pin.id]);
+			return picked.length
+				? {
+						text: picked.map((r) => `@${editor.roleName(r) ?? 'unknown'}`).join(', '),
+						empty: false
+					}
+				: { text: 'Pick roles', empty: true };
+		}
 		if (pin.type === 'Number') {
 			const n = data.values[pin.id];
 			return typeof n === 'number'

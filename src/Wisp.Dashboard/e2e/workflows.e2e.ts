@@ -99,7 +99,7 @@ test('shows the graph and the selected node’s settings', async ({ page, api })
 	await page.goto(EDITOR);
 
 	await expect(node(page, 'Member joins server')).toBeVisible();
-	await expect(node(page, 'Add role')).toContainText('@Member');
+	await expect(node(page, 'Add roles')).toContainText('@Member');
 	await expect(node(page, 'Send message')).toContainText('# general');
 	await expect(page.locator('.svelte-flow__edge')).toHaveCount(4);
 
@@ -128,17 +128,35 @@ test('typing a placeholder adds a pin and saves the wire to it', async ({ page, 
 	);
 });
 
+test('add roles takes several roles', async ({ page, api }) => {
+	const current = mockWorkflows(api);
+	await page.goto(EDITOR);
+
+	await node(page, 'Add roles').locator('.wf-head').click();
+	await page.locator('#wf-n2-role').click();
+	await page.getByRole('option', { name: '@Newcomer' }).click();
+	await page.keyboard.press('Escape');
+
+	await expect(node(page, 'Add roles')).toContainText('@Member, @Newcomer');
+	await expect
+		.poll(() => current().draft.nodes?.find((n) => n.id === 'n2')?.values?.role)
+		.toEqual(['802', '803']);
+});
+
 test('publish problems are shown on the node', async ({ page, api }) => {
 	mockWorkflows(api);
 	api.override('POST', `${BASE}/${ID}/publish`, {
 		status: 400,
-		body: { ...problem(400), errors: [{ name: 'nodes.n2', reason: 'Add role needs a role.' }] }
+		body: {
+			...problem(400),
+			errors: [{ name: 'nodes.n2', reason: 'Add roles needs at least one role.' }]
+		}
 	});
 	await page.goto(EDITOR);
 
 	await page.getByRole('button', { name: 'Publish', exact: true }).click();
 
-	await expect(node(page, 'Add role')).toHaveClass(/is-problem/);
+	await expect(node(page, 'Add roles')).toHaveClass(/is-problem/);
 	await expect(page.getByRole('button', { name: '1 problem' })).toBeVisible();
 });
 
@@ -177,7 +195,7 @@ test('a test run paints its path', async ({ page, api }) => {
 
 	await expect(page.getByRole('region', { name: 'Runs' })).toContainText('sam joined');
 	await expect(node(page, 'Send message')).toHaveClass(/is-skipped/);
-	await node(page, 'Add role').locator('.wf-head').click();
+	await node(page, 'Add roles').locator('.wf-head').click();
 	await expect(page.getByLabel('Details')).toContainText('Would give @member @Member.');
 });
 

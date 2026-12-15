@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Wisp.API.Auth.Discord;
 using Wisp.API.Tests.Infrastructure;
 
-using JoinRolesEntity = Wisp.Persistence.Entities.JoinRoles;
+using TempVoiceEntity = Wisp.Persistence.Entities.TempVoice;
 
 namespace Wisp.API.Tests.ApiKeys;
 
@@ -48,11 +48,10 @@ public sealed class ApiKeyAuthenticationTests(WispApp app) : TestBaseWithAssembl
     {
         var (session, guildId) = await app.LoginAsManagerAsync();
         var key = await app.CreateApiKeyAsync(session);
-        app.JoinRoles.UpdateAsync(guildId, false, Arg.Any<IReadOnlyCollection<ulong>>(), Arg.Any<CancellationToken>())
-            .Returns(new JoinRolesEntity { GuildId = guildId, Enabled = false });
+        app.TempVoice.DisableAsync(guildId, Arg.Any<CancellationToken>())
+            .Returns(new TempVoiceEntity { GuildId = guildId });
 
-        var rsp = await key.Client.PutAsJsonAsync(
-            $"/api/v1/guilds/{guildId}/join-roles", new { enabled = false, roleIds = Array.Empty<string>() }, Ct);
+        var rsp = await key.Client.PutAsJsonAsync($"/api/v1/guilds/{guildId}/temp-voice", new { enabled = false }, Ct);
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
@@ -63,7 +62,7 @@ public sealed class ApiKeyAuthenticationTests(WispApp app) : TestBaseWithAssembl
         var session = await app.LoginAsync([WispApp.Guild(7, canManage: false)]);
         var key = await app.CreateApiKeyAsync(session);
 
-        var rsp = await key.Client.GetAsync("/api/v1/guilds/7/join-roles", Ct);
+        var rsp = await key.Client.GetAsync("/api/v1/guilds/7/temp-voice", Ct);
 
         rsp.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
