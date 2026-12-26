@@ -214,7 +214,7 @@ importers:
         version: 7.3.3(svelte@5.63.0(@typescript-eslint/types@8.76.0))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
       '@tabler/icons-svelte':
         specifier: ^3.55.0
-        version: 3.61.0(svelte@5.63.0(@typescript-eslint/types@8.76.0))
+        version: 3.62.0(svelte@5.63.0(@typescript-eslint/types@8.76.0))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0))
@@ -799,13 +799,13 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@tabler/icons-svelte@3.61.0':
-    resolution: {integrity: sha512-vsI5FAnB41E1rqHgeWvYUjDfa+cxy8kqH9bIcKnbEl9qLaqYrMXOEkKV8kMgFFALN6sbEDR8boo0twY2+PBrcw==}
+  '@tabler/icons-svelte@3.62.0':
+    resolution: {integrity: sha512-w/YAmj18N3falSVTLXxrSFTbmKKbfPWPMCW3fQ/p8s5waopCarkyexiTFmyl5kFS/Z0ygRQ3JMc57HnHseM0Og==}
     peerDependencies:
       svelte: '>=3 <6 || >=5.0.0-next.0'
 
-  '@tabler/icons@3.61.0':
-    resolution: {integrity: sha512-WDY6TLfaGrMV4KP9w7YrHWupMK2pwVRYlQxinosm9v8LYGnpIvRh8rqg1CalUWfHZJUVbax23gFb/ndDjynyWg==}
+  '@tabler/icons@3.62.0':
+    resolution: {integrity: sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -2639,12 +2639,12 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@tabler/icons-svelte@3.61.0(svelte@5.63.0(@typescript-eslint/types@8.76.0))':
+  '@tabler/icons-svelte@3.62.0(svelte@5.63.0(@typescript-eslint/types@8.76.0))':
     dependencies:
-      '@tabler/icons': 3.61.0
+      '@tabler/icons': 3.62.0
       svelte: 5.63.0(@typescript-eslint/types@8.76.0)
 
-  '@tabler/icons@3.61.0': {}
+  '@tabler/icons@3.62.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:
